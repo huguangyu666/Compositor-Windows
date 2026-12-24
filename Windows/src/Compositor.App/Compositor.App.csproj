@@ -31,7 +31,12 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Content Include="../../tools/track-region.py" Link="Tracking/track-region.py" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
+    <Content Include="..\..\tools\cloth-animation.py" Link="Cloth\cloth-animation.py" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
+    <Content Include="..\..\tools\puppet-animation.py" Link="Puppet\puppet-animation.py" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
+    <Content Include="..\..\tools\puppet-pins.py" Link="Puppet\puppet-pins.py" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
     <ProjectReference Include="..\Compositor.Core\Compositor.Core.csproj" />
+    <ProjectReference Include="..\Compositor.Media\Compositor.Media.csproj" />
     <ProjectReference Include="..\Compositor.Renderer\Compositor.Renderer.csproj" />
     <ProjectReference Include="..\Compositor.Segmentation\Compositor.Segmentation.csproj" />
     <Content Include="..\..\third-party\MobileSAM-LICENSE.txt" Link="third-party\MobileSAM-LICENSE.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
@@ -42,6 +47,8 @@
     <Content Include="..\..\third-party\OpenCV-GrabCut-LICENSE.txt" Link="third-party\OpenCV-GrabCut-LICENSE.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
     <Content Include="..\..\third-party\CLIProxyAPI-LICENSE.txt" Link="third-party\CLIProxyAPI-LICENSE.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
     <Content Include="..\..\third-party\Vortice-LICENSE.txt" Link="third-party\Vortice-LICENSE.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
+    <Content Include="..\..\third-party\ThreeJS-LICENSE.txt" Link="third-party\ThreeJS-LICENSE.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
+    <Content Include="..\..\third-party\RyanJuckett-IK-LICENSE.txt" Link="third-party\RyanJuckett-IK-LICENSE.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
   </ItemGroup>
 
   <ItemGroup>

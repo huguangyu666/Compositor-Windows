@@ -1,7 +1,7 @@
 # Application logging
 
 The editor's diagnostic log is written by `AppLogging.cs` (compiled into Compositor.App and
-compile-linked into Compositor.App.Infrastructure.Tests (local development reference)
+compile-linked into [Compositor.App.Infrastructure.Tests](../tests/Compositor.App.Infrastructure.Tests/)
 so the headless tests exercise the same implementation). `App.Log(string)` keeps its old shape:
 it formats one record, parks it in a bounded ring, and returns. One background thread owns every
 disk operation.

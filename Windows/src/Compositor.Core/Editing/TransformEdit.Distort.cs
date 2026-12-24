@@ -11,6 +11,7 @@ public sealed partial class TransformEdit
     private TransformPreview? DistortPreview(LayerTransform value, PointD[] corners, bool commit, CancellationToken token = default)
     {
         token.ThrowIfCancellationRequested();
+        if (!TargetsMask && basis.Layers.Any(layer => members.Contains(layer.Id) && layer.WebScene is not null)) return null;
         if (!value.IsValid || !DistortWarp.IsUsable(corners)) return null;
         if (!commit && lastDistortPreview is { } cached && cached.Value.Equals(value) && cached.Corners!.AsSpan().SequenceEqual(corners)) return cached;
         var ordinary = Preview(value)!; var manifest = ordinary.Snapshot.Manifest;

@@ -29,6 +29,9 @@ internal sealed class EditorPipeServer(Func<JsonObject, Task<JsonObject>> dispat
                 {
                     if (line is null || line.Length > 1024 * 1024 || JsonNode.Parse(line) is not JsonObject request)
                         throw new ArgumentException("Invalid editor request.");
+                    if (request["tool"]?.GetValue<string>() == "editor_media" && request["arguments"]?["operation"]?.GetValue<string>() == "import"
+                        || request["tool"]?.GetValue<string>() is "editor_library" or "editor_puppet" or "editor_shot")
+                        requestTimeout.CancelAfter(TimeSpan.FromMinutes(5));
                     response = await dispatch(request).WaitAsync(requestTimeout.Token).ConfigureAwait(false);
                 }
                 catch (Exception ex) when (ex is System.Text.Json.JsonException or ArgumentException)

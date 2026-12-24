@@ -121,10 +121,12 @@ revision conflict check.
 
 ## Large documents render slowly or fail
 
-The renderer and compositing engine run on the CPU. One surface is limited to 200 million pixels,
-and a document's source-image and mask pixel budgets each depend on physical memory. The UI also
-keeps a document-sized display buffer. Try a smaller canvas, fewer large source layers, or reduced
-source dimensions. GPU rendering and tile-based compositing are not implemented.
+One surface is limited to 200 million pixels. Physical-memory budgets protect decoded source
+images and masks; the canvas also needs display and working buffers. Try a smaller canvas,
+fewer large source layers, or reduced source dimensions. GPU canvas rendering is enabled by
+default with automatic CPU fallback;
+View > GPU Acceleration can force CPU rendering or retry the hardware path. See the
+[GPU canvas report](gpu-canvas-2026-11-06.md) for limits. Tile-based compositing is not implemented.
 
 ## JPEG looks white behind transparent pixels
 

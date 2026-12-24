@@ -28,6 +28,7 @@ public sealed partial class EditorDocument
             Snapshot = new ProjectSnapshot
             {
                 Manifest = ManifestJson.Deserialize(Encoding.UTF8.GetString(manifest)),
+                MediaFiles = new Dictionary<Guid, string>(mediaFiles),
                 Images = Snapshot.Images.ToDictionary(pair => pair.Key, pair =>
                     ReferenceEquals(pair.Value, strokeImage) || ReferenceEquals(pair.Value, cloneWorking) || ReferenceEquals(pair.Value, blurWorking)
                         ? pair.Value.Clone() : pair.Value),
@@ -62,6 +63,8 @@ public sealed partial class EditorDocument
             }
         }
         IsDirty = !current;
+        foreach (var asset in capture.Snapshot.Manifest.Media ?? [])
+            mediaFiles[asset.Id] = Path.GetFullPath(Path.Combine(projectDirectory, "media", asset.FileName));
         savedDiskDigest = DigestOf(projectDirectory);
         // This acknowledges disk state, not a content edit. The caller refreshes its
         // dirty indicator; content notifications would tear down newer UI drafts.

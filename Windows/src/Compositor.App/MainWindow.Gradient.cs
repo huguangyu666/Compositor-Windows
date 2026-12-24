@@ -89,7 +89,7 @@ public sealed partial class MainWindow
     {
         if (gradientLine is null)
         {
-            var stroke = new SolidColorBrush(Microsoft.UI.Colors.DeepSkyBlue);
+            var stroke = Tokens.Brush(Tokens.Accent);
             gradientLine = new Line { Stroke = stroke };
             gradientStartHandle = new Ellipse { Stroke = stroke, Fill = new SolidColorBrush(Microsoft.UI.Colors.White) };
             gradientEndHandle = new Ellipse { Stroke = stroke, Fill = new SolidColorBrush(Microsoft.UI.Colors.Black) };

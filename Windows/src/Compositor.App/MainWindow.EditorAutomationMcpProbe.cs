@@ -40,6 +40,51 @@ public sealed partial class MainWindow
             new JsonObject { ["tool"] = "editor_layer_rename", ["arguments"] = new JsonObject { ["layerId"] = id.ToString(), ["name"] = "Temporary" } },
             new JsonObject { ["tool"] = "editor_layer_opacity", ["arguments"] = new JsonObject { ["layerId"] = id.ToString(), ["opacity"] = 2 } }) }, error: true);
         Require(ManifestJson.Serialize(scene.Snapshot.Manifest) == before && scene.CanRedo, "Failed batch changed content or erased redo.");
+        var timelineBatch = await Call("editor_batch", new() { ["commands"] = new JsonArray(
+            new JsonObject
+            {
+                ["tool"] = "editor_timeline",
+                ["arguments"] = new JsonObject
+                {
+                    ["operation"] = "settings", ["durationFrames"] = 60,
+                    ["framesPerSecond"] = 30, ["loop"] = false,
+                },
+            },
+            new JsonObject
+            {
+                ["tool"] = "editor_text",
+                ["arguments"] = new JsonObject
+                {
+                    ["content"] = "Animated title", ["fontName"] = "Arial", ["fontSize"] = 18,
+                },
+                ["as"] = "animated",
+            },
+            new JsonObject
+            {
+                ["tool"] = "editor_timeline",
+                ["arguments"] = new JsonObject
+                {
+                    ["operation"] = "clip", ["layerId"] = "$animated",
+                    ["inFrame"] = 12, ["outFrame"] = 48,
+                },
+            },
+            new JsonObject
+            {
+                ["tool"] = "editor_timeline",
+                ["arguments"] = new JsonObject
+                {
+                    ["operation"] = "keyframe", ["layerId"] = "$animated", ["frame"] = 12,
+                    ["values"] = new JsonObject { ["opacity"] = 0 },
+                },
+            }) });
+        var timelineState = JsonNode.Parse(timelineBatch["content"]![0]!["text"]!.GetValue<string>())!;
+        var animatedId = Guid.Parse(timelineState["batchAliases"]!["animated"]!.GetValue<string>());
+        var animatedTrack = scene.Snapshot.Manifest.Timeline!.Tracks.Single(track => track.LayerId == animatedId);
+        Require(animatedTrack.InFrame == 12 && animatedTrack.OutFrame == 48 && animatedTrack.Opacity.Single().Frame == 12,
+            "Batched timeline commands did not publish the clip and keyframe.");
+        await Call("editor_history", new() { ["action"] = "undo" });
+        Require(scene.Snapshot.Manifest.Timeline is null && scene.LayerCount == 1,
+            "Batched timeline commands did not undo as one atomic operation.");
         await Call("editor_text", new() { ["content"] = "Hello AI", ["fontName"] = "Arial", ["fontSize"] = 18 });
         Guid textId = scene.Snapshot.Manifest.ActiveLayerId!.Value;
         await Call("editor_text", new() { ["layerId"] = textId.ToString(), ["content"] = "你好", ["color"] = new JsonArray(1, 0, 0) });

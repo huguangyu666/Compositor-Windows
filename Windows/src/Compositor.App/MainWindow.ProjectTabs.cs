@@ -25,7 +25,7 @@ public sealed partial class MainWindow
     private sealed record ParkedView(
         double Zoom, double PanX, double PanY, bool FollowsFit,
         Guid? SelectedLayerId, IReadOnlyCollection<Guid> SelectedLayerIds,
-        Guid? MaskAloneLayerId, bool PaintOnMask);
+        Guid? MaskAloneLayerId, bool PaintOnMask, WorkspaceView Workspace);
 
     private readonly Dictionary<Guid, ParkedView> parkedViews = new();
 
@@ -60,7 +60,7 @@ public sealed partial class MainWindow
     private void parkOutgoing(ProjectWorkspaceTab tab)
     {
         parkedViews[tab.Id] = new ParkedView(viewport.Zoom, viewport.PanX, viewport.PanY,
-            viewport.FollowsFit, selectedLayerId, selectedLayerIds.ToArray(), maskAloneLayerId, paintOnMask);
+            viewport.FollowsFit, selectedLayerId, selectedLayerIds.ToArray(), maskAloneLayerId, paintOnMask, CaptureWorkspaceView());
         if (tab.Document is { } documentToKeep)
         {
             documentToKeep.Changed -= OnDocumentChanged;
@@ -154,6 +154,7 @@ public sealed partial class MainWindow
         UpdateTitle();
         UpdateDocSizeLabel();
         ResetTimelineForDocument();
+        if (parked is not null) RestoreWorkspaceView(parked.Workspace);
         RefreshAll();
     }
 
@@ -496,7 +497,7 @@ public sealed partial class MainWindow
         // The Mac lights the pill accent-coloured while targeted (ProjectTabs.swift:254-256); this
         // keeps the strip's own selected/idle greys and marks the moment with the accent instead.
         var previous = pill.Background;
-        pill.Background = new SolidColorBrush(Windows.UI.Color.FromArgb(77, 96, 158, 255));
+        pill.Background = Tokens.Brush(Tokens.AccentTint);
         try
         {
             if (LayerDragFromOtherTab(id) is not null)   // the Mac's copyLayer branch (:416-421)
@@ -530,7 +531,7 @@ public sealed partial class MainWindow
         {
             if (slot >= workspace.Tabs.Count) break;
             child.Background = new SolidColorBrush(workspace.Tabs[slot].Id == workspace.SelectedId
-                ? Windows.UI.Color.FromArgb(255, 62, 62, 64) : Windows.UI.Color.FromArgb(255, 42, 42, 44));
+                ? Tokens.SurfaceHover : Tokens.SurfacePanel);
             slot += 1;
         }
     }
@@ -564,8 +565,8 @@ public sealed partial class MainWindow
             var pill = new Grid
             {
                 Background = new SolidColorBrush(tab.Id == workspace.SelectedId
-                    ? Windows.UI.Color.FromArgb(255, 62, 62, 64) : Windows.UI.Color.FromArgb(255, 42, 42, 44)),
-                BorderBrush = new SolidColorBrush(Windows.UI.Color.FromArgb(255, 74, 74, 74)),
+                    ? Tokens.SurfaceHover : Tokens.SurfacePanel),
+                BorderBrush = Tokens.Brush(Tokens.BorderStrong),
                 BorderThickness = new Thickness(1),
                 CornerRadius = new CornerRadius(4),
                 Padding = new Thickness(6, 2, 2, 2),
@@ -587,7 +588,7 @@ public sealed partial class MainWindow
             var captured = tab.Id;
             var close = new Button
             {
-                Content = new FontIcon { Glyph = "", FontSize = 9 },
+                Content = new FontIcon { Glyph = "", FontSize = Tokens.IconSmall },
                 Width = 20,
                 Height = 20,
                 Padding = new Thickness(0),
@@ -627,8 +628,8 @@ public sealed partial class MainWindow
         // Children.OfType<Grid>() positionally and must never meet this chrome.
         var slot = new Border
         {
-            Background = new SolidColorBrush(Windows.UI.Color.FromArgb(255, 42, 42, 44)),
-            BorderBrush = new SolidColorBrush(Windows.UI.Color.FromArgb(255, 74, 74, 74)),
+            Background = Tokens.Brush(Tokens.SurfacePanel),
+            BorderBrush = Tokens.Brush(Tokens.BorderStrong),
             BorderThickness = new Thickness(1),
             CornerRadius = new CornerRadius(4),
             Padding = new Thickness(7, 0, 7, 0),

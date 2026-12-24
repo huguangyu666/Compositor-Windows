@@ -40,11 +40,24 @@ public static class WicImaging
     {
         var data = await decoder.GetPixelDataAsync(
             BitmapPixelFormat.Rgba8,
-            BitmapAlphaMode.Premultiplied,
+            BitmapAlphaMode.Straight,
             new BitmapTransform(),
             ExifOrientationMode.IgnoreExifOrientation,
             ColorManagementMode.ColorManageToSRgb).AsTask(cancellation);
         byte[] pixels = data.DetachPixelData();
+        // WIC's float premultiplication can map a fully saturated channel at alpha 129
+        // to 128. Integer rounding keeps every valid RGBA8 premultiplied value stable
+        // across project PNG saves, including soft puppet/mask edges.
+        void Premultiply()
+        {
+            for (int p = 0; p < pixels.Length; p += 4)
+            {
+                if ((p & 65535) == 0) cancellation.ThrowIfCancellationRequested();
+                int alpha = pixels[p + 3]; if (alpha == 255) continue;
+                for (int channel = 0; channel < 3; channel++) pixels[p + channel] = (byte)((pixels[p + channel] * alpha + 127) / 255);
+            }
+        }
+        if (pixels.Length >= 1_048_576) await Task.Run(Premultiply, cancellation); else Premultiply();
         int stride = (int)decoder.OrientedPixelWidth * 4; // DetachPixelData is tightly packed
         return new Surface((int)decoder.OrientedPixelWidth, (int)decoder.OrientedPixelHeight, pixels, stride);
     }
@@ -78,15 +91,41 @@ public static class WicImaging
 
     public static async Task<byte[]> EncodePngAsync(Surface surface, CancellationToken cancellation = default)
     {
+        byte[] StraightPixels()
+        {
+            if (surface.Stride == surface.Width * 4)
+            {
+                bool opaque = true;
+                for (int p = 3; p < surface.Pixels.Length; p += 4) if (surface.Pixels[p] != 255) { opaque = false; break; }
+                if (opaque) return surface.Pixels;
+            }
+            var pixels = new byte[checked(surface.Width * surface.Height * 4)];
+            for (int y = 0; y < surface.Height; y++)
+            {
+                cancellation.ThrowIfCancellationRequested();
+                for (int x = 0; x < surface.Width; x++)
+                {
+                    int source = y * surface.Stride + x * 4, target = (y * surface.Width + x) * 4;
+                    int alpha = surface.Pixels[source + 3]; pixels[target + 3] = (byte)alpha;
+                    if (alpha == 0) continue;
+                    if (alpha == 255)
+                    { pixels[target] = surface.Pixels[source]; pixels[target + 1] = surface.Pixels[source + 1]; pixels[target + 2] = surface.Pixels[source + 2]; continue; }
+                    for (int channel = 0; channel < 3; channel++)
+                        pixels[target + channel] = (byte)Math.Min(255, (surface.Pixels[source + channel] * 255 + alpha / 2) / alpha);
+                }
+            }
+            return pixels;
+        }
+        var pixels = surface.PixelCount >= 262_144 ? await Task.Run(StraightPixels, cancellation) : StraightPixels();
         using var stream = new InMemoryRandomAccessStream();
         var encoder = await BitmapEncoder.CreateAsync(BitmapEncoder.PngEncoderId, stream).AsTask(cancellation);
         encoder.SetPixelData(
             BitmapPixelFormat.Rgba8,
-            BitmapAlphaMode.Premultiplied,
+            BitmapAlphaMode.Straight,
             (uint)surface.Width,
             (uint)surface.Height,
             96, 96,
-            surface.Pixels); // SetPixelData copies synchronously; no need to duplicate the buffer
+            pixels);
         await encoder.FlushAsync().AsTask(cancellation);
         return await ReadAllAsync(stream);
     }

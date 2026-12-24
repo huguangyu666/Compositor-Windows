@@ -103,16 +103,17 @@ public sealed partial class MainWindow
         bodyHost.Children.Add(body);
         var bar = new Grid
         {
-            Background = new SolidColorBrush(Windows.UI.Color.FromArgb(255, 53, 53, 53)),
+            Background = Tokens.Brush(Tokens.SurfaceChrome),
             Padding = new Thickness(8, 5, 4, 5),
         };
         bar.Children.Add(new TextBlock
         {
-            Text = title, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold, VerticalAlignment = VerticalAlignment.Center,
+            Text = title, FontSize = Tokens.TypeBody, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold,
+            Foreground = Tokens.Brush(Tokens.TextPrimary), VerticalAlignment = VerticalAlignment.Center,
         });
         var dismiss = new Button
         {
-            Content = new FontIcon { Glyph = "", FontSize = 10 }, Width = 24, Height = 22, Padding = new Thickness(0),
+            Content = new FontIcon { Glyph = "", FontSize = Tokens.IconSmall }, Width = 24, Height = 22, Padding = new Thickness(0),
             Background = new SolidColorBrush(Microsoft.UI.Colors.Transparent), BorderThickness = new Thickness(0),
             HorizontalAlignment = HorizontalAlignment.Right,
         };
@@ -127,6 +128,9 @@ public sealed partial class MainWindow
         var cancel = new Button { Content = Loc.T("Dlg_SheetCancel") };
         cancel.Click += (_, _) => CloseFloatingPanel(key, commit: false);
         var confirm = new Button { Content = Loc.T(answers == FloatingPanelAnswers.SaveCancel ? "Dlg_Save" : "Dlg_OK") };
+        // The panel's confirm is the primary action; the accent belongs to it and nothing else in the sheet.
+        if (Application.Current.Resources.TryGetValue("AccentButtonStyle", out var accentButton) && accentButton is Style accentStyle)
+            confirm.Style = accentStyle;
         confirm.Click += (_, _) => CloseFloatingPanel(key, commit: true);
         var spinner = new ProgressRing { Width = 16, Height = 16, IsActive = false };
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(spinner, Loc.T("S_FilterApplying"));
@@ -169,9 +173,9 @@ public sealed partial class MainWindow
             Editor = editor, Dismiss = dismiss, Buttons = buttons, Progress = progress, Spinner = spinner,
             Root = new Border
             {
-                Background = new SolidColorBrush(Windows.UI.Color.FromArgb(244, 40, 40, 40)),
-                BorderBrush = new SolidColorBrush(Windows.UI.Color.FromArgb(255, 95, 95, 95)),
-                BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(6),
+                Background = Tokens.Brush(Tokens.SurfaceOverlay),
+                BorderBrush = Tokens.Brush(Tokens.BorderStrong),
+                BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(Tokens.RadiusCard),
                 // 440 is the Mac's own docked width, and it was reached from the inside: the three grading
                 // wheels are the widest thing the panel holds, and FloatingPanel.swift:123-125 narrows those to
                 // fit the dock rather than widening the dock to fit them.

@@ -263,7 +263,7 @@ public sealed partial class MainWindow
             caption.Text = valid
                 ? Loc.F("S_GridSubdivisionEvery", CurrentGrid.Step.ToString("0.##"))
                 : Loc.T("S_GridRangeHint");
-            caption.Foreground = new SolidColorBrush(valid ? Microsoft.UI.Colors.Gray : Microsoft.UI.Colors.Orange);
+            caption.Foreground = valid ? Tokens.Brush(Tokens.TextTertiary) : Tokens.Brush(Tokens.Danger);
             dialog.IsPrimaryButtonEnabled = valid;
         }
 
@@ -611,7 +611,7 @@ public sealed partial class MainWindow
         UIElement ColorRow(string label, Action<Windows.UI.Color> set, Windows.UI.Color initial)
         {
             var fill = new Rectangle { Width = 36, Height = 18, Fill = new SolidColorBrush(initial),
-                Stroke = new SolidColorBrush(Microsoft.UI.Colors.Gray) };
+                Stroke = Tokens.Brush(Tokens.BorderStrong) };
             var chip = new Button { Content = fill, Padding = new Thickness(2) };
             var picker = new ColorPicker { Color = initial };
             picker.ColorChanged += (_, args) =>
@@ -952,7 +952,7 @@ public sealed partial class MainWindow
                 HorizontalAlignment = HorizontalAlignment.Center,
                 VerticalAlignment = VerticalAlignment.Center,
                 IsChecked = index == anchor,
-                Content = new Border { Width = 10, Height = 10, Background = new SolidColorBrush(Microsoft.UI.Colors.Gray) },
+                Content = new Border { Width = 10, Height = 10, Background = Tokens.Brush(Tokens.TextTertiary) },
             };
             Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(choice, Loc.F("Dlg_AnchorPosition", index / 3 + 1, index % 3 + 1));
             int captured = index;
@@ -1061,7 +1061,7 @@ public sealed partial class MainWindow
             var qualitySlider = new Slider { Minimum = 0, Maximum = 100, Value = lastJpegQuality, Width = 220 };
             var percent = new TextBlock { Text = $"{Math.Round(lastJpegQuality):0}%", VerticalAlignment = VerticalAlignment.Center, FontSize = 11 };
             qualitySlider.ValueChanged += (_, args) => percent.Text = $"{Math.Round(args.NewValue):0}%";
-            var matteFill = new Rectangle { Width = 18, Height = 18, Fill = new SolidColorBrush(matte), Stroke = new SolidColorBrush(Microsoft.UI.Colors.Gray) };
+            var matteFill = new Rectangle { Width = 18, Height = 18, Fill = new SolidColorBrush(matte), Stroke = Tokens.Brush(Tokens.BorderStrong) };
             var matteChip = new Button
             {
                 Content = matteFill,
@@ -1121,7 +1121,8 @@ public sealed partial class MainWindow
             // The render is pure CPU work over an immutable snapshot — run it off the UI
             // thread; the encoding that follows stays in this async context.
             var (bytes, status) = await ExportBytesAndStatusAsync(
-                TimelinePreviewActive ? AnimationEvaluator.Evaluate(CaptureEditorSnapshot(document.Snapshot), timelineFrame) : document.Snapshot,
+                TimelinePreviewActive ? await EvaluateMediaPreviewAsync(CaptureEditorSnapshot(document.Snapshot), timelineFrame,
+                    Math.Max(document.Snapshot.Manifest.Width, document.Snapshot.Manifest.Height)) : document.Snapshot,
                 System.IO.Path.GetFileName(file.Path), jpeg, quality, matte);
             await File.WriteAllBytesAsync(file.Path, bytes);
             SetStatus(status);

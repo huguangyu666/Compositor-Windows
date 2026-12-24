@@ -22,7 +22,8 @@ public sealed partial class MainWindow
     private bool transformDuplicateArmed, transformPointerMoved, restoringHistory;
     private sealed record DuplicateSelectionState(Guid? Primary, HashSet<Guid> Selected, HashSet<Guid> Collapsed);
     private DuplicateSelectionState? transformDuplicateSelection;
-    private ProjectSnapshot? LayerDisplaySnapshot => floatingTransform?.Display ?? transformInspectorEdit?.DuplicateSnapshot ?? document?.Snapshot;
+    private ProjectSnapshot? LayerDisplaySnapshot => (floatingTransform?.Display ?? transformInspectorEdit?.DuplicateSnapshot ?? document?.Snapshot) is { } source
+        ? SourceEditingSnapshot(source) : null;
     private bool transformRatioLock = true, transformAutoSelect = true, showTransformControls = true;
     private readonly Dictionary<TransformField, TextBox> transformFields = new();
     private CheckBox transformAutoCheck = null!, transformShowCheck = null!;
@@ -166,7 +167,7 @@ public sealed partial class MainWindow
         {
             string path = vertical ? "M3,12 L21,12 M6,3 L18,3 L12,9 Z M6,21 L18,21 L12,15 Z"
                 : "M12,3 L12,21 M3,6 L3,18 L9,12 Z M21,6 L21,18 L15,12 Z";
-            button.Content = Microsoft.UI.Xaml.Markup.XamlReader.Load($"<Viewbox xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation' Width='18' Height='18'><Canvas Width='24' Height='24'><Path Data='{path}' Stroke='#FFE5E5E5' StrokeThickness='1.5' StrokeLineJoin='Round' /></Canvas></Viewbox>");
+            button.Content = Microsoft.UI.Xaml.Markup.XamlReader.Load($"<Viewbox xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation' Width='18' Height='18'><Canvas Width='24' Height='24'><Path Data='{path}' Stroke='#FFE6E8EA' StrokeThickness='1.5' StrokeLineJoin='Round' /></Canvas></Viewbox>");
             button.Width = button.Height = 32; button.MinWidth = 0; button.Padding = new(0);
             AutomationProperties.SetName(button, Loc.T(key)); ToolTipService.SetToolTip(button, Loc.T(key));
         }
@@ -184,14 +185,14 @@ public sealed partial class MainWindow
         {
             foreach (var pair in transformFields)
             {
-                pair.Value.IsEnabled = !TimelinePreviewActive && !timelineExporting && !IsFileImporting && distortCompletion is null && value is not null && floatingTransform is not { Display: null } and not { Finishing: true };
+                pair.Value.IsEnabled = !TimelineEditingBlocked && !SelectedTimelineAudio && !timelineExporting && !IsFileImporting && distortCompletion is null && value is not null && floatingTransform is not { Display: null } and not { Finishing: true };
                 if (pair.Value.FocusState == FocusState.Unfocused)
                 {
                     string text = value is null ? "" : FormatTransform(TransformNumber(value, pair.Key));
                     if (pair.Value.Text != text) pair.Value.Text = text;
                 }
             }
-            transformSamplingCombo.IsEnabled = !TimelinePreviewActive && !timelineExporting && !IsFileImporting && distortCompletion is null && value is not null && floatingTransform is not { Display: null } and not { Finishing: true };
+            transformSamplingCombo.IsEnabled = !TimelineEditingBlocked && !SelectedTimelineAudio && !timelineExporting && !IsFileImporting && distortCompletion is null && value is not null && floatingTransform is not { Display: null } and not { Finishing: true };
             transformSamplingCombo.SelectedIndex = value is null ? -1 : (int)value.Sampling;
             PaintMaskCheck.IsEnabled = transformTargetCombo.IsEnabled = CanChangePaintTarget && SelectedLayer is { MaskFile: not null };
             transformTargetCombo.SelectedIndex = paintOnMask ? 1 : 0;
@@ -206,7 +207,7 @@ public sealed partial class MainWindow
     }
     private void RefreshTransformAvailability(bool force)
     {
-        var state = (Editing: TimelinePreviewActive || timelineExporting || IsFileImporting || IsGradientFinishing || floatingDuplicate is not null || floatingTransform is not null || transformInspectorEdit is not null || colorRangeSampling || selectionAmountPending || pixelMove is not null || pixelNudgePending > 0,
+        var state = (Editing: TimelineEditingBlocked || timelineExporting || IsFileImporting || IsGradientFinishing || floatingDuplicate is not null || floatingTransform is not null || transformInspectorEdit is not null || colorRangeSampling || selectionAmountPending || pixelMove is not null || pixelNudgePending > 0,
             Layer: SelectedLayer?.Id, Count: selectedLayerIds.Count,
             HasMask: SelectedLayer?.MaskFile is not null);
         if (!force && transformAvailability == state) return;
@@ -500,6 +501,7 @@ public sealed partial class MainWindow
             transformInspectorEdit is not null, transformAutoSelect, control, shift, paintOnMask);
         if (press is null) return false;
         if (!press.Picked) return true;
+        CommitTimelineFields();
         var previousPrimary = SelectedLayer?.Id;
         if (control && shift)
         {

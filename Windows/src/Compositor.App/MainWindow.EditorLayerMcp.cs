@@ -70,7 +70,7 @@ public sealed partial class MainWindow
 #if DEBUG
             var preparation = editorLayerImportPreparationProbe;
 #endif
-            (imported, importPlacement) = await Task.Run(async () =>
+            var svg = await Task.Run(async () =>
             {
 #if DEBUG
                 if (preparation is not null) await preparation;
@@ -84,9 +84,11 @@ public sealed partial class MainWindow
                     try { source = new System.Text.UTF8Encoding(false, true).GetString(bytes).TrimStart('\uFEFF'); }
                     catch (System.Text.DecoderFallbackException ex) { throw new ArgumentException("The SVG file must use UTF-8 encoding.", ex); }
                 }
-                string xml = SvgImport.Prepare(source, width, height, remaining);
-                return SvgRasterizer.Render(xml, width, height, placement, trim, cancellation);
+                return SvgImport.Prepare(source, width, height, remaining);
             }, cancellation).WaitAsync(cancellation);
+            (imported, importPlacement) = svg.HasPatterns
+                ? await SvgRasterizer.RenderPatternAsync(WebScenes, svg.Xml, width, height, placement, trim, cancellation).WaitAsync(cancellation)
+                : await Task.Run(() => SvgRasterizer.Render(svg.Xml, width, height, placement, trim, cancellation), cancellation).WaitAsync(cancellation);
         }
         cancellation.ThrowIfCancellationRequested();
         RequireEditorTarget(args); RequireEditorIdle();
@@ -189,6 +191,7 @@ public sealed partial class MainWindow
 
     private void SelectEditorLayer(EditorDocument owner, Guid? id)
     {
+        CommitTimelineFields();
         layerSelectionRequest++; layerSelectionPointerTarget = null; effectSelection = null;
         bool solo = maskAloneLayerId is not null;
         selectedLayerId = id; timelineLayer = id; selectedLayerIds.Clear();

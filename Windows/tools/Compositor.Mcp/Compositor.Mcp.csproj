@@ -11,7 +11,11 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <None Include="../python-layer/looks/*.py;../python-layer/looks/*.jpg;../python-layer/looks/catalog.json" Link="looks/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <None Include="..\reference_feedback.py;..\shot_coach.py;..\shot_motion.py" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <None Include="..\shot-fidelity.py" Link="shot-fidelity.py" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <ProjectReference Include="..\..\src\Compositor.Core\Compositor.Core.csproj" />
+    <ProjectReference Include="..\..\src\Compositor.Media\Compositor.Media.csproj" />
   </ItemGroup>
 
 </Project>

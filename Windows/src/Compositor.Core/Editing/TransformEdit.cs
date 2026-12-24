@@ -156,7 +156,7 @@ public sealed partial class TransformEdit
                 }
             }
         }
-        var snapshot = new ProjectSnapshot { Manifest = manifest, Images = previewImages, Masks = masks.ToDictionary(p => p.Key, p => p.Value.Mask) };
+        var snapshot = new ProjectSnapshot { Manifest = manifest, Images = previewImages, Masks = masks.ToDictionary(p => p.Key, p => p.Value.Mask), MediaFiles = Source.MediaFiles };
         var dirty = CanvasCompositor.ChangedLayersBounds(Source, snapshot, DirtyLayerIds);
         return new(this, snapshot, Copy(value), dirty);
     }
@@ -191,7 +191,7 @@ public sealed partial class TransformEdit
             if (masks.ContainsKey(layer.Id) && layer.MaskPlacement is null) layer.MaskPlacement = Copy(layer.Transform);
             committedImages[layer.Id] = ShapeRasterizer.Draw(style, w, h);
         }
-        return new() { Manifest = manifest, Images = committedImages, Masks = masks.ToDictionary(p => p.Key, p => p.Value.Mask) };
+        return new() { Manifest = manifest, Images = committedImages, Masks = masks.ToDictionary(p => p.Key, p => p.Value.Mask), MediaFiles = Source.MediaFiles };
     }
 
     private static int Round(double value) => (int)Math.Round(value, MidpointRounding.AwayFromZero);
@@ -205,13 +205,14 @@ public sealed partial class TransformEdit
         DocumentId = source.DocumentId, Width = source.Width, Height = source.Height, ActiveLayerId = source.ActiveLayerId,
         Guides = source.Guides?.Select(g => new CanvasGuide { Id = g.Id, Axis = g.Axis, Position = g.Position }).ToList(),
         Timeline = source.Timeline?.Clone(),
+        Media = source.Media is null ? null : [.. source.Media],
         Layers = source.Layers.Select(l => new ProjectLayerRecord
         {
             Id = l.Id, Name = l.Name, IsVisible = l.IsVisible, Transform = Copy(l.Transform), ImageFile = l.ImageFile,
             ParentId = l.ParentId, IsGroup = l.IsGroup, Opacity = l.Opacity, BlendMode = l.BlendMode,
             MaskFile = l.MaskFile, MaskEnabled = l.MaskEnabled, MaskSourceId = l.MaskSourceId,
             MaskPlacement = l.MaskPlacement is { } placement ? Copy(placement) : null, MaskLinked = l.MaskLinked,
-            Adjustment = l.Adjustment, Shape = l.Shape, Effects = l.Effects, Text = l.Text,
+            Adjustment = l.Adjustment, Shape = l.Shape, Effects = l.Effects, Text = l.Text, WebScene = l.WebScene,
         }).ToList(),
     };
 }

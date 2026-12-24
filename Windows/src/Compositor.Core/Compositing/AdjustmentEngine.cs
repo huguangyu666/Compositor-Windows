@@ -30,6 +30,26 @@ public static class AdjustmentEngine
     {
         switch (adjustment.Kind)
         {
+            case AdjustmentKind.Bloom:
+            case AdjustmentKind.ChromaticAberration:
+            case AdjustmentKind.CameraShake:
+            case AdjustmentKind.GlitchSlash:
+            case AdjustmentKind.MangaShutter:
+            case AdjustmentKind.RadialErupt:
+            case AdjustmentKind.CrossFlash:
+            case AdjustmentKind.ClothWave:
+            case AdjustmentKind.ComicFrame:
+            case AdjustmentKind.SpeedLines:
+            case AdjustmentKind.Halftone:
+            case AdjustmentKind.VhsCrt:
+            case AdjustmentKind.RadialZoomBlur:
+            case AdjustmentKind.InkOutline:
+            case AdjustmentKind.FilmBurn:
+            case AdjustmentKind.PixelSort:
+            case AdjustmentKind.SplitScreen:
+            case AdjustmentKind.ParticleSystem:
+                CreativeEffectRenderer.Apply(adjustment, surface, x0, y0, x1, y1);
+                break;
             case AdjustmentKind.Invert:
                 ApplyInvert(surface, x0, y0, x1, y1);
                 break;
@@ -73,6 +93,12 @@ public static class AdjustmentEngine
     /// <summary>The halo an adjustment needs beyond its region, in document pixels (the macOS samplingMargin).</summary>
     public static double SamplingMargin(LayerAdjustment adjustment) => adjustment.Kind switch
     {
+        AdjustmentKind.Bloom => (adjustment.BloomSettings ?? new()).Radius * 7 + 32,
+        AdjustmentKind.ChromaticAberration => (adjustment.ChromaticAberrationSettings ?? new()).Amount + 2,
+        AdjustmentKind.CameraShake => 32768,
+        AdjustmentKind.GlitchSlash => (adjustment.GlitchSlashSettings ?? new()).Amount + (adjustment.GlitchSlashSettings ?? new()).ChromaticSplit + 2,
+        AdjustmentKind.ClothWave => (adjustment.ClothWaveSettings ?? new()).Amplitude + 2,
+        AdjustmentKind.InkOutline => (adjustment.InkOutlineSettings ?? new()).Thickness + 2,
         AdjustmentKind.GaussianBlur => adjustment.GaussianRadius * 3 + 2,
         AdjustmentKind.MotionBlur => adjustment.ResolvedMotionDistance / 2 + 2,
         _ => 0,

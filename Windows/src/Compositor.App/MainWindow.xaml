@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <Window
     x:Class="Compositor.App.MainWindow"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
@@ -13,7 +13,7 @@
          keep their own fixed accent colors. The plain X and D keys swap and reset the
          palette, as the macOS canvas does. -->
     <Grid x:Name="RootGrid" AllowDrop="True" DragOver="OnDragOver" Drop="OnDrop"
-          RequestedTheme="Dark" Background="#FF1E1E1E">
+          RequestedTheme="Dark" Background="{StaticResource SurfaceWindowBrush}">
         <Grid.Resources>
             <Style x:Key="ToolbarNavigationStyle" TargetType="Button">
                 <Setter Property="MinWidth" Value="0" />
@@ -21,7 +21,7 @@
                 <Setter Property="Padding" Value="0" />
                 <Setter Property="Background" Value="Transparent" />
                 <Setter Property="BorderThickness" Value="0" />
-                <Setter Property="CornerRadius" Value="4" />
+                <Setter Property="CornerRadius" Value="2" />
             </Style>
             <Style x:Key="SelectionModeButtonStyle" TargetType="ToggleButton">
                 <Setter Property="MinWidth" Value="64" />
@@ -46,7 +46,7 @@
         </Grid.RowDefinitions>
 
         <MenuBar x:Name="MenuBarRoot" Grid.Row="0">
-            <MenuBarItem x:Uid="M_File" Title="File">
+            <MenuBarItem x:Uid="M_File" Title="File" FontSize="12" MinHeight="28" Padding="8,4">
                 <MenuFlyoutItem x:Name="NewProjectMenuItem" x:Uid="M_New" Text="New" Click="OnNew">
                     <MenuFlyoutItem.KeyboardAccelerators>
                         <KeyboardAccelerator Modifiers="Control" Key="N" />
@@ -86,6 +86,7 @@
                 <MenuFlyoutItem x:Uid="M_FlipCanvasVertical" Text="Flip Canvas Vertical" Click="OnFlipCanvasVertical" />
                 <MenuFlyoutItem x:Uid="M_ExportPng" Text="Export PNG…" Click="OnExportPng" />
                 <MenuFlyoutItem x:Uid="M_ExportJpeg" Text="Export JPEG…" Click="OnExportJpeg" />
+                <MenuFlyoutItem x:Uid="M_ExportMp4" Text="Export 60fps MP4 (Motion Blur)…" Click="OnExportMp4" />
                 <MenuFlyoutSeparator />
                 <MenuFlyoutItem x:Name="CloseProjectMenuItem" x:Uid="M_CloseProject" Text="Close Project" Click="OnCloseProject">
                     <MenuFlyoutItem.KeyboardAccelerators>
@@ -95,7 +96,7 @@
                 <MenuFlyoutSeparator />
                 <MenuFlyoutItem x:Uid="M_Exit" Text="Exit" Click="OnExit" />
             </MenuBarItem>
-            <MenuBarItem x:Name="EditMenu" x:Uid="M_Edit" Title="Edit">
+            <MenuBarItem x:Name="EditMenu" x:Uid="M_Edit" Title="Edit" FontSize="12" MinHeight="28" Padding="8,4">
                 <MenuFlyoutItem x:Name="UndoMenuItem" x:Uid="M_Undo" Text="Undo" Click="OnUndo">
                     <MenuFlyoutItem.KeyboardAccelerators>
                         <KeyboardAccelerator Modifiers="Control" Key="Z" />
@@ -184,12 +185,12 @@
                 <MenuFlyoutItem x:Uid="M_SelectSubject" Text="Select Subject (AI)" Click="OnSelectSubject" />
                 <MenuFlyoutItem x:Uid="M_RemoveSubject" Text="Remove Subject (AI)" Click="OnRemoveSubject" />
             </MenuBarItem>
-            <MenuBarItem x:Uid="M_Ai" Title="AI">
+            <MenuBarItem x:Uid="M_Ai" Title="AI" FontSize="12" MinHeight="28" Padding="8,4">
                 <MenuFlyoutItem x:Uid="M_AiRemove" Text="Remove…" Click="OnAiRemove" />
                 <MenuFlyoutItem x:Uid="M_AiReplace" Text="Replace…" Click="OnAiReplace" />
                 <MenuFlyoutItem x:Uid="M_AiExpand" Text="Expand Canvas…" Click="OnAiExpand" />
             </MenuBarItem>
-            <MenuBarItem x:Name="LayerMenu" x:Uid="M_Layer" Title="Layer">
+            <MenuBarItem x:Name="LayerMenu" x:Uid="M_Layer" Title="Layer" FontSize="12" MinHeight="28" Padding="8,4">
                 <MenuFlyoutItem x:Name="NewBlankLayerMenuItem" x:Uid="M_NewBlankLayer" Text="New Blank Layer" Click="OnAddBlankLayer">
                     <MenuFlyoutItem.KeyboardAccelerators>
                         <KeyboardAccelerator Modifiers="Control, Shift" Key="N" />
@@ -228,6 +229,7 @@
                 </MenuFlyoutSubItem>
                 <MenuFlyoutItem x:Name="EditAdjustmentMenuItem" x:Uid="M_EditAdjustment" Text="Edit Adjustment…" Click="OnEditAdjustment" />
                 <MenuFlyoutItem x:Uid="M_LayerEffects" Text="Layer Effects…" Click="OnLayerEffects" />
+                <MenuFlyoutItem x:Uid="ME_LibraryMenu" Text="Effects Library…" Click="OnMotionEffectsLibrary" />
                 <MenuFlyoutSeparator />
                 <MenuFlyoutItem x:Name="AddMaskMenuItem" x:Uid="M_AddMask" Text="Add Reveal Mask" Click="OnAddMask" />
                 <MenuFlyoutItem x:Name="AddHideAllMaskMenuItem" x:Uid="M_AddHideAllMask" Text="Add Hide-All Mask" Click="OnAddHideAllMask" />
@@ -237,13 +239,46 @@
                 <MenuFlyoutItem x:Name="MaskEnabledMenuItem" x:Uid="M_MaskEnabled" Text="Disable Mask" Click="OnToggleMaskEnabled" />
                 <MenuFlyoutItem x:Name="ClippingMaskMenuItem" x:Uid="M_ClippingMask" Text="Create Clipping Mask" Click="OnToggleClippingMask" />
                 <MenuFlyoutItem x:Uid="M_RemoveMask" Text="Remove Mask" Click="OnRemoveMask" />
+                <MenuFlyoutItem x:Uid="CL_Menu" Text="Animate Cloth…" Click="OnClothAnimation" />
+                <MenuFlyoutItem x:Uid="PK_Menu" Text="Puppet Pins and Animation…" Click="OnPuppetPins" />
+                <MenuFlyoutItem x:Uid="PP_Menu" Text="Character Motion Presets…" Click="OnPuppetAnimation" />
+                <MenuFlyoutSubItem x:Uid="FX_Menu" Text="Creative Effects">
+                    <MenuFlyoutItem x:Uid="FX_BloomMenu" Text="Bloom" Tag="Bloom" Click="OnAddAdjustment" />
+                    <MenuFlyoutItem x:Uid="FX_ChromaMenu" Text="Chromatic Aberration" Tag="ChromaticAberration" Click="OnAddAdjustment" />
+                    <MenuFlyoutItem x:Uid="FX_ShakeMenu" Text="Camera Shake" Tag="CameraShake" Click="OnAddAdjustment" />
+                    <MenuFlyoutSeparator />
+                    <MenuFlyoutItem x:Uid="FX_GlitchMenu" Text="RGB Glitch Slash" Tag="GlitchSlash" Click="OnAddAdjustment" />
+                    <MenuFlyoutItem x:Uid="FX_ShutterMenu" Text="Manga Shutter Bars" Tag="MangaShutter" Click="OnAddAdjustment" />
+                    <MenuFlyoutItem x:Uid="FX_RadialMenu" Text="Radial Shadow Eruption" Tag="RadialErupt" Click="OnAddAdjustment" />
+                    <MenuFlyoutItem x:Uid="FX_CrossMenu" Text="Cross / Laser Flash" Tag="CrossFlash" Click="OnAddAdjustment" />
+                    <MenuFlyoutItem x:Uid="FX_ClothMenu" Text="Cloth Wind Wave" Tag="ClothWave" Click="OnAddAdjustment" />
+                    <MenuFlyoutItem x:Uid="FX_ComicFrameMenu" Text="Comic Panel Frame" Tag="ComicFrame" Click="OnAddAdjustment" />
+                    <MenuFlyoutSeparator />
+                    <MenuFlyoutItem x:Uid="FX_SpeedLinesMenu" Text="Manga Speed Lines" Tag="SpeedLines" Click="OnAddAdjustment" />
+                    <MenuFlyoutItem x:Uid="FX_HalftoneMenu" Text="Comic Halftone Dots" Tag="Halftone" Click="OnAddAdjustment" />
+                    <MenuFlyoutItem x:Uid="FX_VhsCrtMenu" Text="VHS / CRT Glitch" Tag="VhsCrt" Click="OnAddAdjustment" />
+                    <MenuFlyoutItem x:Uid="FX_RadialZoomBlurMenu" Text="Impact Zoom Blur" Tag="RadialZoomBlur" Click="OnAddAdjustment" />
+                    <MenuFlyoutSeparator />
+                    <MenuFlyoutItem x:Uid="FX_InkOutlineMenu" Text="Comic Ink Outline" Tag="InkOutline" Click="OnAddAdjustment" />
+                    <MenuFlyoutItem x:Uid="FX_FilmBurnMenu" Text="Cinema Film Burn" Tag="FilmBurn" Click="OnAddAdjustment" />
+                    <MenuFlyoutItem x:Uid="FX_PixelSortMenu" Text="Cyber Pixel Sort" Tag="PixelSort" Click="OnAddAdjustment" />
+                    <MenuFlyoutItem x:Uid="FX_SplitScreenMenu" Text="Manga Split Screen" Tag="SplitScreen" Click="OnAddAdjustment" />
+                    <MenuFlyoutSeparator />
+                    <MenuFlyoutItem x:Uid="FX_ParticleSystemMenu" Text="3D Particle System" Tag="ParticleSystem" Click="OnAddAdjustment" />
+                </MenuFlyoutSubItem>
+                <MenuFlyoutItem x:Uid="MotionTrack" Text="Track Motion…" Click="OnTrackMotion" />
+                <MenuFlyoutItem x:Uid="PythonImport" Text="Import Python Animation…" Click="OnImportPythonLayer" />
+                <MenuFlyoutItem x:Uid="WS_AddMenu" Text="Add Web Scene…" Click="OnWebScene" />
+                <MenuFlyoutItem x:Uid="WS_EditMenu" Text="Edit Web Scene Source…" Tag="edit" Click="OnWebScene" />
+                <MenuFlyoutItem x:Uid="WS_RasterizeMenu" Text="Rasterize Web Scene" Click="OnRasterizeWebScene" />
                 <MenuFlyoutSeparator />
                 <MenuFlyoutItem x:Name="RaiseMenuItem" x:Uid="M_Raise" Text="Raise" Click="OnRaiseLayer" />
                 <MenuFlyoutItem x:Name="LowerMenuItem" x:Uid="M_Lower" Text="Lower" Click="OnLowerLayer" />
                 <MenuFlyoutItem x:Uid="M_Delete" Text="Delete" Click="OnDeleteLayer" />
             </MenuBarItem>
-            <MenuBarItem x:Uid="M_View" Title="View">
+            <MenuBarItem x:Uid="M_View" Title="View" FontSize="12" MinHeight="28" Padding="8,4">
                 <ToggleMenuFlyoutItem x:Name="TimelineToggle" x:Uid="TL_Menu" Text="Timeline" Click="OnToggleTimeline" />
+                <ToggleMenuFlyoutItem x:Name="EditingWorkspaceToggle" x:Uid="MD_EditMenu" Text="Editing Workspace" Click="OnToggleEditingWorkspace" />
                 <MenuFlyoutItem x:Name="FitCanvasMenuItem" x:Uid="M_Fit" Text="Fit to Window" Click="OnFitToWindow" ToolTipService.ToolTip="Fit the whole canvas (Ctrl+0)">
                     <MenuFlyoutItem.KeyboardAccelerators>
                         <KeyboardAccelerator Modifiers="Control" Key="Number0" />
@@ -287,46 +322,60 @@
                 <MenuFlyoutItem x:Uid="M_GuideH" Text="Add Horizontal Guide" Click="OnAddHorizontalGuide" />
                 <MenuFlyoutItem x:Uid="M_GuidesClear" Text="Clear Guides" Click="OnClearGuides" />
             </MenuBarItem>
-            <MenuBarItem x:Uid="M_Help" Title="Help">
+            <MenuBarItem x:Uid="M_Help" Title="Help" FontSize="12" MinHeight="28" Padding="8,4">
                 <MenuFlyoutItem x:Uid="M_Shortcuts" Text="Keyboard Shortcuts" Click="ShowShortcutEditor" />
             </MenuBarItem>
         </MenuBar>
-        <Border Grid.Row="1" Background="#FF252525" BorderBrush="#FF393939" BorderThickness="0,0,0,1">
+        <Border Grid.Row="1" Background="{StaticResource SurfacePanelBrush}" BorderBrush="{StaticResource BorderStrongBrush}" BorderThickness="0,0,0,1">
             <Grid Height="40" Padding="10,0">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto" />
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
-                <Button x:Uid="W_New" Content="+" Width="32" Height="30" Padding="0" Click="OnNew" />
+                <Button x:Uid="W_New" Content="+" Style="{StaticResource ToolbarIconButtonStyle}" Width="30" Click="OnNew" />
                 <StackPanel x:Name="ProjectTabStrip" Grid.Column="1" Orientation="Horizontal" Spacing="4"
                             VerticalAlignment="Center" Margin="10,0" />
-                <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
-                    <Button x:Uid="W_Fit" Content="Fit" Click="OnFitToWindow" Height="30" Padding="10,0" />
-                    <Button Content="100%" Click="OnZoom100" Height="30" Padding="10,0" ToolTipService.ToolTip="100% (Ctrl+1)" />
-                    <Button x:Name="ZoomOutButton" x:Uid="W_ZoomOut" Click="OnZoomOut" Height="30" Width="30" Padding="0">
-                        <FontIcon Glyph="&#xE71F;" FontSize="14" />
-                    </Button>
-                    <Button x:Name="ZoomInButton" x:Uid="W_ZoomIn" Click="OnZoomIn" Height="30" Width="30" Padding="0">
-                        <FontIcon Glyph="&#xE8A3;" FontSize="14" />
-                    </Button>
-                </StackPanel>
+                <Border x:Name="WorkspaceModeHost" Grid.Column="2" VerticalAlignment="Center" Margin="8,0,14,0" />
+                <Grid Grid.Column="3">
+                    <Border x:Name="ProjectZoomActionsHost" VerticalAlignment="Center" Margin="0,0,8,0"
+                            Background="{StaticResource SurfaceInputBrush}" BorderBrush="{StaticResource BorderSubtleBrush}"
+                            BorderThickness="1" CornerRadius="2" Padding="2"
+                            Visibility="{x:Bind ProjectZoomActions.Visibility, Mode=OneWay}">
+                        <StackPanel x:Name="ProjectZoomActions" Orientation="Horizontal" Spacing="2" VerticalAlignment="Center">
+                            <Button x:Name="FitButton" x:Uid="W_Fit" Content="Fit" Click="OnFitToWindow" Style="{StaticResource ToolbarButtonStyle}" />
+                            <Button x:Name="Zoom100Button" x:Uid="W_Zoom100" Content="100%" Click="OnZoom100" Style="{StaticResource ToolbarButtonStyle}" />
+                            <Button x:Name="ZoomOutButton" x:Uid="W_ZoomOut" Click="OnZoomOut" Style="{StaticResource ToolbarIconButtonStyle}">
+                                <FontIcon Glyph="&#xE71F;" FontSize="13" />
+                            </Button>
+                            <Button x:Name="ZoomInButton" x:Uid="W_ZoomIn" Click="OnZoomIn" Style="{StaticResource ToolbarIconButtonStyle}">
+                                <FontIcon Glyph="&#xE8A3;" FontSize="13" />
+                            </Button>
+                        </StackPanel>
+                    </Border>
+                    <Border x:Name="ProjectExportHost" Visibility="Collapsed" VerticalAlignment="Center" Margin="8,0,0,0" />
+                </Grid>
             </Grid>
         </Border>
 
-        <Border Grid.Row="2" x:Name="ToolHeader" Background="#FF292929" BorderBrush="#FF393939" BorderThickness="0,0,0,1">
-            <Grid Height="58" Padding="10,0">
+        <Border Grid.Row="2" x:Name="ToolHeader" Background="{StaticResource SurfaceChromeBrush}" BorderBrush="{StaticResource BorderStrongBrush}" BorderThickness="0,0,0,1">
+            <Grid Height="52" Padding="10,0">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto" />
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
-                <TextBlock x:Name="ActiveToolLabel" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,12,0" MaxWidth="100" TextTrimming="CharacterEllipsis" />
+                <Border Background="{StaticResource AccentSoftBrush}" BorderBrush="{StaticResource AccentTintBrush}"
+                        BorderThickness="1" CornerRadius="2" Padding="8,3" Margin="0,0,10,0" VerticalAlignment="Center">
+                    <TextBlock x:Name="ActiveToolLabel" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center"
+                               Foreground="{StaticResource AccentBrush}" MaxWidth="100" TextTrimming="CharacterEllipsis" />
+                </Border>
                 <Grid Grid.Column="1">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
-                    <Button x:Name="ToolOptionsPreviousButton" Width="26" Style="{StaticResource ToolbarNavigationStyle}" Content="‹" FontSize="22"
+                    <Button x:Name="ToolOptionsPreviousButton" Width="26" Style="{StaticResource ToolbarNavigationStyle}" Content="‹" FontSize="20"
                             VerticalAlignment="Center" Visibility="Collapsed" Click="OnToolOptionsPrevious" />
                 <ScrollViewer x:Name="ToolOptionsScroll" Grid.Column="1" HorizontalScrollMode="Enabled" VerticalScrollMode="Disabled"
                               HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled">
@@ -375,7 +424,7 @@
                             </ComboBox>
                         </StackPanel>
                         <StackPanel x:Name="SelectionControls" Orientation="Horizontal" Spacing="8" Visibility="Collapsed">
-                            <Border Background="#FF202020" BorderBrush="#FF424242" BorderThickness="1" CornerRadius="5" Padding="2" VerticalAlignment="Center">
+                            <Border Background="{StaticResource SurfaceInputBrush}" BorderBrush="{StaticResource BorderStrongBrush}" BorderThickness="1" CornerRadius="2" Padding="2" VerticalAlignment="Center">
                                 <StackPanel Orientation="Horizontal" Spacing="2">
                                     <ToggleButton x:Name="SelectionReplaceButton" Content="New" Style="{StaticResource SelectionModeButtonStyle}" Checked="OnSelectionModeChanged" Unchecked="OnSelectionModeChanged" />
                                     <ToggleButton x:Name="SelectionAddButton" Content="Add" Style="{StaticResource SelectionModeButtonStyle}" Checked="OnSelectionModeChanged" Unchecked="OnSelectionModeChanged" />
@@ -472,7 +521,7 @@
                         </StackPanel>
                     </StackPanel>
                 </ScrollViewer>
-                    <Button x:Name="ToolOptionsNextButton" Grid.Column="2" Width="26" Style="{StaticResource ToolbarNavigationStyle}" Content="›" FontSize="22"
+                    <Button x:Name="ToolOptionsNextButton" Grid.Column="2" Width="26" Style="{StaticResource ToolbarNavigationStyle}" Content="›" FontSize="20"
                             VerticalAlignment="Center" Visibility="Collapsed" Click="OnToolOptionsNext" />
                 </Grid>
                 <StackPanel x:Name="TransformActions" Grid.Column="2" Orientation="Horizontal" Spacing="8" Margin="12,0,0,0" VerticalAlignment="Center" Visibility="Collapsed" />
@@ -493,7 +542,7 @@
                                             <VisualState x:Name="Indeterminate" />
                                         </VisualStateGroup>
                                     </VisualStateManager.VisualStateGroups>
-                                    <FontIcon x:Name="EyeIcon" Glyph="&#xE890;" FontSize="14" />
+                                    <FontIcon x:Name="EyeIcon" Glyph="&#xE890;" FontSize="13" />
                                 </Grid>
                             </ControlTemplate>
                         </Setter.Value>
@@ -518,12 +567,13 @@
                     </Setter>
                 </Style>
                 <Style x:Key="WorkspaceIconButton" TargetType="Button">
-                    <Setter Property="Width" Value="26" />
-                    <Setter Property="Height" Value="36" />
+                    <Setter Property="Width" Value="28" />
+                    <Setter Property="Height" Value="30" />
                     <Setter Property="MinWidth" Value="0" />
                     <Setter Property="Padding" Value="0" />
                     <Setter Property="Background" Value="Transparent" />
                     <Setter Property="BorderThickness" Value="0" />
+                    <Setter Property="CornerRadius" Value="2" />
                 </Style>
             </Grid.Resources>
             <Grid.ColumnDefinitions>
@@ -532,18 +582,18 @@
                 <ColumnDefinition Width="5" />
                 <ColumnDefinition x:Name="LayersColumn" Width="252" />
             </Grid.ColumnDefinitions>
-            <Grid x:Name="ToolRailHost" Background="#FF242424" BorderBrush="#FF393939" BorderThickness="0,0,1,0">
+            <Grid x:Name="ToolRailHost" Background="{StaticResource SurfacePanelBrush}" BorderBrush="{StaticResource BorderStrongBrush}" BorderThickness="0,0,1,0">
                 <Grid.RowDefinitions><RowDefinition Height="24" /><RowDefinition Height="*" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
                 <Button x:Name="ToolRailLayoutButton" Style="{StaticResource ToolbarNavigationStyle}" Height="22" Width="36"
-                        HorizontalAlignment="Center" Content="«" FontSize="16" Click="OnToolRailLayoutChanged" />
+                        HorizontalAlignment="Center" Content="«" FontSize="15" Click="OnToolRailLayoutChanged" />
             <ScrollViewer x:Name="ToolRailScroll" Grid.Row="1" Width="88" HorizontalScrollMode="Disabled" VerticalScrollMode="Enabled"
-                          HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Hidden" Background="#FF242424">
+                          HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Hidden" Background="{StaticResource SurfacePanelBrush}">
                 <StackPanel Spacing="10" Padding="0,6,0,10" HorizontalAlignment="Center">
                     <StackPanel x:Name="ToolButtons" />
                 </StackPanel>
             </ScrollViewer>
                 <StackPanel Grid.Row="2" Spacing="8" Padding="0,0,0,10" HorizontalAlignment="Center">
-                    <Border Height="1" Background="#FF414141" Margin="0,0,0,2" />
+                    <Border Height="1" Background="{StaticResource BorderStrongBrush}" Margin="0,0,0,2" />
                     <Grid x:Name="PaletteGrid" Width="38" Height="38">
                         <FlyoutBase.AttachedFlyout>
                             <Flyout>
@@ -554,29 +604,33 @@
                                 HorizontalAlignment="Right" VerticalAlignment="Bottom"
                                 Tag="background" Click="OnPaletteChipClick"
                                 x:Uid="W_Background">
-                            <Rectangle x:Name="BackgroundChipFill" Width="18" Height="18" Fill="White" Stroke="#CC808080" />
+                            <Rectangle x:Name="BackgroundChipFill" Width="18" Height="18" Fill="White" Stroke="{StaticResource BorderStrongBrush}" />
                         </Button>
                         <Button x:Name="ForegroundColorChip" Width="24" Height="24" Padding="0"
                                 HorizontalAlignment="Left" VerticalAlignment="Top"
                                 Tag="foreground" Click="OnPaletteChipClick"
                                 x:Uid="W_Foreground">
-                            <Rectangle x:Name="ForegroundChipFill" Width="18" Height="18" Fill="Black" Stroke="#CCFFFFFF" />
+                            <Rectangle x:Name="ForegroundChipFill" Width="18" Height="18" Fill="Black" Stroke="{StaticResource ChipOutlineBrush}" />
                         </Button>
-                        <Button Content="⇄" FontSize="9" Width="14" Height="14" Padding="0"
+                        <Button Content="⇄" FontSize="11" Width="14" Height="14" Padding="0"
                                 HorizontalAlignment="Right" VerticalAlignment="Top"
                                 Click="OnSwapPaletteColors" x:Uid="W_SwapColors" x:Name="SwapColorsChip" />
-                        <Button Content="↺" FontSize="9" Width="14" Height="14" Padding="0"
+                        <Button Content="↺" FontSize="11" Width="14" Height="14" Padding="0"
                                 HorizontalAlignment="Left" VerticalAlignment="Bottom"
                                 Click="OnResetPaletteColors" x:Uid="W_ResetColors" x:Name="ResetColorsChip" />
                     </Grid>
                 </StackPanel>
             </Grid>
             <Grid Grid.Column="1">
+                <Grid.ColumnDefinitions><ColumnDefinition x:Name="MediaColumn" Width="0" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
                     <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
                 </Grid.RowDefinitions>
-            <StackPanel x:Name="ColorRangeControls" Orientation="Vertical" Spacing="6" Visibility="Collapsed">
+                <Border x:Name="MediaBinHost" Grid.RowSpan="4" Visibility="Collapsed" Background="{StaticResource SurfacePanelBrush}" BorderBrush="{StaticResource BorderStrongBrush}" BorderThickness="0,0,1,0" />
+            <StackPanel x:Name="ColorRangeControls" Grid.Column="1" Orientation="Vertical" Spacing="6" Visibility="Collapsed">
                 <ScrollViewer HorizontalScrollMode="Enabled" HorizontalScrollBarVisibility="Auto" VerticalScrollMode="Disabled" VerticalScrollBarVisibility="Disabled">
                 <StackPanel Orientation="Horizontal" Spacing="8">
                     <TextBlock x:Uid="L_ColorRangeSampling" Text="Click = replace · Shift = add · Alt = exclude" VerticalAlignment="Center" />
@@ -593,19 +647,20 @@
                 </ScrollViewer>
                 <Image x:Name="ColorRangePreviewImage" Width="292" Height="200" Stretch="None" HorizontalAlignment="Left" />
             </StackPanel>
-            <Grid Grid.Row="1">
+            <Border x:Name="PreviewToolbarHost" Grid.Row="1" Grid.Column="1" Visibility="Collapsed" Background="{StaticResource SurfaceChromeBrush}" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="0,0,0,1" />
+            <Grid x:Name="PreviewViewportHost" Grid.Row="2" Grid.Column="1">
                 <Grid.RowDefinitions><RowDefinition x:Name="RulerRow" Height="0" /><RowDefinition Height="*" /></Grid.RowDefinitions>
                 <Grid.ColumnDefinitions><ColumnDefinition x:Name="RulerColumn" Width="0" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
-                <Border x:Name="RulerCorner" Background="#FF333333" Visibility="Collapsed" />
-                <canvas:CanvasControl x:Name="HorizontalRuler" Grid.Column="1" ClearColor="#FF333333" Visibility="Collapsed" Draw="OnRulerDraw"
+                <Border x:Name="RulerCorner" Background="{StaticResource CanvasRulerBrush}" Visibility="Collapsed" />
+                <canvas:CanvasControl x:Name="HorizontalRuler" Grid.Column="1" ClearColor="{StaticResource CpRulerColor}" Visibility="Collapsed" Draw="OnRulerDraw"
                     PointerPressed="OnRulerPressed" PointerMoved="OnRulerMoved" PointerReleased="OnRulerReleased" PointerCanceled="OnRulerCancelled" PointerCaptureLost="OnRulerCancelled" />
-                <canvas:CanvasControl x:Name="VerticalRuler" Grid.Row="1" ClearColor="#FF333333" Visibility="Collapsed" Draw="OnRulerDraw"
+                <canvas:CanvasControl x:Name="VerticalRuler" Grid.Row="1" ClearColor="{StaticResource CpRulerColor}" Visibility="Collapsed" Draw="OnRulerDraw"
                     PointerPressed="OnRulerPressed" PointerMoved="OnRulerMoved" PointerReleased="OnRulerReleased" PointerCanceled="OnRulerCancelled" PointerCaptureLost="OnRulerCancelled" />
-            <ScrollViewer x:Name="CanvasScroll" Grid.Row="1" Grid.Column="1" Background="#FF1B1B1B" ZoomMode="Disabled"
+            <ScrollViewer x:Name="CanvasScroll" Grid.Row="1" Grid.Column="1" Background="{StaticResource CanvasSurroundBrush}" ZoomMode="Disabled"
                           HorizontalScrollMode="Disabled" VerticalScrollMode="Disabled" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Disabled">
                 <local:ViewportSurface x:Name="CanvasStage" IsTabStop="True">
                 <Grid Background="Transparent">
-                    <canvas:CanvasControl x:Name="CanvasControl" Draw="OnCanvasDraw" CreateResources="OnCanvasCreateResources" ClearColor="#FF1B1B1B" IsHitTestVisible="False" />
+                    <canvas:CanvasControl x:Name="CanvasControl" Draw="OnCanvasDraw" CreateResources="OnCanvasCreateResources" ClearColor="{StaticResource CpCanvasColor}" IsHitTestVisible="False" />
                 <Grid x:Name="CanvasHost" HorizontalAlignment="Left" VerticalAlignment="Top" Background="Transparent"
                       PointerPressed="OnCanvasPointerPressed"
                       PointerMoved="OnCanvasPointerMoved"
@@ -613,20 +668,20 @@
                       PointerCanceled="OnHealingPointerCanceled" PointerCaptureLost="OnHealingPointerCanceled"
                       DoubleTapped="OnCanvasDoubleTapped">
                     <Canvas x:Name="ToolOverlay" IsHitTestVisible="False">
-                        <Line x:Name="SnapLineX" Stroke="#FFFFD60A" StrokeThickness="1" Visibility="Collapsed" />
-                        <Line x:Name="SnapLineY" Stroke="#FFFFD60A" StrokeThickness="1" Visibility="Collapsed" />
-                        <Line x:Name="RotationStem" Stroke="#FF4CC2FF" StrokeThickness="1" Visibility="Collapsed" />
-                        <Rectangle x:Name="TransformBox" Stroke="#FF4CC2FF" StrokeThickness="1" Visibility="Collapsed" />
-                        <Polygon x:Name="DistortBox" Stroke="#FF4CC2FF" StrokeThickness="1" Visibility="Collapsed" />
-                        <Rectangle x:Name="Handle0" Width="9" Height="9" Fill="White" Stroke="#FF4CC2FF" StrokeThickness="1" Visibility="Collapsed" />
-                        <Rectangle x:Name="Handle1" Width="9" Height="9" Fill="White" Stroke="#FF4CC2FF" StrokeThickness="1" Visibility="Collapsed" />
-                        <Rectangle x:Name="Handle2" Width="9" Height="9" Fill="White" Stroke="#FF4CC2FF" StrokeThickness="1" Visibility="Collapsed" />
-                        <Rectangle x:Name="Handle3" Width="9" Height="9" Fill="White" Stroke="#FF4CC2FF" StrokeThickness="1" Visibility="Collapsed" />
-                        <Rectangle x:Name="Handle4" Width="9" Height="9" Fill="White" Stroke="#FF4CC2FF" StrokeThickness="1" Visibility="Collapsed" />
-                        <Rectangle x:Name="Handle5" Width="9" Height="9" Fill="White" Stroke="#FF4CC2FF" StrokeThickness="1" Visibility="Collapsed" />
-                        <Rectangle x:Name="Handle6" Width="9" Height="9" Fill="White" Stroke="#FF4CC2FF" StrokeThickness="1" Visibility="Collapsed" />
-                        <Rectangle x:Name="Handle7" Width="9" Height="9" Fill="White" Stroke="#FF4CC2FF" StrokeThickness="1" Visibility="Collapsed" />
-                        <Ellipse x:Name="RotationHandleDot" Width="11" Height="11" Fill="White" Stroke="#FF4CC2FF" StrokeThickness="1" Visibility="Collapsed" />
+                        <Line x:Name="SnapLineX" Stroke="{StaticResource SnapGuideBrush}" StrokeThickness="1" Visibility="Collapsed" />
+                        <Line x:Name="SnapLineY" Stroke="{StaticResource SnapGuideBrush}" StrokeThickness="1" Visibility="Collapsed" />
+                        <Line x:Name="RotationStem" Stroke="{StaticResource AccentBrush}" StrokeThickness="1" Visibility="Collapsed" />
+                        <Rectangle x:Name="TransformBox" Stroke="{StaticResource AccentBrush}" StrokeThickness="1" Visibility="Collapsed" />
+                        <Polygon x:Name="DistortBox" Stroke="{StaticResource AccentBrush}" StrokeThickness="1" Visibility="Collapsed" />
+                        <Rectangle x:Name="Handle0" Width="9" Height="9" Fill="{StaticResource SelectorHandleBrush}" Stroke="{StaticResource AccentBrush}" StrokeThickness="1" Visibility="Collapsed" />
+                        <Rectangle x:Name="Handle1" Width="9" Height="9" Fill="{StaticResource SelectorHandleBrush}" Stroke="{StaticResource AccentBrush}" StrokeThickness="1" Visibility="Collapsed" />
+                        <Rectangle x:Name="Handle2" Width="9" Height="9" Fill="{StaticResource SelectorHandleBrush}" Stroke="{StaticResource AccentBrush}" StrokeThickness="1" Visibility="Collapsed" />
+                        <Rectangle x:Name="Handle3" Width="9" Height="9" Fill="{StaticResource SelectorHandleBrush}" Stroke="{StaticResource AccentBrush}" StrokeThickness="1" Visibility="Collapsed" />
+                        <Rectangle x:Name="Handle4" Width="9" Height="9" Fill="{StaticResource SelectorHandleBrush}" Stroke="{StaticResource AccentBrush}" StrokeThickness="1" Visibility="Collapsed" />
+                        <Rectangle x:Name="Handle5" Width="9" Height="9" Fill="{StaticResource SelectorHandleBrush}" Stroke="{StaticResource AccentBrush}" StrokeThickness="1" Visibility="Collapsed" />
+                        <Rectangle x:Name="Handle6" Width="9" Height="9" Fill="{StaticResource SelectorHandleBrush}" Stroke="{StaticResource AccentBrush}" StrokeThickness="1" Visibility="Collapsed" />
+                        <Rectangle x:Name="Handle7" Width="9" Height="9" Fill="{StaticResource SelectorHandleBrush}" Stroke="{StaticResource AccentBrush}" StrokeThickness="1" Visibility="Collapsed" />
+                        <Ellipse x:Name="RotationHandleDot" Width="11" Height="11" Fill="{StaticResource SelectorHandleBrush}" Stroke="{StaticResource AccentBrush}" StrokeThickness="1" Visibility="Collapsed" />
                         <Path x:Name="SelectionOutline"
                               StrokeThickness="1.25" IsHitTestVisible="False" Visibility="Collapsed">
                             <Path.Stroke>
@@ -639,83 +694,83 @@
                                 </LinearGradientBrush>
                             </Path.Stroke>
                         </Path>
-                        <Polyline x:Name="LassoPreview" Stroke="#FFF2F2F2" StrokeThickness="1" Visibility="Collapsed" />
+                        <Polyline x:Name="LassoPreview" Stroke="{StaticResource TextPrimaryBrush}" StrokeThickness="1" Visibility="Collapsed" />
                         <Rectangle x:Name="DragPreview"
-                                   Stroke="#FFF2F2F2" StrokeThickness="1"
+                                   Stroke="{StaticResource TextPrimaryBrush}" StrokeThickness="1"
                                    Visibility="Collapsed" />
                         <Ellipse x:Name="ShapePreviewEllipse"
-                                 Stroke="#FFF2F2F2" StrokeThickness="1"
+                                 Stroke="{StaticResource TextPrimaryBrush}" StrokeThickness="1"
                                  Visibility="Collapsed" />
                         <Line x:Name="ShapePreviewLine"
-                              Stroke="#FFF2F2F2" StrokeThickness="1"
+                              Stroke="{StaticResource TextPrimaryBrush}" StrokeThickness="1"
                               Visibility="Collapsed" />
                         <Rectangle x:Name="CropPreview" StrokeThickness="1.5" Visibility="Collapsed">
                             <Rectangle.Stroke>
-                                <SolidColorBrush Color="#FF4CC2FF" />
+                                <SolidColorBrush Color="{StaticResource CpAccentColor}" />
                             </Rectangle.Stroke>
                             <Rectangle.Fill>
-                                <SolidColorBrush Color="#334CC2FF" />
+                                <SolidColorBrush Color="{StaticResource CpAccentTintColor}" />
                             </Rectangle.Fill>
                         </Rectangle>
-                        <Rectangle x:Name="CropHandle0" Width="9" Height="9" Fill="White" Stroke="#FF4CC2FF" StrokeThickness="1" Visibility="Collapsed" />
-                        <Rectangle x:Name="CropHandle1" Width="9" Height="9" Fill="White" Stroke="#FF4CC2FF" StrokeThickness="1" Visibility="Collapsed" />
-                        <Rectangle x:Name="CropHandle2" Width="9" Height="9" Fill="White" Stroke="#FF4CC2FF" StrokeThickness="1" Visibility="Collapsed" />
-                        <Rectangle x:Name="CropHandle3" Width="9" Height="9" Fill="White" Stroke="#FF4CC2FF" StrokeThickness="1" Visibility="Collapsed" />
-                        <Rectangle x:Name="CropHandle4" Width="9" Height="9" Fill="White" Stroke="#FF4CC2FF" StrokeThickness="1" Visibility="Collapsed" />
-                        <Rectangle x:Name="CropHandle5" Width="9" Height="9" Fill="White" Stroke="#FF4CC2FF" StrokeThickness="1" Visibility="Collapsed" />
-                        <Rectangle x:Name="CropHandle6" Width="9" Height="9" Fill="White" Stroke="#FF4CC2FF" StrokeThickness="1" Visibility="Collapsed" />
-                        <Rectangle x:Name="CropHandle7" Width="9" Height="9" Fill="White" Stroke="#FF4CC2FF" StrokeThickness="1" Visibility="Collapsed" />
+                        <Rectangle x:Name="CropHandle0" Width="9" Height="9" Fill="{StaticResource SelectorHandleBrush}" Stroke="{StaticResource AccentBrush}" StrokeThickness="1" Visibility="Collapsed" />
+                        <Rectangle x:Name="CropHandle1" Width="9" Height="9" Fill="{StaticResource SelectorHandleBrush}" Stroke="{StaticResource AccentBrush}" StrokeThickness="1" Visibility="Collapsed" />
+                        <Rectangle x:Name="CropHandle2" Width="9" Height="9" Fill="{StaticResource SelectorHandleBrush}" Stroke="{StaticResource AccentBrush}" StrokeThickness="1" Visibility="Collapsed" />
+                        <Rectangle x:Name="CropHandle3" Width="9" Height="9" Fill="{StaticResource SelectorHandleBrush}" Stroke="{StaticResource AccentBrush}" StrokeThickness="1" Visibility="Collapsed" />
+                        <Rectangle x:Name="CropHandle4" Width="9" Height="9" Fill="{StaticResource SelectorHandleBrush}" Stroke="{StaticResource AccentBrush}" StrokeThickness="1" Visibility="Collapsed" />
+                        <Rectangle x:Name="CropHandle5" Width="9" Height="9" Fill="{StaticResource SelectorHandleBrush}" Stroke="{StaticResource AccentBrush}" StrokeThickness="1" Visibility="Collapsed" />
+                        <Rectangle x:Name="CropHandle6" Width="9" Height="9" Fill="{StaticResource SelectorHandleBrush}" Stroke="{StaticResource AccentBrush}" StrokeThickness="1" Visibility="Collapsed" />
+                        <Rectangle x:Name="CropHandle7" Width="9" Height="9" Fill="{StaticResource SelectorHandleBrush}" Stroke="{StaticResource AccentBrush}" StrokeThickness="1" Visibility="Collapsed" />
                     </Canvas>
                     <Canvas x:Name="InlineTextLayer" Visibility="Collapsed" />
                 </Grid>
                 <Canvas x:Name="NavigationOverlay" IsHitTestVisible="False">
                     <canvas:CanvasControl x:Name="SampleRingCanvas" Width="116" Height="116" ClearColor="Transparent" Draw="OnSampleRingDraw" Visibility="Collapsed" />
-                    <Line x:Name="RulerGuidePreview" Stroke="#FF4CC2FF" StrokeThickness="1" Visibility="Collapsed" />
+                    <Line x:Name="RulerGuidePreview" Stroke="{StaticResource AccentBrush}" StrokeThickness="1" Visibility="Collapsed" />
                     <Canvas x:Name="McpActivityHost" IsHitTestVisible="False" Visibility="Collapsed">
-                        <Polygon x:Name="McpActivityFrame" Stroke="#FFBBA0FF" StrokeThickness="1.5" Fill="#128B5CF6" />
+                        <Polygon x:Name="McpActivityFrame" Stroke="{StaticResource AiAccentBrush}" StrokeThickness="1.5" Fill="{StaticResource AiGlowBrush}" />
                         <Grid x:Name="McpActivityCursor" Width="22" Height="28">
                             <Path Data="M1,1 L1,22 L7,16 L11,26 L15,24 L11,15 L20,15 Z"
-                                  Fill="#FFF8F5FF" Stroke="#FF211A35" StrokeThickness="1.5" />
+                                  Fill="{StaticResource TextPrimaryBrush}" Stroke="{StaticResource AiAccentSoftBrush}" StrokeThickness="1.5" />
                         </Grid>
-                        <Border x:Name="McpActivityBadge" Background="#EF211C32" BorderBrush="#806F69AB"
-                                BorderThickness="1" CornerRadius="6" Padding="10,6" MaxWidth="250">
+                        <Border x:Name="McpActivityBadge" Background="{StaticResource AiBadgeBrush}" BorderBrush="{StaticResource AiBorderBrush}"
+                                BorderThickness="1" CornerRadius="4" Padding="10,6" MaxWidth="250">
                             <StackPanel Spacing="2">
-                                <TextBlock x:Name="McpActivityLabel" Foreground="#FFE9DDFF" FontSize="11" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
-                                <TextBlock x:Name="McpActivitySize" Foreground="#FFBBB3CE" FontSize="10" />
+                                <TextBlock x:Name="McpActivityLabel" Foreground="{StaticResource TextPrimaryBrush}" FontSize="11" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                <TextBlock x:Name="McpActivitySize" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" />
                             </StackPanel>
                         </Border>
                     </Canvas>
                 </Canvas>
                 <Border x:Name="MaskAloneBadge" Visibility="Collapsed" HorizontalAlignment="Center" VerticalAlignment="Bottom"
-                        Height="26" Margin="8,0,8,14" Padding="11,0,8,0" CornerRadius="13"
-                        Background="#BF000000" BorderBrush="#24FFFFFF" BorderThickness="1">
+                        Height="26" Margin="8,0,8,14" Padding="11,0,8,0" CornerRadius="4"
+                        Background="{StaticResource MaskScrimBrush}" BorderBrush="{StaticResource BorderHairlineBrush}" BorderThickness="1">
                     <StackPanel Orientation="Horizontal" Spacing="7" VerticalAlignment="Center">
-                        <Grid Width="12" Height="10"><Rectangle Stroke="White" /><Ellipse Width="4" Height="4" Fill="White" /></Grid>
-                        <TextBlock x:Uid="L_MaskAloneTitle" Text="Layer Mask" Foreground="White" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center" />
-                        <TextBlock x:Name="MaskAloneName" Foreground="#99FFFFFF" FontSize="12" MaxWidth="220" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                        <Grid Width="12" Height="10"><Rectangle Stroke="{StaticResource TextPrimaryBrush}" /><Ellipse Width="4" Height="4" Fill="{StaticResource TextPrimaryBrush}" /></Grid>
+                        <TextBlock x:Uid="L_MaskAloneTitle" Text="Layer Mask" Foreground="{StaticResource TextPrimaryBrush}" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center" />
+                        <TextBlock x:Name="MaskAloneName" Foreground="{StaticResource MutedOnScrimBrush}" FontSize="12" MaxWidth="220" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
                         <Button x:Name="MaskAloneCloseButton" Click="OnCloseMaskAlone" MinWidth="0" MinHeight="0" Width="20" Height="22"
-                                Padding="0" BorderThickness="0" Background="Transparent" Foreground="White">
-                            <FontIcon Glyph="&#xE711;" FontSize="9" />
+                                Padding="0" BorderThickness="0" Background="Transparent" Foreground="{StaticResource TextPrimaryBrush}">
+                            <FontIcon Glyph="&#xE711;" FontSize="11" />
                         </Button>
                     </StackPanel>
                 </Border>
                 </Grid>
                 </local:ViewportSurface>
             </ScrollViewer>
-            <Grid x:Name="AiPreviewHost" Grid.Row="1" Grid.Column="1" Background="#FF1B1B1B" Visibility="Collapsed" IsHitTestVisible="False">
+            <Grid x:Name="AiPreviewHost" Grid.Row="1" Grid.Column="1" Background="{StaticResource CanvasSurroundBrush}" Visibility="Collapsed" IsHitTestVisible="False">
                 <Image x:Name="AiPreviewImage" Stretch="Uniform" Margin="24" />
-                <Border HorizontalAlignment="Left" VerticalAlignment="Top" Background="#E5282828" CornerRadius="4" Padding="8,4" Margin="12">
+                <Border HorizontalAlignment="Left" VerticalAlignment="Top" Background="{StaticResource SurfaceOverlayBrush}" CornerRadius="4" Padding="8,4" Margin="12">
                     <TextBlock x:Uid="L_AiPreview" Text="AI preview · not yet applied" />
                 </Border>
             </Grid>
             <Grid x:Name="AiWorkingHost" Grid.Row="1" Grid.Column="1" Visibility="Collapsed" IsHitTestVisible="False">
                 <Border x:Name="AiWorkingRegion" HorizontalAlignment="Left" VerticalAlignment="Top" BorderThickness="2"
-                        Background="#0C8B5CF6" CornerRadius="4">
+                        Background="{StaticResource AiGlowBrush}" CornerRadius="4">
                     <Border.BorderBrush>
                         <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                            <GradientStop Color="#AA67E8F9" Offset="0" />
-                            <GradientStop Color="#DDD8B4FE" Offset="0.5" />
-                            <GradientStop Color="#AA818CF8" Offset="1" />
+                            <GradientStop Color="{StaticResource CpAiGradientStartColor}" Offset="0" />
+                            <GradientStop Color="{StaticResource CpAiGradientMidColor}" Offset="0.5" />
+                            <GradientStop Color="{StaticResource CpAiGradientEndColor}" Offset="1" />
                         </LinearGradientBrush>
                     </Border.BorderBrush>
                     <Grid>
@@ -724,25 +779,25 @@
                             <Rectangle.RenderTransform><TranslateTransform x:Name="AiWorkingScanShift" /></Rectangle.RenderTransform>
                             <Rectangle.Fill>
                                 <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
-                                    <GradientStop Color="#0067E8F9" Offset="0" />
-                                    <GradientStop Color="#1867E8F9" Offset="0.3" />
-                                    <GradientStop Color="#558B5CF6" Offset="0.6" />
-                                    <GradientStop Color="#00C4B5FD" Offset="1" />
+                                    <GradientStop Color="{StaticResource CpTransparentColor}" Offset="0" />
+                                    <GradientStop Color="{StaticResource CpAiGradientFaintColor}" Offset="0.3" />
+                                    <GradientStop Color="{StaticResource CpAiGradientSoftColor}" Offset="0.6" />
+                                    <GradientStop Color="{StaticResource CpTransparentColor}" Offset="1" />
                                 </LinearGradientBrush>
                             </Rectangle.Fill>
                         </Rectangle>
                     </Grid>
                 </Border>
-                <Border x:Name="AiWorkingBadge" HorizontalAlignment="Left" VerticalAlignment="Top" Background="#ED211C32"
-                        BorderBrush="#806F69AB" BorderThickness="1" CornerRadius="14" Padding="12,6">
+                <Border x:Name="AiWorkingBadge" HorizontalAlignment="Left" VerticalAlignment="Top" Background="{StaticResource AiBadgeBrush}"
+                        BorderBrush="{StaticResource AiBorderBrush}" BorderThickness="1" CornerRadius="4" Padding="12,6">
                     <StackPanel Orientation="Horizontal" Spacing="8">
-                        <TextBlock Text="✦" Foreground="#FFC4B5FD" />
-                        <TextBlock x:Uid="L_AiWorking" Text="AI is creating…" Foreground="#FFF3EEFF" FontSize="12" />
+                        <TextBlock Text="✦" Foreground="{StaticResource AiAccentBrush}" />
+                        <TextBlock x:Uid="L_AiWorking" Text="AI is creating…" Foreground="{StaticResource TextPrimaryBrush}" FontSize="12" />
                     </StackPanel>
                 </Border>
             </Grid>
             <Border x:Name="AiActions" Grid.Row="1" Grid.Column="1" HorizontalAlignment="Left" VerticalAlignment="Top"
-                    Visibility="Collapsed" Background="#F52D2D2D" BorderBrush="#FF555555" BorderThickness="1" CornerRadius="6" Padding="4">
+                    Visibility="Collapsed" Background="{StaticResource SurfaceOverlayBrush}" BorderBrush="{StaticResource BorderStrongBrush}" BorderThickness="1" CornerRadius="4" Padding="4">
                 <StackPanel Orientation="Horizontal" Spacing="4">
                     <Button x:Name="AiRemoveButton" x:Uid="B_AiRemove" Content="AI Remove" Click="OnAiRemove" Padding="10,5" />
                     <Button x:Name="AiReplaceButton" x:Uid="B_AiReplace" Content="Replace" Click="OnAiReplace" Padding="10,5" />
@@ -750,14 +805,16 @@
                 </StackPanel>
             </Border>
             </Grid>
+            <Border x:Name="PreviewTransportHost" Grid.Row="3" Grid.Column="1" Height="40" Visibility="Collapsed"
+                    Background="{StaticResource SurfaceChromeBrush}" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="0,1,0,0" CornerRadius="0,0,4,4" />
             </Grid>
 
-            <local:WorkspaceResizeEdge Grid.Column="2" x:Name="PanelResizeEdge" Background="#FF393939"
+            <local:WorkspaceResizeEdge Grid.Column="2" x:Name="PanelResizeEdge" Background="{StaticResource BorderStrongBrush}"
                     PointerPressed="OnPanelResizePressed" PointerMoved="OnPanelResizeMoved"
                     PointerReleased="OnPanelResizeReleased" PointerCanceled="OnPanelResizeReleased"
                     PointerCaptureLost="OnPanelResizeReleased" x:Uid="W_PanelResize" />
 
-            <Grid Grid.Column="3" x:Name="LayersPane" Background="#FF252525">
+            <Grid Grid.Column="3" x:Name="LayersPane" Background="{StaticResource SurfacePanelBrush}">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="Auto" />
@@ -765,22 +822,35 @@
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="Auto" />
                 </Grid.RowDefinitions>
-                <Grid x:Name="LayersHeader" Padding="12,10" BorderBrush="#FF393939" BorderThickness="0,0,0,1">
-                    <TextBlock x:Uid="L_Layers" Text="Layers" FontSize="12" FontWeight="SemiBold" />
-                    <TextBlock x:Name="LayerCountLabel" HorizontalAlignment="Right" FontSize="12" Opacity="0.55" />
+                <Grid x:Name="LayersHeader" Padding="12,4,8,4" BorderBrush="{StaticResource BorderStrongBrush}" BorderThickness="0,0,0,1">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock x:Uid="L_Layers" Text="Layers" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center" />
+                    <TextBlock x:Name="LayerCountLabel" Grid.Column="1" HorizontalAlignment="Right" VerticalAlignment="Center"
+                               Margin="0,0,8,0" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource TextSecondaryBrush}"
+                               MinWidth="22" TextAlignment="Right" />
+                    <Button x:Name="LayersOptionsToggle" Grid.Column="3" Style="{StaticResource WorkspaceIconButton}"
+                            Click="OnToggleLayerOptions" ToolTipService.ToolTip="Layer options"
+                            AutomationProperties.Name="Layer options" AutomationProperties.AutomationId="LayersOptionsToggle">
+                        <FontIcon x:Name="LayersOptionsIcon" Glyph="&#xE70D;" FontSize="12" />
+                    </Button>
                 </Grid>
-                <StackPanel x:Name="LayerAppearance" Grid.Row="1" Spacing="8" Padding="12,10" BorderBrush="#FF393939" BorderThickness="0,0,0,1">
+                <StackPanel x:Name="LayerAppearance" Grid.Row="1" Spacing="6" Padding="10,8" BorderBrush="{StaticResource BorderStrongBrush}" BorderThickness="0,0,0,1">
                     <TextBlock x:Name="SelectedLayerName" Text="No layer selected" Visibility="Collapsed" />
                     <Grid ColumnSpacing="8">
                         <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
-                        <TextBlock x:Name="BlendLabel" x:Uid="L_Blend" Text="Blend" VerticalAlignment="Center" FontSize="12" />
+                        <TextBlock x:Name="BlendLabel" x:Uid="L_Blend" Text="Blend" Style="{StaticResource LabelTextStyle}" VerticalAlignment="Center" />
                         <ComboBox x:Name="BlendCombo" Grid.Column="1" HorizontalAlignment="Stretch"
                                   AutomationProperties.LabeledBy="{x:Bind BlendLabel}" SelectionChanged="OnBlendChanged" />
                     </Grid>
                     <Grid ColumnSpacing="6">
                         <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /><ColumnDefinition Width="74" /></Grid.ColumnDefinitions>
                         <local:ViewportSurface x:Name="LayerOpacityScrub" VerticalAlignment="Center" IsTabStop="False">
-                            <TextBlock x:Name="LayerOpacityLabel" x:Uid="L_Opacity" Text="Opacity" FontSize="12" />
+                            <TextBlock x:Name="LayerOpacityLabel" x:Uid="L_Opacity" Text="Opacity" Style="{StaticResource LabelTextStyle}" />
                         </local:ViewportSurface>
                         <Slider x:Name="OpacitySlider" Grid.Column="1" MinWidth="0" Minimum="0" Maximum="100"
                                 AutomationProperties.LabeledBy="{x:Bind LayerOpacityLabel}"
@@ -803,7 +873,7 @@
                         <Style TargetType="ListViewItem">
                             <Setter Property="HorizontalContentAlignment" Value="Stretch" />
                             <Setter Property="Padding" Value="8,4" />
-                            <Setter Property="MinHeight" Value="40" />
+                            <Setter Property="MinHeight" Value="38" />
                         </Style>
                     </ListView.ItemContainerStyle>
                 </ListView>
@@ -814,24 +884,29 @@
                      placement work; this canvas is only its picture - transparent to hits, so the list
                      keeps every gesture. -->
                 <Canvas x:Name="LayerDropFeedback" Grid.Row="2" IsHitTestVisible="False">
-                    <Border x:Name="DropInsertionLine" Height="2" Background="#FF609EFF" Visibility="Collapsed" />
-                    <Border x:Name="DropFolderBand" Background="#4D609EFF" BorderBrush="#FF609EFF"
+                    <Border x:Name="DropInsertionLine" Height="2" Background="{StaticResource AccentBrush}" Visibility="Collapsed" />
+                    <Border x:Name="DropFolderBand" Background="{StaticResource AccentTintBrush}" BorderBrush="{StaticResource AccentBrush}"
                             BorderThickness="1" Visibility="Collapsed" />
                 </Canvas>
 
                 <ScrollViewer x:Name="LayerPropertiesScroll" Grid.Row="3" MaxHeight="240" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-                    <StackPanel x:Name="AdjustmentPanel" Spacing="8" Margin="12,8" Visibility="Collapsed" />
+                    <StackPanel>
+                        <StackPanel x:Name="AdjustmentPanel" Spacing="8" Margin="12,8" Visibility="Collapsed" />
+                        <ContentControl x:Name="MotionEffectsGuard">
+                            <StackPanel x:Name="MotionEffectsPanel" Spacing="8" Margin="12,8" Visibility="Collapsed" />
+                        </ContentControl>
+                    </StackPanel>
                 </ScrollViewer>
 
-                <StackPanel Grid.Row="4" x:Name="LayerCommands" Orientation="Horizontal" Padding="8,3" BorderBrush="#FF393939" BorderThickness="0,1,0,0">
+                <StackPanel Grid.Row="4" x:Name="LayerCommands" Orientation="Horizontal" Padding="8,3" BorderBrush="{StaticResource BorderStrongBrush}" BorderThickness="0,1,0,0">
                     <Button x:Name="BlankWorkspaceButton" x:Uid="W_NewBlankLayer" Style="{StaticResource WorkspaceIconButton}" Click="OnAddBlankLayer"><FontIcon Glyph="&#xE710;" FontSize="15" /></Button>
                     <Button x:Uid="W_Folder" Style="{StaticResource WorkspaceIconButton}" Click="OnAddFolder"><FontIcon Glyph="&#xE8F4;" FontSize="15" /></Button>
                     <Button x:Name="MaskWorkspaceButton" x:Uid="W_Mask" Style="{StaticResource WorkspaceIconButton}" Click="OnAddWorkspaceMask">
-                        <Grid Width="16" Height="14"><Rectangle Stroke="#FFE2E2E2" /><Ellipse Width="6" Height="6" Fill="#FFE2E2E2" /></Grid>
+                        <Grid Width="16" Height="14"><Rectangle Stroke="{StaticResource TextSecondaryBrush}" /><Ellipse Width="6" Height="6" Fill="{StaticResource TextSecondaryBrush}" /></Grid>
                     </Button>
                     <Button x:Uid="W_Effects" Style="{StaticResource WorkspaceIconButton}" Click="OnLayerEffects" Content="fx" FontSize="13" FontStyle="Italic" />
                     <Button x:Uid="W_Adjustment" Style="{StaticResource WorkspaceIconButton}" x:Name="AdjustmentMenuButton">
-                        <Grid Width="16" Height="16"><Ellipse Stroke="#FFE2E2E2" /><Path Data="M8,0 A8,8 0 0 0 8,16 Z" Fill="#FFE2E2E2" /></Grid>
+                        <Grid Width="16" Height="16"><Ellipse Stroke="{StaticResource TextSecondaryBrush}" /><Path Data="M8,0 A8,8 0 0 0 8,16 Z" Fill="{StaticResource TextSecondaryBrush}" /></Grid>
                         <Button.Flyout><MenuFlyout x:Name="FooterAdjustmentMenu" /></Button.Flyout>
                     </Button>
                     <Button x:Uid="W_MoreLayers" Style="{StaticResource WorkspaceIconButton}">
@@ -863,17 +938,19 @@
             <Grid x:Name="DockedPanelHosts" Grid.Column="0" Grid.ColumnSpan="4" />
         </Grid>
 
-        <Border x:Name="TimelineHost" Grid.Row="4" Visibility="Collapsed" Background="#FF242424" BorderBrush="#FF414141" BorderThickness="0,1,0,0" />
+        <Border x:Name="TimelineHost" Grid.Row="4" Visibility="Collapsed" Background="{StaticResource SurfacePanelBrush}" BorderBrush="{StaticResource BorderStrongBrush}" BorderThickness="0,1,0,0" />
         <Grid Grid.Row="5" Padding="12,4" ColumnSpacing="10">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="Auto" /><ColumnDefinition Width="Auto" /><ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
-            <TextBlock x:Name="ZoomLabel" Text="100%" VerticalAlignment="Center" FontSize="11" Opacity="0.9" MinWidth="44" />
-            <TextBlock x:Name="DocSizeLabel" Grid.Column="1" VerticalAlignment="Center" FontSize="11" Opacity="0.7" />
-            <ProgressBar x:Name="StatusProgress" Grid.Column="2" Width="120" Height="4" IsIndeterminate="True"
+            <TextBlock x:Name="ZoomLabel" Text="100%" Style="{StaticResource CaptionTextStyle}" VerticalAlignment="Center"
+                       Foreground="{StaticResource TextSecondaryBrush}" MinWidth="44" />
+            <TextBlock x:Name="DocSizeLabel" Grid.Column="1" Style="{StaticResource CaptionTextStyle}" VerticalAlignment="Center" />
+            <ProgressBar x:Name="StatusProgress" Grid.Column="2" Width="100" Height="4" IsIndeterminate="True"
                          VerticalAlignment="Center" Visibility="Collapsed" />
-            <TextBlock x:Name="StatusText" Grid.Column="3" Text="Ready" FontSize="12" Opacity="0.85" TextTrimming="CharacterEllipsis" />
+            <TextBlock x:Name="StatusText" Grid.Column="3" x:Uid="L_StatusReady" Text="Ready" Style="{StaticResource LabelTextStyle}"
+                       Foreground="{StaticResource TextSecondaryBrush}" TextTrimming="CharacterEllipsis" />
             <HyperlinkButton x:Name="ErrorDetailsButton" Grid.Column="4" x:Uid="L_Details" Content="Details" Padding="0"
                              FontSize="12" Click="OnErrorDetails" Visibility="Collapsed" />
         </Grid>

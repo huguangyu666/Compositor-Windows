@@ -54,7 +54,7 @@ public sealed partial class EditorDocument
         return true;
     }
 
-    private bool CanEditPixels(Guid id, bool onMask = false) => CanEditLayer(id, onMask ? LayerLocks.None : LayerLocks.Pixels);
+    private bool CanEditPixels(Guid id, bool onMask = false) => (onMask || Find(id)?.WebScene is null && PythonFor(id) is null) && CanEditLayer(id, onMask ? LayerLocks.None : LayerLocks.Pixels);
     private bool KeepsAlpha(Guid id) => (GetLayerLocks(id) & LayerLocks.Transparency) != 0;
 
     private bool LayerProtectionAllows(ProjectSnapshot changed)

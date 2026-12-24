@@ -70,7 +70,7 @@ public class PngResolutionTests
         Assert.True(PngMetadata.TryFindChunk(plain, "pHYs", out int chunk, out int data));
         // Every byte that moved is inside the chunk's payload or its CRC, and the payload really did move.
         Assert.All(differing, index => Assert.InRange(index, data, chunk + 8 + 9 + 3));
-        Assert.NotEmpty(differing.Where(index => index >= data && index < data + 9));
+        Assert.Contains(differing, index => index >= data && index < data + 9);
     }
 
     [Fact]

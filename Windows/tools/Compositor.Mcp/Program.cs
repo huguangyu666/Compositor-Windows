@@ -1,4 +1,4 @@
-﻿using System.Text.Json;
+using System.Text.Json;
 using System.Text.Json.Nodes;
 using Compositor.Core;
 
@@ -200,7 +200,7 @@ public static partial class Program
                         },
                         ["required"] = new JsonArray { "name" },
                     }),
-                Tool("replace_layer_image", "Replace a layer's pixels with a PNG file's contents, keeping the layer's id and transform. Saves the project.",
+                Tool("replace_layer_image", "Replace a layer's pixels from a PNG and save the project. Preserves the layer ID and display transform. Set resizeToImage to use the PNG's native display width and height.",
                     new JsonObject
                     {
                         ["type"] = "object",
@@ -208,6 +208,7 @@ public static partial class Program
                         {
                             ["layerId"] = new JsonObject { ["type"] = "string" },
                             ["pngPath"] = new JsonObject { ["type"] = "string" },
+                            ["resizeToImage"] = new JsonObject { ["type"] = "boolean", ["description"] = "Use the PNG's pixel width and height as the layer display size. Defaults to false." },
                         },
                         ["required"] = new JsonArray { "layerId", "pngPath" },
                     }),
@@ -258,13 +259,49 @@ public static partial class Program
             },
         };
         foreach (var tool in EditorTools()) ((JsonArray)result["tools"]!).Add(tool);
+        foreach (var tool in Compositor.Mcp.EditorTools.ReviewTools()) ((JsonArray)result["tools"]!).Add(tool);
+        foreach (var tool in Compositor.Mcp.EditorTools.ReplaceRangeTools()) ((JsonArray)result["tools"]!).Add(tool);
+        foreach (var tool in Compositor.Mcp.EditorTools.ProjectVersionTools()) ((JsonArray)result["tools"]!).Add(tool);
+        foreach (var tool in Compositor.Mcp.EditorTools.ProjectStateTools()) ((JsonArray)result["tools"]!).Add(tool);
+        foreach (var tool in VideoExportTools()) ((JsonArray)result["tools"]!).Add(tool);
+        ((JsonArray)result["tools"]!).Add(MotionAuditTool());
+        ((JsonArray)result["tools"]!).Add(ComposeSceneTool());
+        ((JsonArray)result["tools"]!).Add(MotionLooksTool());
         return result;
+    }
+
+    private static Compositor.Media.MediaFrameProvider? CreateSceneDecoder(ProjectSnapshot snapshot, string? path)
+    {
+        if (snapshot.Manifest.Timeline?.Tracks.Any(t => t.Media is { AudioOnly: false }) != true ||
+            snapshot.Manifest.Media?.Any(a => a.HasVideo) != true) return null;
+        string ffmpeg = VideoExportService.FindFfmpeg(path) ?? Compositor.Media.FfmpegTools.Find().Ffmpeg;
+        return new(new Compositor.Media.FfmpegTools(ffmpeg, ""), 32L * 1024 * 1024);
     }
 
     private static async Task<JsonObject> CallToolAsync(JsonObject? parameters)
     {
         string name = parameters?["name"]?.GetValue<string>() ?? throw new JsonException("Missing tool name.");
         var arguments = parameters["arguments"] as JsonObject ?? new JsonObject();
+        // Whole-timeline video export runs inside this server: it reads the saved package itself and needs no live editor.
+        if (name == "list_motion_looks") return ListMotionLooks(arguments);
+        if (name == "compose_scene") return await ComposeSceneAsync(arguments);
+        if (name == VideoExportToolName) return await CallVideoExportAsync(arguments);
+        if (name == "editor_motion_scene" && arguments["projectPath"] is { } pathNode)
+        {
+            string path = pathNode.GetValue<string>();
+            if (!Path.IsPathFullyQualified(path) || arguments.ContainsKey("appPid"))
+                throw new ArgumentException("Choose one absolute projectPath or a live appPid.");
+            var snapshot = await ProjectStore.LoadAsync(path);
+            using var decoder = CreateSceneDecoder(snapshot, null);
+            return TextResult(MotionScene.InspectJson(snapshot, arguments, evaluate: decoder is null ? null :
+                frame => decoder.EvaluateAsync(snapshot, frame, Limits.MaxSide, default).GetAwaiter().GetResult()));
+        }
+        if (name == "editor_reference_feedback") return await CallReferenceFeedbackAsync(arguments);
+        if (name == "motion_audit") return await CallMotionAuditAsync(arguments);
+        if (Compositor.Mcp.EditorTools.IsReviewTool(name)) return await Compositor.Mcp.EditorTools.CallReviewAsync(arguments);
+        if (Compositor.Mcp.EditorTools.IsReplaceRangeTool(name)) return await Compositor.Mcp.EditorTools.CallReplaceRangeAsync(arguments);
+        if (Compositor.Mcp.EditorTools.IsProjectVersionTool(name)) return await Compositor.Mcp.EditorTools.CallProjectVersionAsync(arguments);
+        if (Compositor.Mcp.EditorTools.IsProjectStateTool(name)) return await Compositor.Mcp.EditorTools.CallProjectStateAsync(arguments);
         if (name.StartsWith("editor_", StringComparison.Ordinal)) return await CallEditorAsync(name, arguments);
         string text = name switch
         {
@@ -399,7 +436,7 @@ public static partial class Program
         manifest.Layers.Insert(Math.Min(insertion, manifest.Layers.Count), layer);
         manifest.ActiveLayerId = id;
 
-        await SaveAsync(new ProjectSnapshot { Manifest = manifest, Images = images, Masks = snapshot.Masks },
+        await SaveAsync(new ProjectSnapshot { Manifest = manifest, Images = images, Masks = snapshot.Masks, MediaFiles = snapshot.MediaFiles },
             layer.ImageFile is { } written ? new HashSet<string> { written } : null);
         return $"Added layer \"{name}\" [{ProjectValidator.Uuid(id)}]" + (pngPath is null ? " (blank)" : $" from {pngPath}") + " and saved.";
     }
@@ -417,11 +454,11 @@ public static partial class Program
         var image = await DecodePngFileAsync(pngPath);
         var images = new Dictionary<Guid, Surface>(snapshot.Images) { [id] = image };
         layer.ImageFile = ProjectValidator.Uuid(id) + ".png";
-        // The new pixels take their own size; the layer keeps its position and rotation.
-        layer.Transform.Size = new SizeD(image.Width, image.Height);
+        if (arguments["resizeToImage"]?.GetValue<bool>() == true)
+            layer.Transform.Size = new SizeD(image.Width, image.Height);
         layer.Text = null; // Replaced pixels are no longer the rasterization of the saved text.
 
-        await SaveAsync(new ProjectSnapshot { Manifest = manifest, Images = images, Masks = snapshot.Masks },
+        await SaveAsync(new ProjectSnapshot { Manifest = manifest, Images = images, Masks = snapshot.Masks, MediaFiles = snapshot.MediaFiles },
             new HashSet<string> { layer.ImageFile });
         return $"Replaced pixels of \"{layer.Name}\" with {image.Width}x{image.Height} from {pngPath} and saved.";
     }
@@ -498,7 +535,7 @@ public static partial class Program
         }
 
         ProjectValidator.Validate(manifest);
-        await SaveAsync(new ProjectSnapshot { Manifest = manifest, Images = snapshot.Images, Masks = snapshot.Masks });
+        await SaveAsync(new ProjectSnapshot { Manifest = manifest, Images = snapshot.Images, Masks = snapshot.Masks, MediaFiles = snapshot.MediaFiles });
         return applied.Count == 0
             ? "Nothing to change; project saved."
             : "Updated and saved: " + string.Join("; ", applied) + ".";

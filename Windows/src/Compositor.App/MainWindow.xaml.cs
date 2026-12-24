@@ -26,18 +26,18 @@ namespace Compositor.App;
 /// <summary>One row of the layer panel, top of the stack first like the macOS panel.</summary>
 public sealed class LayerRow
 {
-    public LayerRow(ProjectLayerRecord layer, int depth)
+    public LayerRow(ProjectLayerRecord layer, int depth, string? label = null)
     {
         IsGroupView = layer.IsGroupOrFalse;
-        Update(layer, depth);
+        Update(layer, depth, label);
     }
 
-    internal void Update(ProjectLayerRecord layer, int depth)
+    internal void Update(ProjectLayerRecord layer, int depth, string? label = null)
     {
         Layer = layer;
         Visible = layer.IsVisible;
         Depth = depth;
-        Display = new string(' ', depth * 2) + layer.Name;
+        Display = new string(' ', depth * 2) + (label ?? layer.Name);
     }
 
     public ProjectLayerRecord Layer { get; private set; } = null!;
@@ -214,9 +214,9 @@ public sealed partial class MainWindow : Window
         // a bug even when the text below is fine.
         if (AppWindow.TitleBar is { } titleBar)
         {
-            var chrome = Microsoft.UI.ColorHelper.FromArgb(255, 30, 30, 30);
-            var hover = Microsoft.UI.ColorHelper.FromArgb(255, 51, 51, 51);
-            var ink = Microsoft.UI.Colors.White;
+            var chrome = Tokens.SurfaceChrome;
+            var hover = Tokens.SurfaceHover;
+            var ink = Tokens.TextPrimary;
             titleBar.BackgroundColor = chrome;
             titleBar.ForegroundColor = ink;
             titleBar.InactiveBackgroundColor = chrome;
@@ -231,6 +231,7 @@ public sealed partial class MainWindow : Window
         InitializeNavigation();
         workspace.SwitchGuard = () => ProjectEditsInFlight;   // the registry asks the window before it moves
         if (directOutlineEnabled) App.Log("Selection outline backend=direct (experimental)");
+        InitializeLayersOptions();
         InitializeTransformInspector();
         InitializeOpacityControls();
         CanvasHost.PointerCanceled += (_, _) => { if (transformPointerDraftActive) QueueTransformCancel(); };
@@ -244,6 +245,7 @@ public sealed partial class MainWindow : Window
         }
         InitializeWorkspace();
         InitializeTimeline();
+        InitializeMediaWorkspace();
         ToolCombo.SelectedIndex = 0;
         ShapeKindCombo.SelectedIndex = 0;
         // C07b added these two fields with a plain TextBlock label beside them, which a screen reader and
@@ -297,7 +299,13 @@ public sealed partial class MainWindow : Window
         Closed += (_, _) =>
         {
             InvalidateObjectSelectionImage(); objectSegmenter?.Dispose();
-            StopTimelinePlayback(); CancelTimelineDrag(); timelineExportCancellation?.Cancel();
+            StopTimelinePlayback(); ClearRenderedTimelinePreview(); CancelTimelineDrag(); timelineExportCancellation?.Cancel();
+            mediaLifetime.Cancel();
+            webScenes?.Dispose();
+            timelineWaveCancellation?.Cancel();
+            ClearTimelineThumbnails();
+            timelineTrackFont.Dispose(); timelineSmallFont.Dispose();
+            _ = Task.Run(() => mediaFrames?.Dispose());
             editorPipe?.Dispose();
             TrackEditorDocument(null);
             RetireAiEdit();
@@ -462,6 +470,7 @@ public sealed partial class MainWindow : Window
         CancelDragPreview();
         RefreshQuickToolControls();
         RefreshAiActions();
+        if (timelineVisible || editingWorkspace) RefreshTimeline();
         SetStatus(ToolHint(tool));
         if (tool == CanvasTool.ObjectSelect) BeginObjectSelectionWarmUp();
         toolChangeApplied = request;
@@ -717,6 +726,7 @@ public sealed partial class MainWindow : Window
 
     private void OnDocumentChanged()
     {
+        if (!selectingLayer && !applyingTimeline) compositionContentRevision++;
         InvalidateObjectSelectionImage();
         if (!applyingTimeline) StopTimelinePlayback();
         RefreshTimeline();
@@ -1091,6 +1101,10 @@ public sealed partial class MainWindow : Window
 
             var frameSource = healingStroke?.PreviewSnapshot ?? CaptureRenderSnapshot(owner.Snapshot);
             int? animationFrame = TimelinePreviewActive ? timelineFrame : null;
+            var mediaProvider = animationFrame is not null && frameSource.Manifest.Media is { Count: > 0 } ? MediaFrames : null;
+            var webProvider = animationFrame is not null && frameSource.Manifest.Layers.Any(layer => layer.WebScene is not null) ? WebScenes : null;
+            int mediaPreviewEdge = timelinePlaying || timelineDrag is not null ? 1280 : Math.Max(width, height);
+            int webPreviewEdge = timelineDrag is { Kind: "seek" or "key" } ? 576 : timelinePlaying ? 768 : 0;
             var blendRequest = blendPreview;
             compositor ??= new CanvasCompositor(frameSource);
             var active = compositor;
@@ -1164,8 +1178,13 @@ public sealed partial class MainWindow : Window
                     }
                     if (transformPreview is not null)
                         band = RectI.Union(band, CanvasCompositor.ChangedLayersBounds(active.Snapshot, transformPreview.Snapshot, transformRequest!.Edit.DirtyLayerIds));
-                    active.SetSnapshot(floatingSnapshot ?? pixelSnapshot ?? transformPreview?.Snapshot ?? gradientPreview?.Snapshot ?? blendRequest?.Snapshot.Value
-                        ?? (animationFrame is { } frame ? AnimationEvaluator.Evaluate(frameSource, frame) : frameSource));
+                    var preparedSnapshot = floatingSnapshot ?? pixelSnapshot ?? transformPreview?.Snapshot ?? gradientPreview?.Snapshot ?? blendRequest?.Snapshot.Value ?? frameSource;
+                    if (mediaProvider is not null && !ReferenceEquals(preparedSnapshot, frameSource))
+                        preparedSnapshot = new() { Manifest = preparedSnapshot.Manifest, Images = preparedSnapshot.Images, Masks = preparedSnapshot.Masks, MediaFiles = frameSource.MediaFiles };
+                    active.SetSnapshot(animationFrame is { } frame ? mediaProvider is null ? AnimationEvaluator.Evaluate(preparedSnapshot, frame)
+                        : mediaProvider.EvaluateAsync(preparedSnapshot, frame, mediaPreviewEdge, mediaLifetime.Token).GetAwaiter().GetResult() : preparedSnapshot);
+                    if (webProvider is not null && animationFrame is { } webFrame)
+                        active.SetSnapshot(EvaluateWebScenesAsync(webProvider, active.Snapshot, webFrame, mediaLifetime.Token, webPreviewEdge).GetAwaiter().GetResult());
 #if DEBUG
                     double preparationMs = watch.Elapsed.TotalMilliseconds;
                     frameTrace?.Invoke("preview-prepared");
@@ -1292,7 +1311,7 @@ public sealed partial class MainWindow : Window
                             frameTrace?.Invoke("draft-published");
 #endif
                             CanvasControl.Invalidate();
-                            if (pointerStroke is null && !placementDragActive && !HasPendingInteraction)
+                            if (!timelinePlaying && pointerStroke is null && !placementDragActive && !HasPendingInteraction)
                             {
                                 if (transformRequest is { } thumbnailTransform && ReferenceEquals(thumbnailTransform.Edit, transformInspectorEdit)
                                     && transformPreview is not null)
@@ -1337,7 +1356,11 @@ public sealed partial class MainWindow : Window
 #if DEBUG
                             frameTrace?.Invoke("publication-finished");
 #endif
-                            if (!windowClosed && (HasPendingInteraction || HasPendingDirty)) PumpRender();
+                            // Input callbacks may enqueue a follow-up canvas action that does not
+                            // mark pixels dirty by itself (layer selection and MCP activity do).
+                            // The queue is therefore a pump source in its own right; otherwise the
+                            // window stays permanently "busy" with an input that never drains.
+                            if (!windowClosed && (renderInputs.HasPending || HasPendingInteraction || HasPendingDirty)) PumpRender();
                         }
                     });
                 }
@@ -1348,7 +1371,7 @@ public sealed partial class MainWindow : Window
                         try
                         {
                             renderInputs.EndFrame();
-                            if (!windowClosed && (HasPendingInteraction || HasPendingDirty)) PumpRender();
+                            if (!windowClosed && (renderInputs.HasPending || HasPendingInteraction || HasPendingDirty)) PumpRender();
                         }
                         catch (Exception recovery) { ReportRecoveryFault(recovery); }
                     });
@@ -1366,6 +1389,10 @@ public sealed partial class MainWindow : Window
                             renderFailureEpoch++;
                             renderInputs.EndFrame();
                             if (windowClosed) return;
+                            if (ex is WebSceneRenderException)
+                            {
+                                StopTimelinePlayback(); timelinePreview.IsChecked = false; RefreshTimelineMode(); SetStatus(ex.Message);
+                            }
                             if (pixelRequest is not null && ReferenceEquals(pixelRequest.Session, pixelMove))
                             { CancelPixelMove(); SetStatus(Loc.T("S_SelectedPixelsFailed")); }
                             if (floatingRequest is not null && ReferenceEquals(floatingRequest.Session, floatingTransform))
@@ -1469,7 +1496,7 @@ public sealed partial class MainWindow : Window
             var line = new Line
             {
                 StrokeThickness = 1 / viewport.Zoom,
-                Stroke = new SolidColorBrush(Microsoft.UI.ColorHelper.FromArgb(255, 0, 200, 255)),
+                Stroke = Tokens.Brush(Tokens.Accent),
                 IsHitTestVisible = false,
             };
             if (guide.Axis == GuideAxis.Vertical)
@@ -1646,7 +1673,7 @@ public sealed partial class MainWindow : Window
                 var bottomRight = viewport.ToDocument(new(viewport.Width, viewport.Height));
                 int left = Math.Max(1, (int)Math.Floor(topLeft.X)), right = Math.Min(manifest.Width, (int)Math.Ceiling(bottomRight.X));
                 int top = Math.Max(1, (int)Math.Floor(topLeft.Y)), bottom = Math.Min(manifest.Height, (int)Math.Ceiling(bottomRight.Y));
-                var hairlineColor = Microsoft.UI.ColorHelper.FromArgb(115, 140, 140, 140);
+                var hairlineColor = Tokens.WithAlpha(Tokens.TextTertiary, 115);
                 float hairline = (float)(1 / viewport.Zoom);
                 for (int column = left; column < right; column++)
                     drawing.DrawLine(column, Math.Max(0, top - 1), column, Math.Min(manifest.Height, bottom + 1), hairlineColor, hairline);
@@ -1687,7 +1714,7 @@ public sealed partial class MainWindow : Window
                 if (grid.IsMajor(y) && y >= top && y <= bottom) drawing.DrawLine((float)left, (float)y, (float)right, (float)y, majorColor, lineWidth, majorHorizontalStroke);
         }
         // The outline stays one physical pixel at all zoom levels.
-        drawing.DrawRectangle(bounds, Microsoft.UI.ColorHelper.FromArgb(33, 255, 255, 255), (float)(1 / viewport.Zoom));
+        drawing.DrawRectangle(bounds, Tokens.WithAlpha(Tokens.TextPrimary, 33), (float)(1 / viewport.Zoom));
         drawing.Transform = System.Numerics.Matrix3x2.Identity;
     }
 
@@ -1756,7 +1783,7 @@ public sealed partial class MainWindow : Window
                     layerRows[id] = rowGrid;
                 }
                 var row = (LayerRow)rowGrid.Tag;
-                row.Update(record, depth);
+                row.Update(record, depth, LayerDisplayName(record));
                 RefreshLayerEffectRows(row);
                 RefreshLayerThumbnail(row, primaryId);
                 string display = document.GetLayerLocks(id) == LayerLocks.None ? row.Display : "\U0001F512 " + row.Display;
@@ -1764,7 +1791,7 @@ public sealed partial class MainWindow : Window
                 if (row.Eye.IsChecked != row.Visible) row.Eye.IsChecked = row.Visible;
                 if (row.Disclosure is { } disclosure) disclosure.Content = collapsedGroups.Contains(id) ? "▸" : "▾";
                 rowGrid.Background = record.Id != selectedLayerId && selectedLayerIds.Contains(record.Id)
-                    ? new SolidColorBrush(Microsoft.UI.ColorHelper.FromArgb(255, 38, 68, 114)) : null;
+                    ? Tokens.Brush(Tokens.AccentSoft) : null;
                 items.Add(rowGrid);
             }
             var wanted = items.ToHashSet();
@@ -1815,6 +1842,7 @@ public sealed partial class MainWindow : Window
                 if (selectedRows.Contains(item) && !nativeRows.Contains(item)) LayerList.SelectedItems.Add(item);
             RefreshSelectionOutline();
             RebuildAdjustmentPanel(selected);
+            RefreshMotionEffectsPanel(selected);
             RefreshTransformInspector(true);
             UpdateTransformHandles();
         }
@@ -1824,6 +1852,7 @@ public sealed partial class MainWindow : Window
         }
         RefreshQuickToolControls();
         RefreshLayerProtection();
+        if (timelineCanvas is not null && timelineLayer != SelectedLayer?.Id) RefreshTimeline();
     }
 
     // --- Transform handles (ported overlay geometry) ---
@@ -1988,7 +2017,7 @@ public sealed partial class MainWindow : Window
                 MinWidth = 20,
                 MinHeight = 0,
                 Padding = new Thickness(0),
-                FontSize = 10,
+                FontSize = Tokens.TypeCaption,
                 BorderThickness = new Thickness(0),
                 Background = new SolidColorBrush(Microsoft.UI.Colors.Transparent),
             };
@@ -2035,13 +2064,13 @@ public sealed partial class MainWindow : Window
         Grid.SetColumn(name, 4);
 
         row.Thumbnail = new Image { Width = 32, Height = 28 };
-        row.KindIcon = new FontIcon { FontSize = 18, Foreground = new SolidColorBrush(Microsoft.UI.Colors.LightGray) };
+        row.KindIcon = new FontIcon { FontSize = Tokens.IconLarge, Foreground = Tokens.Brush(Tokens.TextSecondary) };
         var preview = new Grid(); preview.Children.Add(row.Thumbnail); preview.Children.Add(row.KindIcon);
         row.PixelTarget = BuildThumbnailTarget(row, false, preview);
         Grid.SetColumn(row.PixelTarget, 2); grid.Children.Add(row.PixelTarget);
         row.MaskThumbnail = new Image { Width = 26, Height = 24 };
         row.MaskDisabledMark = new Line { X1 = 2, Y1 = 24, X2 = 26, Y2 = 2, StrokeThickness = 2,
-            Stroke = new SolidColorBrush(Microsoft.UI.Colors.OrangeRed), IsHitTestVisible = false };
+            Stroke = Tokens.Brush(Tokens.Danger), IsHitTestVisible = false };
         var maskPreview = new Grid(); maskPreview.Children.Add(row.MaskThumbnail); maskPreview.Children.Add(row.MaskDisabledMark);
         row.MaskTarget = BuildThumbnailTarget(row, true, maskPreview);
         row.MaskLink = new Button { Width = 16, MinWidth = 0, MinHeight = 0, Padding = new(0), BorderThickness = new(0),
@@ -2087,8 +2116,8 @@ public sealed partial class MainWindow : Window
 
     // Status colors are set on every status line and every drag tick — one brush each, not a
     // fresh SolidColorBrush per call.
-    private static readonly Microsoft.UI.Xaml.Media.SolidColorBrush StatusBrush = new(Microsoft.UI.ColorHelper.FromArgb(255, 178, 178, 178));
-    private static readonly Microsoft.UI.Xaml.Media.SolidColorBrush ErrorBrush = new(Microsoft.UI.Colors.Salmon);
+    private static readonly Microsoft.UI.Xaml.Media.SolidColorBrush StatusBrush = new(Tokens.TextSecondary);
+    private static readonly Microsoft.UI.Xaml.Media.SolidColorBrush ErrorBrush = new(Tokens.Danger);
 
     /// <summary>The standing document-size readout beside the zoom label.</summary>
     private void UpdateDocSizeLabel()
@@ -3166,57 +3195,59 @@ public sealed partial class MainWindow : Window
     // a menu declared in markup ends up numeric-pad only — leaving a laptop without keyboard zoom, and the
     // layer commands unbound. They go into the same live collection the shortcut dialog reads from, so the
     // promise and the binding stay one fact rather than two.
+    private static Microsoft.UI.Xaml.Input.KeyboardAccelerator CodeAccelerator(
+        int code, Windows.System.VirtualKeyModifiers modifiers) => new()
+    {
+        Modifiers = modifiers,
+        Key = (Windows.System.VirtualKey)code,
+    };
+
+    /// <summary>One code-only chord that must work but cannot live on a menu item: the window root
+    /// keeps it and calls the same handler the menu row calls.</summary>
+    private void AddGlobalCodeAccelerator(int code, Windows.System.VirtualKeyModifiers modifiers,
+        ToggleMenuFlyoutItem item, RoutedEventHandler action)
+    {
+        var accelerator = CodeAccelerator(code, modifiers);
+        accelerator.Invoked += (_, args) =>
+        {
+            // The menu row would have flipped its own check state before raising Click; the global
+            // chord has to do that itself so the handler reads the state the user just asked for.
+            item.IsChecked = !item.IsChecked;
+            action(this, new RoutedEventArgs());
+            args.Handled = true;
+        };
+        RootGrid.KeyboardAccelerators.Add(accelerator);
+    }
+
     private void AddCodeOnlyAccelerators()
     {
-        ZoomInItem.KeyboardAccelerators.Add(new Microsoft.UI.Xaml.Input.KeyboardAccelerator
-        {
-            Modifiers = Windows.System.VirtualKeyModifiers.Control,
-            Key = (Windows.System.VirtualKey)OemPlusCode,
-        });
-        ZoomInItem.KeyboardAccelerators.Add(new Microsoft.UI.Xaml.Input.KeyboardAccelerator
-        {
-            Modifiers = Windows.System.VirtualKeyModifiers.Control | Windows.System.VirtualKeyModifiers.Shift,
-            Key = (Windows.System.VirtualKey)OemPlusCode,
-        });
-        ZoomOutItem.KeyboardAccelerators.Add(new Microsoft.UI.Xaml.Input.KeyboardAccelerator
-        {
-            Modifiers = Windows.System.VirtualKeyModifiers.Control,
-            Key = (Windows.System.VirtualKey)OemMinusCode,
-        });
-        RaiseMenuItem.KeyboardAccelerators.Add(new Microsoft.UI.Xaml.Input.KeyboardAccelerator
-        {
-            Modifiers = Windows.System.VirtualKeyModifiers.Control,
-            Key = (Windows.System.VirtualKey)CloseBracketCode,
-        });
-        LowerMenuItem.KeyboardAccelerators.Add(new Microsoft.UI.Xaml.Input.KeyboardAccelerator
-        {
-            Modifiers = Windows.System.VirtualKeyModifiers.Control,
-            Key = (Windows.System.VirtualKey)OpenBracketCode,
-        });
-        // The Mac's three view switches hang off ⌘;, ⌘⇧; and ⌘⌥; (CompositorApp.swift:128-129, :136-137,
-        // :150-151); the semicolon is another key the VirtualKey projection leaves unnamed.
-        GuidesToggle.KeyboardAccelerators.Add(new Microsoft.UI.Xaml.Input.KeyboardAccelerator
-        {
-            Modifiers = Windows.System.VirtualKeyModifiers.Control,
-            Key = (Windows.System.VirtualKey)SemicolonCode,
-        });
-        SnapToggle.KeyboardAccelerators.Add(new Microsoft.UI.Xaml.Input.KeyboardAccelerator
-        {
-            Modifiers = Windows.System.VirtualKeyModifiers.Control | Windows.System.VirtualKeyModifiers.Shift,
-            Key = (Windows.System.VirtualKey)SemicolonCode,
-        });
-        LockGuidesToggle.KeyboardAccelerators.Add(new Microsoft.UI.Xaml.Input.KeyboardAccelerator
-        {
-            Modifiers = Windows.System.VirtualKeyModifiers.Control | Windows.System.VirtualKeyModifiers.Menu,
-            Key = (Windows.System.VirtualKey)SemicolonCode,
-        });
-        // ⌘' for View ▸ Grid (CompositorApp.swift:126-127); the quote is the fourth main-row key the
-        // VirtualKey projection leaves unnamed.
-        GridToggle.KeyboardAccelerators.Add(new Microsoft.UI.Xaml.Input.KeyboardAccelerator
-        {
-            Modifiers = Windows.System.VirtualKeyModifiers.Control,
-            Key = (Windows.System.VirtualKey)QuoteCode,
-        });
+        const Windows.System.VirtualKeyModifiers ctrl = Windows.System.VirtualKeyModifiers.Control;
+        const Windows.System.VirtualKeyModifiers shift = Windows.System.VirtualKeyModifiers.Shift;
+        const Windows.System.VirtualKeyModifiers alt = Windows.System.VirtualKeyModifiers.Menu;
+        ZoomInItem.KeyboardAccelerators.Add(CodeAccelerator(OemPlusCode, ctrl));
+        ZoomInItem.KeyboardAccelerators.Add(CodeAccelerator(OemPlusCode, ctrl | shift));
+        ZoomOutItem.KeyboardAccelerators.Add(CodeAccelerator(OemMinusCode, ctrl));
+        RaiseMenuItem.KeyboardAccelerators.Add(CodeAccelerator(CloseBracketCode, ctrl));
+        LowerMenuItem.KeyboardAccelerators.Add(CodeAccelerator(OpenBracketCode, ctrl));
+        // Semicolon and quote are the two unnamed keys WinUI cannot format into a menu's chord
+        // column: opening a flyout that carries them fail-fasts the process (the stack lands in
+        // KeyboardAccelerator::GetStringRepresentation). They keep working from the window root,
+        // where no chord column has to be built. The shortcut editor never listed these toggles,
+        // so nothing it shows changes.
+        AddGlobalCodeAccelerator(SemicolonCode, ctrl, GuidesToggle, OnToggleGuides);
+        AddGlobalCodeAccelerator(SemicolonCode, ctrl | shift, SnapToggle, OnToggleSnap);
+        AddGlobalCodeAccelerator(SemicolonCode, ctrl | alt, LockGuidesToggle, OnToggleLockGuides);
+        AddGlobalCodeAccelerator(QuoteCode, ctrl, GridToggle, OnToggleShowGrid);
+        // The chord column cannot show these (that is why they moved), so say them in the tooltip
+        // the menu row already has room for.
+        ToolTipService.SetToolTip(GuidesToggle, "Ctrl+;");
+        ToolTipService.SetToolTip(SnapToggle, "Ctrl+Shift+;");
+        ToolTipService.SetToolTip(LockGuidesToggle, "Ctrl+Alt+;");
+        ToolTipService.SetToolTip(GridToggle, "Ctrl+'");
+        // A code-only key has no display name; label the rows that still carry one so the chord
+        // column reads like the shortcut editor instead of falling back to framework formatting.
+        foreach (var item in new[] { ZoomInItem, ZoomOutItem, RaiseMenuItem, LowerMenuItem })
+            LabelKeyboardAccelerators(item);
     }
 
     // The macOS app asks the responder chain ("is the first responder an NSText?") before any shortcut
@@ -4255,6 +4286,8 @@ public sealed partial class MainWindow : Window
     /// open filter dialog or an in-flight import out of sight.
     /// </summary>
     private bool ProjectEditsInFlight => document is { ActiveTextDraft: not null }
+        || compositionInserting
+        || clothEditorOpen || puppetEditorOpen || webSceneWorking
         || ObjectSelectionActive
         || timelineExporting
         || gradientEdit is not null || transformInspectorEdit is not null || floatingTransform is not null

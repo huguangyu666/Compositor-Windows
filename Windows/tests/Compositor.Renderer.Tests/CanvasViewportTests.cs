@@ -7,6 +7,20 @@ namespace Compositor.Renderer.Tests;
 public class CanvasViewportTests
 {
     [Fact]
+    public void CompactPreviewInsetRetainsAnchoredZoomPanAndFit()
+    {
+        var view=new CanvasViewport(1024,1536,12);view.Resize(600,220,1.5);
+        double scale=(220-24d)/1536;
+        Assert.Equal(scale,view.PointsPerPixel,10);Assert.Equal(12,view.Origin.Y,10);
+        var hand=new PointD(727,690);var anchor=view.ToView(hand);
+        view.SetZoom(view.Zoom*4,anchor);
+        Assert.Equal(anchor.X,view.ToView(hand).X,8);Assert.Equal(anchor.Y,view.ToView(hand).Y,8);
+        view.Pan(new(50,-25));var restored=view.ToDocument(view.ToView(hand));
+        Assert.Equal(hand.X,restored.X,8);Assert.Equal(hand.Y,restored.Y,8);
+        view.Fit();Assert.True(view.FollowsFit);Assert.Equal(12,view.Origin.Y,10);
+    }
+
+    [Fact]
     public void ActualPixelsAndRoundTripsWorkAcrossDisplayScales()
     {
         foreach (double dpi in new[] { 1.0, 1.5, 2.0 })

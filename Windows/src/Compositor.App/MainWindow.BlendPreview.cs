@@ -34,7 +34,7 @@ public sealed partial class MainWindow
             var item = new ComboBoxItem { Content = Loc.Name("Blend", Enum.GetName(mode)!), Tag = mode };
             if (mode is LayerBlendMode.Darken or LayerBlendMode.Lighten or LayerBlendMode.Overlay or LayerBlendMode.Difference or LayerBlendMode.Hue)
             {
-                item.BorderBrush = new SolidColorBrush(Microsoft.UI.ColorHelper.FromArgb(255, 75, 75, 75));
+                item.BorderBrush = Tokens.Brush(Tokens.BorderStrong);
                 item.BorderThickness = new(0, 1, 0, 0); item.Margin = new(0, 5, 0, 0);
             }
             item.PointerEntered += (_, _) => PreviewBlendItem(item);

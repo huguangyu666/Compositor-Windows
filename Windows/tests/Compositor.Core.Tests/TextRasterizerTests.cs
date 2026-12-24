@@ -206,7 +206,7 @@ public class TextRasterizerTests
         Assert.True(document.Snapshot.Images[record.Id].Pixels.Length > 0);
 
         Assert.True(document.Undo()); // one undoable step like any import
-        Assert.Equal(1, document.Snapshot.Manifest.Layers.Count);
+        Assert.Single(document.Snapshot.Manifest.Layers);
     }
 
     [Fact]

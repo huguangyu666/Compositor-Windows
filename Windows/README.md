@@ -1,5 +1,7 @@
 # Compositor for Windows
 
+> **Development has ended.** [Why I stopped and what the final blind comparison showed](../README.md#development-has-ended). The documentation below is retained for reference.
+
 See the [project homepage](../README.md) or [中文说明](../README.zh-CN.md) for downloads, features,
 build commands and credits.
 

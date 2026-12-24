@@ -14,6 +14,17 @@ public class ProjectStoreTests : IDisposable
 
     private string ProjectPath(string name) => Path.Combine(root, name);
 
+    [Fact]
+    public void MismatchedImageNameReportsExpectedAsset()
+    {
+        var manifest = SingleLayerManifest();
+        var layer = manifest.Layers.Single();
+        layer.ImageFile = "different.png";
+        var error = Assert.Throws<ProjectFormatException>(() => ProjectValidator.Validate(manifest));
+        Assert.Equal(ProjectErrorKind.Invalid, error.Kind);
+        Assert.Contains(ProjectValidator.Uuid(layer.Id) + ".png", error.Message);
+    }
+
     private static ProjectManifest SingleLayerManifest(int width = 8, int height = 8)
     {
         var id = Guid.NewGuid();

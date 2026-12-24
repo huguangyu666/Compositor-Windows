@@ -40,7 +40,7 @@ public static partial class EditorAutomation
                 if (item is not JsonObject command || command["arguments"] is not JsonObject supplied)
                     throw new ArgumentException("Each command needs tool and arguments.");
                 var args = (JsonObject)supplied.DeepClone();
-                foreach (string key in new[] { "layerId", "parentId", "aboveLayerId" })
+                foreach (string key in new[] { "layerId", "parentId", "aboveLayerId", "targetLayerId" })
                     if (args[key] is JsonValue value && value.TryGetValue<string>(out var text) && text.StartsWith('$'))
                         args[key] = names.TryGetValue(text[1..], out var id) ? id.ToString() : throw new ArgumentException("Unknown earlier batch alias.");
                 if (args["layerIds"] is JsonArray ids)
@@ -65,6 +65,8 @@ public static partial class EditorAutomation
         if (tool == "editor_text") return ApplyText(owner, args);
         if (tool == "editor_adjustment") return ApplyAdjustment(owner, args);
         if (tool == "editor_layout") return ApplyLayout(owner, args);
+        if (tool == "editor_timeline") return ApplyTimeline(owner, args);
+        if (tool == "editor_cinema_flow") return ApplyCinemaFlow(owner, args);
         if (tool == "editor_select")
         {
             owner.SetSelectionUndoable(PrepareSelection(owner.Snapshot.Manifest, owner.ActiveSelection, args));
@@ -113,6 +115,95 @@ public static partial class EditorAutomation
             default: throw new ArgumentException("This command is not supported in a local editing batch.");
         }
         return id;
+    }
+
+    private static Guid? ApplyTimeline(EditorDocument owner, JsonObject args)
+    {
+        string operation = args["operation"]?.GetValue<string>() ?? "";
+        if (operation == "settings")
+        {
+            var current = owner.Snapshot.Manifest.Timeline;
+            int fps = args["framesPerSecond"]?.GetValue<int>() ?? current?.FramesPerSecond ?? 24;
+            int frames = args["durationFrames"]?.GetValue<int>() ?? (current is null ? 120
+                : (int)Math.Round((double)current.DurationFrames * fps / current.FramesPerSecond));
+            if (!owner.SetAnimationSettings(frames, fps, args["loop"]?.GetValue<bool>() ?? current?.Loop ?? true))
+                throw new ArgumentException("Invalid timeline settings.");
+            return null;
+        }
+        if (operation == "clear")
+        {
+            if (!owner.ClearAnimation()) throw new ArgumentException("The timeline could not be cleared.");
+            return null;
+        }
+        if (operation is "seek" or "preview")
+            throw new ArgumentException("Seeking and preview toggles are not local content edits and cannot be batched.");
+        if (!Guid.TryParse(args["layerId"]?.GetValue<string>(), out var id))
+            throw new ArgumentException("Choose a layerId from editor_state.");
+        var properties = args["properties"] is JsonArray list
+            ? list.Select(item => AutomationTimelineProperty(item?.GetValue<string>())).ToArray()
+            : Enum.GetValues<AnimationProperty>();
+        bool changed = operation switch
+        {
+            "keyframe" => owner.SetAnimationKeys(id, IntegerValue(args, "frame"),
+                args["values"] is JsonObject values ? values.ToDictionary(
+                    pair => AutomationTimelineProperty(pair.Key),
+                    pair => pair.Value?.Deserialize<double>()
+                        ?? throw new ArgumentException("A keyframe value must be numeric."))
+                    : throw new ArgumentException("Missing values object."),
+                args["interpolation"]?.GetValue<string>() ?? "linear"),
+            "clip" => owner.SetAnimationClip(id, IntegerValue(args, "inFrame"), IntegerValue(args, "outFrame")),
+            "attachPin" => owner.SetPuppetPinAttachment(id, ReadAutomationPinAttachment(args)),
+            "detachPin" => owner.SetPuppetPinAttachment(id, null),
+            "constrain" => owner.SetLayerConstraint(id, EditorAutomation.ReadConstraint(args)),
+            "unconstrain" => owner.SetLayerConstraint(id, null),
+            "deleteKeyframe" => owner.RemoveAnimationKeys(id, IntegerValue(args, "frame"), properties),
+            "moveKeyframe" => owner.MoveAnimationKeys(id, IntegerValue(args, "fromFrame"),
+                IntegerValue(args, "frame"), properties),
+            "shiftTrack" => owner.ShiftAnimationTrack(id, IntegerValue(args, "deltaFrames")),
+            _ => throw new ArgumentException("Unknown timeline operation."),
+        };
+        if (!changed)
+            throw new ArgumentException("Invalid timeline edit or protected layer. Check frame bounds, key values and layer locks.");
+        return id;
+    }
+
+    private static AnimationProperty AutomationTimelineProperty(string? name) => name switch
+    {
+        "positionX" => AnimationProperty.PositionX,
+        "positionY" => AnimationProperty.PositionY,
+        "scaleX" => AnimationProperty.ScaleX,
+        "scaleY" => AnimationProperty.ScaleY,
+        "rotation" => AnimationProperty.Rotation,
+        "rotateX" or "pitch" or "tiltX" => AnimationProperty.RotateX,
+        "rotateY" or "yaw" or "tiltY" => AnimationProperty.RotateY,
+        "perspective" or "focalLength" => AnimationProperty.Perspective,
+        "opacity" => AnimationProperty.Opacity,
+        "effectAmount" => AnimationProperty.EffectAmount,
+        _ => throw new ArgumentException("Use positionX, positionY, scaleX, scaleY, rotation, rotateX, rotateY, perspective, opacity or effectAmount."),
+    };
+
+    public static LayerConstraint ReadConstraint(JsonObject args)
+    {
+        Guid? target = args["targetLayerId"]?.Deserialize<Guid>();
+        if ((target != null) == (args["canvas"]?.GetValue<bool>() == true))
+            throw new ArgumentException("Choose targetLayerId or canvas=true.");
+        PointD? Read(string key) => args[key]?.Deserialize<PointD>(ManifestJson.Options);
+        return new() { TargetLayerId = target,
+            Anchor = Read("anchor") ?? throw new ArgumentException("Missing anchor."),
+            TargetAnchor = Read("targetAnchor") ?? throw new ArgumentException("Missing targetAnchor."),
+            SecondAnchor = Read("secondAnchor"), SecondTargetAnchor = Read("secondTargetAnchor") };
+    }
+
+    private static PuppetPinAttachment ReadAutomationPinAttachment(JsonObject args)
+    {
+        if (!Guid.TryParse(args["targetLayerId"]?.GetValue<string>(), out var targetLayer)
+            || !Guid.TryParse(args["pinId"]?.GetValue<string>(), out var targetPin))
+            throw new ArgumentException("Choose targetLayerId and pinId from editor_state.timeline.tracks[].mesh.pinAnimation.");
+        var anchor = new PointD(args["anchorX"]?.Deserialize<double>() ?? .5,
+            args["anchorY"]?.Deserialize<double>() ?? 1);
+        if (!(anchor.X is >= 0 and <= 1 && anchor.Y is >= 0 and <= 1))
+            throw new ArgumentException("Anchor coordinates are normalized from 0 to 1.");
+        return new() { TargetLayerId = targetLayer, TargetPinId = targetPin, Anchor = anchor };
     }
 
     public static Selection? PrepareSelection(ProjectManifest manifest, Selection? current, JsonObject args,
@@ -243,6 +334,8 @@ public static partial class EditorAutomation
         ? number : throw new ArgumentException("Expected a finite number.");
     private static int Integer(JsonObject args, string key, int min, int max) => args[key] is JsonValue value && value.TryGetValue<int>(out int number) && number >= min && number <= max
         ? number : throw new ArgumentException(key + $" must be an integer from {min} to {max}.");
+    private static int IntegerValue(JsonObject args, string key) => args[key] is JsonValue value && value.TryGetValue<int>(out int number)
+        ? number : throw new ArgumentException(key + " must be an integer.");
 }
 
 public sealed partial class EditorDocument
@@ -273,6 +366,7 @@ public sealed partial class EditorDocument
             {
                 Manifest = ManifestJson.Deserialize(System.Text.Encoding.UTF8.GetString(before.Manifest)),
                 Images = new Dictionary<Guid, Surface>(before.Images), Masks = new Dictionary<Guid, MaskSurface>(before.Masks),
+                MediaFiles = new Dictionary<Guid, string>(owner.mediaFiles),
             }) { ActiveSelection = before.Selection, suppressUndoHistory = true };
             foreach (var pair in owner.layerLocks) fork.layerLocks[pair.Key] = pair.Value;
             edit(fork);
@@ -299,6 +393,7 @@ public sealed partial class EditorDocument
             if (!HasChanges) return true;
             bool selectionChanged = !ReferenceEquals(owner.ActiveSelection, fork.ActiveSelection);
             owner.BeginChange(owner.IsDirty == before.Dirty ? before : owner.CaptureState(), operation);
+            foreach (var pair in fork.mediaFiles) owner.mediaFiles.TryAdd(pair.Key, pair.Value);
             owner.Snapshot = fork.Snapshot; owner.ActiveSelection = fork.ActiveSelection; owner.coalesceKey = null; owner.EndChange();
             if (selectionChanged) owner.SelectionChanged?.Invoke();
             return true;

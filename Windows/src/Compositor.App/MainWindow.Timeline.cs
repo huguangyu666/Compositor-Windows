@@ -19,6 +19,7 @@ public sealed partial class MainWindow
     private CanvasControl timelineCanvas = null!;
     private Grid timelineEditor = null!;
     private Button timelineCreate = null!, timelinePlay = null!, timelineExport = null!;
+    private StackPanel timelineEmptyState = null!;
     private TextBlock timelineTime = null!;
     private ScrollBar timelineHorizontal = null!, timelineVertical = null!;
     private NumberBox timelineDuration = null!, timelineFps = null!, timelineIn = null!, timelineOut = null!;
@@ -31,113 +32,38 @@ public sealed partial class MainWindow
     private readonly Stopwatch timelineClock = new();
     private int timelineFrame, timelineStartFrame;
     private Guid? timelineLayer;
+    private Guid? timelineScrolledLayer;
     private double timelinePixelsPerFrame = 6;
     private bool timelineVisible, syncingTimeline, timelinePlaying, applyingTimeline, timelineExporting;
     private bool timelineNeedsFit = true;
     private Guid? timelineDocumentId;
     private (bool Preview, bool Exporting)? timelineAppliedMode;
     private CancellationTokenSource? timelineExportCancellation;
-    private const double TimelineNamesWidth = 170, TimelineRulerHeight = 24, TimelineTrackHeight = 30;
+    private const double TimelineNamesWidth = 208, TimelineRulerHeight = 32, TimelineDetailedTrackHeight = 96;
+    private bool? timelineCompactTracks;
+    private bool TimelineTracksAreCompact => timelineCompactTracks ?? TimelineRows.Count >= 8;
+    private double TimelineTrackHeight => TimelineTracksAreCompact ? 44 : TimelineDetailedTrackHeight;
     private (Guid Layer, string Kind, int Start, int End, int Key, int Anchor, double X, uint Pointer)? timelineDrag;
+    internal IReadOnlyList<AudioBeatDetector.BeatMarker> detectedBeatMarkers = [];
+    private int timelineBeatHover = -1;
     private ProjectTimeline? Timeline => document?.Snapshot.Manifest.Timeline;
-    private bool TimelinePreviewActive => timelineVisible && Timeline is not null && timelinePreview?.IsChecked == true;
-    private bool CanEditTimeline => document is not null && !ProjectEditsInFlight && !timelineExporting && !timelinePlaying
+    private bool TimelinePreviewActive => Timeline is not null && timelinePreview?.IsChecked == true;
+    private bool CanEditTimeline => document is not null && !ProjectEditsInFlight && !timelineExporting && !timelinePlaying && !timelineStarting
         && !renamingLayer && aiEditor is null && selectionWorkResult is null && !renderInputs.HasPending;
 
-    private void InitializeTimeline()
+    private void InitializeTimeline() => BuildTimelineChrome();
+
+    /// <summary>Publishes detected audio beats/drops onto the ruler; an empty list clears the markers.</summary>
+    internal void SetTimelineBeatMarkers(IReadOnlyList<AudioBeatDetector.BeatMarker> markers)
     {
-        var root = new Grid { RowSpacing = 0 };
-        root.RowDefinitions.Add(new() { Height = GridLength.Auto });
-        root.RowDefinitions.Add(new() { Height = GridLength.Auto });
-        root.RowDefinitions.Add(new() { Height = GridLength.Auto });
-        root.RowDefinitions.Add(new() { Height = GridLength.Auto });
-        var header = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Padding = new(12, 6, 12, 6) };
-        header.Children.Add(new TextBlock { Text = Loc.T("TL_Title"), FontWeight = Microsoft.UI.Text.FontWeights.SemiBold, VerticalAlignment = VerticalAlignment.Center, Margin = new(0, 0, 8, 0) });
-        timelinePlay = TimelineButton("TL_Play", "TimelinePlay", ToggleTimelinePlayback); header.Children.Add(timelinePlay);
-        header.Children.Add(TimelineButton("TL_Previous", "TimelinePrevious", () => SeekTimeline(timelineFrame - 1)));
-        header.Children.Add(TimelineButton("TL_Next", "TimelineNext", () => SeekTimeline(timelineFrame + 1)));
-        timelineTime = new TextBlock { FontFamily = new FontFamily("Consolas"), MinWidth = 118, VerticalAlignment = VerticalAlignment.Center }; header.Children.Add(timelineTime);
-        timelineDuration = TimelineNumber("TL_Duration", "TimelineDuration", 5, 1d / 120, 9000, 72);
-        timelineFps = TimelineNumber("TL_Fps", "TimelineFps", 24, 1, 120, 62);
-        AddTimelineField(header, "TL_Duration", timelineDuration); AddTimelineField(header, "TL_Fps", timelineFps);
-        timelineDuration.ValueChanged += (_, _) => ApplyTimelineSettings(); timelineFps.ValueChanged += (_, _) => ApplyTimelineSettings();
-        timelineLoop = new CheckBox { Content = Loc.T("TL_Loop"), IsChecked = true, MinWidth = 0 }; header.Children.Add(timelineLoop);
-        timelineLoop.Click += (_, _) => ApplyTimelineSettings();
-        timelinePreview = new ToggleButton { Content = Loc.T("TL_Preview"), IsChecked = true, Padding = new(8, 3, 8, 3) };
-        timelinePreview.Click += (_, _) => { StopTimelinePlayback(); RefreshTimeline(); RefreshTimelineMode(); RenderCanvas(); }; header.Children.Add(timelinePreview);
-        timelineExport = TimelineButton("TL_Export", "TimelineExport", () =>
-        { if (timelineExporting) timelineExportCancellation?.Cancel(); else _ = ExportTimelineFramesAsync(); });
-        header.Children.Add(timelineExport);
-        header.Children.Add(TimelineButton("TL_Close", "TimelineClose", () => ShowTimeline(false)));
-        root.Children.Add(new ScrollViewer { Content = header, HorizontalScrollBarVisibility = ScrollBarVisibility.Auto, VerticalScrollBarVisibility = ScrollBarVisibility.Disabled });
-        timelineCreate = TimelineButton("TL_Create", "TimelineCreate", () =>
-        {
-            if (CanEditTimeline && document is { } owner) TimelineChange(() => owner.SetAnimationSettings(120, 24, true));
-        });
-        timelineCreate.Margin = new(12, 14, 12, 18); Grid.SetRow(timelineCreate, 1); root.Children.Add(timelineCreate);
-        timelineEditor = new Grid(); timelineEditor.ColumnDefinitions.Add(new() { Width = new GridLength(1, GridUnitType.Star) }); timelineEditor.ColumnDefinitions.Add(new() { Width = GridLength.Auto });
-        timelineEditor.RowDefinitions.Add(new() { Height = GridLength.Auto }); timelineEditor.RowDefinitions.Add(new() { Height = GridLength.Auto });
-        timelineCanvas = new CanvasControl { Height = 160, ClearColor = Color(30, 30, 30), IsTabStop = true };
-        AutomationProperties.SetName(timelineCanvas, Loc.T("TL_Tracks"));
-        timelineCanvas.Draw += DrawTimeline;
-        timelineCanvas.SizeChanged += (_, _) => { if (timelineNeedsFit) FitTimeline(); else RefreshTimelineScroll(); };
-        RootGrid.SizeChanged += (_, _) => ResizeTimeline();
-        timelineCanvas.PointerPressed += OnTimelinePressed; timelineCanvas.PointerMoved += OnTimelineMoved;
-        timelineCanvas.PointerReleased += OnTimelineReleased; timelineCanvas.PointerCanceled += OnTimelineCancelled; timelineCanvas.PointerCaptureLost += OnTimelineCancelled;
-        timelineCanvas.KeyDown += OnTimelineKeyDown;
-        timelineCanvas.PointerWheelChanged += (_, e) =>
-        {
-            int delta = e.GetCurrentPoint(timelineCanvas).Properties.MouseWheelDelta;
-            if (KeyHeld(VirtualKey.Control)) ZoomTimeline(delta > 0 ? 1.25 : .8);
-            else timelineVertical.Value = Math.Clamp(timelineVertical.Value - delta / 120d * 3, 0, timelineVertical.Maximum);
-            e.Handled = true;
-        };
-        timelineEditor.Children.Add(CreateTimelineSurface());
-        timelineVertical = new ScrollBar { Orientation = Orientation.Vertical, Width = 12, Minimum = 0, SmallChange = 1 };
-        timelineVertical.ValueChanged += (_, _) => timelineCanvas.Invalidate(); Grid.SetColumn(timelineVertical, 1); timelineEditor.Children.Add(timelineVertical);
-        timelineHorizontal = new ScrollBar { Orientation = Orientation.Horizontal, Height = 12, Minimum = 0, SmallChange = 1, Margin = new(TimelineNamesWidth, 0, 0, 0) };
-        timelineHorizontal.ValueChanged += (_, _) => { RefreshTimelinePlayhead(restartAnimation: true); timelineCanvas.Invalidate(); };
-        Grid.SetRow(timelineHorizontal, 1); timelineEditor.Children.Add(timelineHorizontal);
-        Grid.SetRow(timelineEditor, 2); root.Children.Add(timelineEditor);
-        var details = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Padding = new(12, 6, 12, 6) };
-        timelineIn = TimelineNumber("TL_In", "TimelineIn", 0, 0, 9000, 74); timelineOut = TimelineNumber("TL_Out", "TimelineOut", 5, 0, 9000, 74);
-        var clipFields = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
-        AddTimelineField(clipFields, "TL_In", timelineIn); AddTimelineField(clipFields, "TL_Out", timelineOut);
-        header.Children.Insert(header.Children.Count - 2, clipFields);
-        timelineIn.ValueChanged += (_, _) => ApplyTimelineClip(); timelineOut.ValueChanged += (_, _) => ApplyTimelineClip();
-        foreach (var property in Enum.GetValues<AnimationProperty>())
-        {
-            string key = "TL_" + property;
-            var box = TimelineNumber(key, "Timeline" + property, 0, property is AnimationProperty.ScaleX or AnimationProperty.ScaleY ? .1 : property == AnimationProperty.Opacity ? 0 : -1_000_000,
-                property == AnimationProperty.Opacity ? 100 : property is AnimationProperty.ScaleX or AnimationProperty.ScaleY ? 100_000 : 1_000_000, 64);
-            string caption = property switch { AnimationProperty.PositionX => "X", AnimationProperty.PositionY => "Y",
-                AnimationProperty.ScaleX => "W %", AnimationProperty.ScaleY => "H %", AnimationProperty.Rotation => "°", _ => "α %" };
-            var label = new TextBlock { Text = caption, VerticalAlignment = VerticalAlignment.Center, FontSize = 11 };
-            ToolTipService.SetToolTip(label, Loc.T(key)); details.Children.Add(label); details.Children.Add(box); timelineFields.Add(property, box);
-            box.ValueChanged += (_, _) => { if (!syncingTimeline && double.IsFinite(box.Value)) pendingTimelineValues[property] = box.Value; };
-            box.LostFocus += (_, _) => CommitTimelineFields();
-            box.KeyDown += (_, e) => { if (e.Key == VirtualKey.Enter) { CommitTimelineFields(); e.Handled = true; } };
-        }
-        timelineInterpolation = new ComboBox { MinWidth = 92, ItemsSource = new[] { Loc.T("TL_Linear"), Loc.T("TL_Smooth"), Loc.T("TL_Hold") }, SelectedIndex = 0 };
-        AutomationProperties.SetName(timelineInterpolation, Loc.T("TL_Interpolation")); details.Children.Add(timelineInterpolation);
-        timelineInterpolation.SelectionChanged += (_, _) => ApplyTimelineInterpolation();
-        var keyActions = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6, VerticalAlignment = VerticalAlignment.Center, Margin = new(6, 0, 12, 0) };
-        var add = TimelineButton("TL_AddKey", "TimelineAddKey", AddTimelineKey); timelineKeyButtons.Add(add); keyActions.Children.Add(add);
-        var remove = TimelineButton("TL_DeleteKey", "TimelineDeleteKey", () =>
-        {
-            if (CanEditTimeline && document is { } owner && timelineLayer is { } id)
-                TimelineChange(() => owner.RemoveAnimationKeys(id, timelineFrame, timelineFields.Where(pair => pair.Value.IsEnabled).Select(pair => pair.Key).ToArray()));
-        }); timelineKeyButtons.Add(remove); keyActions.Children.Add(remove);
-        details.Children.Add(TimelineButton("TL_ZoomOut", "TimelineZoomOut", () => ZoomTimeline(.8)));
-        details.Children.Add(TimelineButton("TL_ZoomIn", "TimelineZoomIn", () => ZoomTimeline(1.25)));
-        details.Children.Add(TimelineButton("TL_Fit", "TimelineFit", FitTimeline));
-        var footer = new Grid(); footer.ColumnDefinitions.Add(new() { Width = new(1, GridUnitType.Star) }); footer.ColumnDefinitions.Add(new() { Width = GridLength.Auto });
-        footer.Children.Add(new ScrollViewer { Content = details, HorizontalScrollBarVisibility = ScrollBarVisibility.Auto, VerticalScrollBarVisibility = ScrollBarVisibility.Disabled });
-        Grid.SetColumn(keyActions, 1); footer.Children.Add(keyActions);
-        Grid.SetRow(footer, 3); root.Children.Add(footer); TimelineHost.Child = root;
+        if (!DispatcherQueue.HasThreadAccess) { DispatcherQueue.TryEnqueue(() => SetTimelineBeatMarkers(markers)); return; }
+        detectedBeatMarkers = markers ?? [];
+        timelineBeatHover = -1;
+        timelineCanvas?.Invalidate();
     }
 
     private static Windows.UI.Color Color(byte r, byte g, byte b) => Windows.UI.Color.FromArgb(255, r, g, b);
+    private static Windows.UI.Color Color(byte a, byte r, byte g, byte b) => Windows.UI.Color.FromArgb(a, r, g, b);
     private Button TimelineButton(string key, string name, Action action)
     {
         var button = new Button { Name = name, Content = Loc.T(key), Padding = new(8, 3, 8, 3), MinWidth = 28 };
@@ -156,12 +82,18 @@ public sealed partial class MainWindow
         if (ProjectEditsInFlight) { TimelineToggle.IsChecked = timelineVisible; SetStatus(Loc.T("TL_FinishEdit")); return; }
         StopTimelinePlayback(); CancelTimelineDrag(); CommitTimelineFields(); timelineVisible = visible; TimelineToggle.IsChecked = visible;
         TimelineHost.Visibility = visible ? Visibility.Visible : Visibility.Collapsed;
-        if (visible) { timelineLayer ??= selectedLayerId; ResizeTimeline(); RefreshTimeline(); FitTimeline(); }
+        if (visible) { timelineLayer ??= selectedLayerId; ResizeTimeline(); RefreshTimeline(); if (timelineNeedsFit) FitTimeline(); }
+        ScheduleTimelineThumbnails();
         RefreshTimelineMode(); RenderCanvas();
     }
     private void ResetTimelineForDocument()
     {
+        sourceEditingReturn = null;
+        compositionScopeSource = compositionScopeView = null; timelineRowsManifest = null;
         StopTimelinePlayback(); CancelTimelineDrag(); pendingTimelineValues.Clear();
+        ClearTimelineThumbnails();
+        // Beat markers belong to the audio of one project; never carry them onto the next.
+        detectedBeatMarkers = []; timelineBeatHover = -1;
         timelineDocumentId = document?.Snapshot.Manifest.DocumentId; timelineFrame = 0; timelineLayer = selectedLayerId;
         timelinePreview.IsChecked = true; timelineAppliedMode = null;
         timelineNeedsFit = true; ResizeTimeline();
@@ -171,7 +103,7 @@ public sealed partial class MainWindow
     }
     private void RefreshTimelineMode()
     {
-        bool preview = TimelinePreviewActive;
+        bool preview = TimelineEditingBlocked || TimelinePreviewActive && (SelectedTimelineAudio || SelectedTimelineInactive);
         if (timelineAppliedMode == (preview, timelineExporting)) return;
         timelineAppliedMode = (preview, timelineExporting);
         CanvasHost.IsHitTestVisible = !preview; ToolOverlay.Visibility = preview ? Visibility.Collapsed : Visibility.Visible;
@@ -181,6 +113,7 @@ public sealed partial class MainWindow
     {
         if (timelineCanvas is null) return;
         if (timelineDocumentId != document?.Snapshot.Manifest.DocumentId) { ResetTimelineForDocument(); return; }
+        timelineLayer = SelectedLayer?.Id;
 #if DEBUG
         long refreshStart = Stopwatch.GetTimestamp(), refreshBytes = GC.GetAllocatedBytesForCurrentThread();
 #endif
@@ -188,9 +121,11 @@ public sealed partial class MainWindow
         try
         {
             bool enabled = timeline is not null;
-            timelineCreate.Visibility = enabled ? Visibility.Collapsed : Visibility.Visible; timelineEditor.Visibility = enabled ? Visibility.Visible : Visibility.Collapsed;
+            timelineEmptyState.Visibility = enabled ? Visibility.Collapsed : Visibility.Visible; timelineEditor.Visibility = enabled ? Visibility.Visible : Visibility.Collapsed;
             bool editable = enabled && !timelinePlaying && !timelineExporting && !ProjectEditsInFlight;
             timelinePlay.IsEnabled = enabled && !timelineExporting;
+            RefreshTimelineChrome();
+            AutomationProperties.SetName(timelinePlay, Loc.T(timelinePlaying ? "TL_Pause" : "TL_Play"));
             timelineExport.IsEnabled = enabled;
             timelineExport.Content = Loc.T(timelineExporting ? "TL_CancelExport" : "TL_Export");
             timelineDuration.IsEnabled = timelineFps.IsEnabled = timelineLoop.IsEnabled = editable;
@@ -201,13 +136,22 @@ public sealed partial class MainWindow
             if (document?.Snapshot.Manifest.Layers.All(layer => layer.Id != timelineLayer) == true) timelineLayer = selectedLayerId;
             var layer = document?.Snapshot.Manifest.Layers.FirstOrDefault(layer => layer.Id == timelineLayer);
             var track = timeline?.Tracks.FirstOrDefault(track => track.LayerId == timelineLayer);
+            timelineCreativeFields.Visibility = layer?.Adjustment?.IsCreativeEffect == true ? Visibility.Visible : Visibility.Collapsed;
             timelineIn.Value = (double)(track?.InFrame ?? 0) / (timeline?.FramesPerSecond ?? 24);
             timelineOut.Value = (double)(track?.OutFrame ?? timeline?.DurationFrames ?? 120) / (timeline?.FramesPerSecond ?? 24);
             timelineIn.IsEnabled = timelineOut.IsEnabled = editable && layer is not null && document!.CanEditLayer(layer.Id, LayerLocks.None);
             foreach (var (property, field) in timelineFields)
             {
-                field.IsEnabled = editable && layer is not null && document!.CanEditLayer(layer.Id, property == AnimationProperty.Opacity ? LayerLocks.None : LayerLocks.Position)
-                    && (property == AnimationProperty.Opacity || !layer.IsGroupOrFalse && layer.Adjustment is null);
+                field.IsEnabled = editable && layer is not null && document!.CanEditLayer(layer.Id, property == AnimationProperty.Opacity ? LayerLocks.None
+                    : property == AnimationProperty.EffectAmount ? LayerLocks.Pixels : LayerLocks.Position) && ProjectTimeline.Supports(layer, property);
+                if (property is AnimationProperty.PositionX or AnimationProperty.PositionY)
+                {
+                    if (track?.PinAttachment is not null || track?.Constraint != null) field.IsEnabled = false;
+                    ToolTipService.SetToolTip(field, Loc.T(track?.Constraint != null ? "LC_Driven" : track?.PinAttachment is not null ? "PA_Driven" : "TL_" + property));
+                }
+                if (track?.Constraint?.SecondAnchor != null && property is AnimationProperty.ScaleX or AnimationProperty.ScaleY or AnimationProperty.Rotation)
+                    field.IsEnabled = false;
+                if (property == AnimationProperty.EffectAmount) field.Maximum = layer?.Adjustment?.Kind == AdjustmentKind.Bloom ? 5 : 100;
             }
             foreach (var button in timelineKeyButtons) button.IsEnabled = editable && layer is not null && document!.CanEditLayer(layer.Id, LayerLocks.None);
             timelineInterpolation.IsEnabled = editable && layer is not null;
@@ -215,6 +159,7 @@ public sealed partial class MainWindow
         }
         finally { syncingTimeline = false; }
         RefreshTimelineMode();
+        RefreshMediaWorkspace();
 #if DEBUG
         timelineRefreshProbe?.Invoke(Stopwatch.GetElapsedTime(refreshStart).TotalMilliseconds, GC.GetAllocatedBytesForCurrentThread() - refreshBytes);
 #endif
@@ -226,6 +171,8 @@ public sealed partial class MainWindow
         syncingTimeline = true;
         try { RefreshTimelineValues(layer, track); }
         finally { syncingTimeline = false; }
+        if (mediaSplit is not null) mediaSplit.IsEnabled = CanEditTimeline && track?.Media is not null && timelineFrame > track.InFrame && timelineFrame < track.OutFrame;
+        RefreshTimelineMode();
     }
     private void RefreshTimelineValues(ProjectLayerRecord? layer, LayerAnimationTrack? track)
     {
@@ -240,7 +187,7 @@ public sealed partial class MainWindow
         int highlighted = -1;
         if (track is not null)
             foreach (var property in timelineFields.Keys)
-                if (track.Keys(property).FirstOrDefault(key => key.Frame == timelineFrame) is { } key)
+                if (track.Keys(property).FirstOrDefault(key => TimelineKeyToFrame(track, key.Frame) == timelineFrame) is { } key)
                 { interpolation = key.Interpolation; highlighted = timelineFrame; break; }
         int index = interpolation switch { "smooth" => 1, "hold" => 2, _ => 0 };
         if (timelineInterpolation.SelectedIndex != index) timelineInterpolation.SelectedIndex = index;
@@ -251,8 +198,12 @@ public sealed partial class MainWindow
     private double TimelineValue(ProjectLayerRecord layer, LayerAnimationTrack? track, AnimationProperty property)
     {
         double fallback = property switch { AnimationProperty.PositionX => layer.Transform.Center.X, AnimationProperty.PositionY => layer.Transform.Center.Y,
-            AnimationProperty.Rotation => layer.Transform.Rotation, AnimationProperty.Opacity => layer.OpacityOrOne, _ => 1 };
-        return track is null ? fallback : AnimationEvaluator.Sample(track.Keys(property), timelineFrame, fallback);
+            AnimationProperty.Rotation => layer.Transform.Rotation,
+            AnimationProperty.RotateX or AnimationProperty.RotateY => 0,
+            AnimationProperty.Perspective => 900,
+            AnimationProperty.Opacity => layer.OpacityOrOne,
+            AnimationProperty.EffectAmount => layer.Adjustment?.EffectAmount ?? 0, _ => 1 };
+        return track is null ? fallback : AnimationEvaluator.Sample(track.Keys(property), track.ContentOffsetFrames is { } offset ? timelineFrame - track.InFrame + offset : timelineFrame, fallback);
     }
     private static double TimelineDisplayValue(AnimationProperty property, double value) => property is AnimationProperty.ScaleX or AnimationProperty.ScaleY or AnimationProperty.Opacity ? value * 100 : value;
     private static double TimelineStoredValue(AnimationProperty property, double value) => property is AnimationProperty.ScaleX or AnimationProperty.ScaleY or AnimationProperty.Opacity ? value / 100 : value;
@@ -289,14 +240,17 @@ public sealed partial class MainWindow
     {
         if (document is not { } owner || timelineLayer is not { } id) return;
         pendingTimelineValues.Clear();
-        var values = timelineFields.Where(pair => pair.Value.IsEnabled).ToDictionary(pair => pair.Key, pair => TimelineStoredValue(pair.Key, pair.Value.Value));
+        var track = Timeline?.Tracks.FirstOrDefault(candidate => candidate.LayerId == id);
+        var values = timelineFields.Where(pair => pair.Value.IsEnabled && (pair.Key is not (AnimationProperty.RotateX or AnimationProperty.RotateY or AnimationProperty.Perspective)
+            || track?.Keys(pair.Key).Count > 0 || Math.Abs(pair.Value.Value - (pair.Key == AnimationProperty.Perspective ? 900 : 0)) > 1e-4))
+            .ToDictionary(pair => pair.Key, pair => TimelineStoredValue(pair.Key, pair.Value.Value));
         TimelineChange(() => owner.SetAnimationKeys(id, timelineFrame, values, TimelineEasing));
     }
     private void ApplyTimelineInterpolation()
     {
         if (syncingTimeline || document is not { } owner || timelineLayer is not { } id || Timeline?.Tracks.FirstOrDefault(track => track.LayerId == id) is not { } track) return;
-        var values = Enum.GetValues<AnimationProperty>().Where(property => track.Keys(property).Any(key => key.Frame == timelineFrame))
-            .ToDictionary(property => property, property => track.Keys(property).Single(key => key.Frame == timelineFrame).Value);
+        var values = Enum.GetValues<AnimationProperty>().Where(property => track.Keys(property).Any(key => TimelineKeyToFrame(track, key.Frame) == timelineFrame))
+            .ToDictionary(property => property, property => track.Keys(property).Single(key => TimelineKeyToFrame(track, key.Frame) == timelineFrame).Value);
         if (values.Count > 0) TimelineChange(() => owner.SetAnimationKeys(id, timelineFrame, values, TimelineEasing));
     }
     private void SeekTimeline(int frame, bool stop = true)
@@ -308,7 +262,7 @@ public sealed partial class MainWindow
         frame = Math.Clamp(frame, 0, timeline.DurationFrames - 1);
         if (timelineFrame == frame) { if (stopped) RefreshTimeline(); return; }
         timelineFrame = frame;
-        if (TimelinePreviewActive)
+        if (TimelinePreviewActive && renderedTimelinePlayer is null)
         {
             // A seek changes time, not the document revision. Let the current frame
             // publish while the serial worker coalesces later seeks into the next frame.
@@ -316,41 +270,60 @@ public sealed partial class MainWindow
         }
         if (timelinePlaying && (TimelineX(frame) < TimelineNamesWidth || TimelineX(frame) > timelineCanvas.ActualWidth - 12))
             timelineHorizontal.Value = Math.Clamp(frame - 1, 0, timelineHorizontal.Maximum);
-        if (stopped) RefreshTimeline(); else RefreshTimelinePosition();
+        if (stopped) RefreshTimeline();
+        else if (timelineDrag is { Kind: "seek" }) UpdateTimelineTime();
+        else RefreshTimelinePosition();
     }
     private void ToggleTimelinePlayback()
     {
         if (timelinePlaying) { StopTimelinePlayback(); RefreshTimeline(); return; }
-        if (!CanEditTimeline || Timeline is not { } timeline) return;
-        CommitTimelineFields(); timelinePreview.IsChecked = true; RefreshTimelineMode();
-        if (timelineFrame >= timeline.DurationFrames - 1) timelineFrame = 0;
-        timelineStartFrame = timelineFrame; timelinePlaying = true; timelineClock.Restart();
-        CompositionTarget.Rendering += OnTimelinePlaybackFrame;
-        timelinePlay.Content = Loc.T("TL_Pause"); RefreshTimeline(); RenderCanvas();
+        if (timelineStarting) { StopTimelinePlayback(); RefreshTimeline(); return; }
+        _ = BeginTimelinePlaybackAsync();
     }
     private void StopTimelinePlayback()
     {
+        mediaPlaybackCancellation?.Cancel();
+        mediaAudio?.Dispose(); mediaAudio = null;
+        bool rendered = renderedTimelinePlayer is not null;
+        StopRenderedTimelinePreview();
         if (!timelinePlaying) return;
         timelinePlaying = false; CompositionTarget.Rendering -= OnTimelinePlaybackFrame;
-        timelineClock.Stop(); timelinePlay.Content = Loc.T("TL_Play");
+        timelineClock.Stop(); RefreshTimelineChrome();
         StopTimelinePlayheadAnimation(); RefreshTimelinePlayhead();
+        timelineAppliedMode = null;
+        SettleTimelinePreview(rendered);
+        // Playback skips thumbnail refreshes; catch the stopped frame up once.
+        if (SelectedLayer is { } thumbLayer && layerRows.TryGetValue(thumbLayer.Id, out var thumbGrid))
+            RefreshLayerThumbnail((LayerRow)thumbGrid.Tag);
+    }
+    private void SettleTimelinePreview(bool rendered = false)
+    {
+        if (TimelinePreviewActive && (rendered || Timeline?.Tracks.Any(track => track.Media is not null) == true
+            || document?.Snapshot.Manifest.Layers.Any(layer => layer.WebScene is not null) == true))
+        { pendingFullRender = true; PumpRender(); }
     }
     private void OnTimelinePlaybackFrame(object? sender, object args) => TickTimelinePlayback();
     private void TickTimelinePlayback()
     {
         if (!timelinePlaying || Timeline is not { } timeline || windowClosed) { StopTimelinePlayback(); return; }
-        int frame = timelineStartFrame + (int)(timelineClock.Elapsed.TotalSeconds * timeline.FramesPerSecond);
+        int frame = (int)TimelinePlaybackPosition(timeline.FramesPerSecond);
         if (frame >= timeline.DurationFrames && !timeline.Loop)
         { StopTimelinePlayback(); SeekTimeline(timeline.DurationFrames - 1, stop: false); RefreshTimeline(); return; }
         SeekTimeline(frame % timeline.DurationFrames, stop: false);
     }
+    private double TimelinePlaybackPosition(int fps) => renderedTimelinePlayer is { } rendered
+        ? rendered.PlaybackSession.Position.TotalSeconds * fps
+        : timelineStartFrame + (mediaAudio?.ElapsedSeconds ?? timelineClock.Elapsed.TotalSeconds) * fps;
+
     private void UpdateTimelineTime()
     {
         int fps = Timeline?.FramesPerSecond ?? 24;
-        string text = $"{timelineFrame / fps / 60:00}:{timelineFrame / fps % 60:00}:{timelineFrame % fps:00}  /  {Timeline?.DurationFrames ?? 120}";
+        string text = TimelineTimecode(timelineFrame, fps);
         if (timelineTime.Text != text) timelineTime.Text = text;
         RefreshTimelinePlayhead();
     }
+    private static string TimelineTimecode(int frame, int fps) =>
+        $"{frame / fps / 3600:00}:{frame / fps / 60 % 60:00}:{frame / fps % 60:00}:{frame % fps:00}";
     private void RefreshTimelineScroll()
     {
         if (timelineCanvas is null || timelineHorizontal is null || timelineVertical is null) return;
@@ -360,16 +333,36 @@ public sealed partial class MainWindow
         timelineHorizontal.Value = Math.Min(timelineHorizontal.Value, timelineHorizontal.Maximum);
         double rows = Math.Max(1, (timelineCanvas.ActualHeight - TimelineRulerHeight) / TimelineTrackHeight);
         timelineVertical.ViewportSize = rows; timelineVertical.LargeChange = rows;
-        timelineVertical.Maximum = Math.Max(0, (document?.LayerCount ?? 0) - rows);
+        timelineVertical.Maximum = Math.Max(0, TimelineRows.Count - rows);
         timelineVertical.Value = Math.Min(timelineVertical.Value, timelineVertical.Maximum);
-        RefreshTimelinePlayhead(restartAnimation: true); timelineCanvas.Invalidate();
+        if (timelineScrolledLayer != timelineLayer && timelineLayer is { } selected && timelineCanvas.ActualHeight >= TimelineRulerHeight + TimelineTrackHeight
+            && document is { } owner)
+        {
+            var visibleLayers = TimelineRows;
+            int index = visibleLayers.FindIndex(layer => layer.Id == TimelineClipRoot(selected));
+            if (index >= 0)
+            {
+                int row = visibleLayers.Count - index - 1;
+                double first = timelineVertical.Value;
+                if (row < first) timelineVertical.Value = Math.Clamp(row, 0, timelineVertical.Maximum);
+                else if (row + 1 > first + rows) timelineVertical.Value = Math.Clamp(row + 1 - rows, 0, timelineVertical.Maximum);
+                timelineScrolledLayer = selected;
+            }
+        }
+        RefreshTimelinePlayhead(restartAnimation: true); timelineCanvas.Invalidate(); ScheduleTimelineThumbnails();
     }
     private void ZoomTimeline(double factor)
-    { timelinePixelsPerFrame = Math.Clamp(timelinePixelsPerFrame * factor, .02, 30); RefreshTimelineScroll(); }
+    { timelineNeedsFit = false; timelinePixelsPerFrame = Math.Clamp(timelinePixelsPerFrame * factor, .02, 30); RefreshTimelineScroll(); }
     private void ResizeTimeline()
     {
         if (timelineCanvas is null || RootGrid.ActualHeight <= 0) return;
-        timelineCanvas.Height = Math.Clamp((RootGrid.ActualHeight - 400) * .6, 54, 160);
+        double room = Math.Max(54, RootGrid.ActualHeight - 400);
+        // The editing workspace needs room for real clips; the image workspace keeps the timeline
+        // out of the way, but never so short that only two compact rows remain visible.
+        double preferred = RootGrid.ActualHeight * (editingWorkspace ? .27 : .20);
+        double rowFloor = TimelineRulerHeight + 3 * 44 + 2;
+        preferred = editingWorkspace ? Math.Max(TimelineRulerHeight + TimelineTrackHeight, preferred) : Math.Max(rowFloor, preferred);
+        timelineCanvas.Height = Math.Clamp(timelineHeightOverride ?? preferred, 54, Math.Min(420, room));
     }
     private void FitTimeline()
     {
@@ -402,6 +395,7 @@ public sealed partial class MainWindow
         if (Directory.Exists(output) || File.Exists(output)) throw new ArgumentException("Choose a new directory for the PNG sequence.");
         var snapshot = owner.CaptureSave().Snapshot;
         var timeline = snapshot.Manifest.Timeline ?? throw new InvalidOperationException("Create a timeline first.");
+        var web = snapshot.Manifest.Layers.Any(layer => layer.WebScene is not null) ? WebScenes : null;
         using var cancellation = new CancellationTokenSource(); timelineExportCancellation = cancellation;
         var token = cancellation.Token;
         timelineExporting = true; RefreshTimeline(); RefreshTimelineMode();
@@ -411,10 +405,13 @@ public sealed partial class MainWindow
             await Task.Run(async () =>
             {
                 var compositor = new CanvasCompositor(snapshot);
+                using var media = snapshot.Manifest.Media is { Count: > 0 } ? new Compositor.Media.MediaFrameProvider(MediaTools, byteBudget: 0) : null;
                 for (int frame = 0; frame < timeline.DurationFrames; frame++)
                 {
                     token.ThrowIfCancellationRequested();
-                    compositor.SetSnapshot(AnimationEvaluator.Evaluate(snapshot, frame));
+                    var evaluated = media is null ? AnimationEvaluator.Evaluate(snapshot, frame)
+                        : await media.EvaluateAsync(snapshot, frame, Math.Max(snapshot.Manifest.Width, snapshot.Manifest.Height), token);
+                    compositor.SetSnapshot(await EvaluateWebScenesAsync(web, evaluated, frame, token));
                     byte[] png = await WicImaging.EncodePngAsync(compositor.Render(), token);
                     await File.WriteAllBytesAsync(Path.Combine(output, $"frame-{frame:D6}.png"), png, token);
                     if (frame % 12 == 0 || frame == timeline.DurationFrames - 1)

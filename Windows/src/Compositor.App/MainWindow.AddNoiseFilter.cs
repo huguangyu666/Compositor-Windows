@@ -248,7 +248,7 @@ public sealed partial class MainWindow
             }));
             notice = new TextBlock
             {
-                Foreground = new Microsoft.UI.Xaml.Media.SolidColorBrush(Microsoft.UI.Colors.OrangeRed),
+                Foreground = Tokens.Brush(Tokens.Danger),
                 Visibility = Visibility.Collapsed, TextWrapping = Microsoft.UI.Xaml.TextWrapping.Wrap,
             };
             panel.Children.Add(notice);

@@ -27,7 +27,8 @@ internal sealed partial class GpuCanvasRenderer
 
     private (Raster Raster, LayerTransform Placement) RasterForLayer(GpuPreviewScene scene, ProjectLayerRecord layer)
     {
-        var raster = RasterFor(layer.Id, scene.Snapshot.Images[layer.Id]);
+        // Echoes reuse the current source texture; only their sampling transforms differ.
+        var raster = RasterFor(layer.AnimationSourceId ?? layer.Id, scene.Snapshot.Images[layer.Id]);
         var image = raster.Image; var placement = layer.Transform;
         if (layer.Effects is { } element)
         {
@@ -86,7 +87,7 @@ internal sealed partial class GpuCanvasRenderer
             || effects.OuterGlow is { Opacity: > 0 } og && EffectGaussian.UsesFloatWorkspace(og.Size, w, h)
             || effects.InnerGlow is { Opacity: > 0 } ig && EffectGaussian.UsesFloatWorkspace(ig.Size, w, h);
         long bytes = plane * (3 + (filters ? 2 : 0) + (floats ? 2 : 0)) + (mask?.Pixels.LongLength ?? 0) + (128 << 10);
-        Reserve(bytes, layer.Id);
+        Reserve(bytes, layer.AnimationSourceId ?? layer.Id);
         var resources = new List<IDisposable>(); GpuTexture? result = null;
         try
         {

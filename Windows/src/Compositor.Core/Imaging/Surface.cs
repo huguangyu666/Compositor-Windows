@@ -28,6 +28,7 @@ public sealed class Surface
         Pixels = pixels;
     }
 
+    public PythonLayer? Python { get; internal set; }
     public int Width { get; }
 
     public int Height { get; }

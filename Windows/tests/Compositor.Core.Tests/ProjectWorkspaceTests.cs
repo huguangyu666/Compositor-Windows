@@ -183,7 +183,7 @@ public sealed class ProjectWorkspaceTests
         workspace.RemoveTab(Guid.NewGuid());                          // unknown id changes nothing
         Assert.Equal(2, workspace.Tabs.Count);
         workspace.RemoveTab(a);                                       // not the selected one
-        Assert.Equal(1, workspace.Tabs.Count);
+        Assert.Single(workspace.Tabs);
         Assert.Equal(c, workspace.SelectedId);
     }
 

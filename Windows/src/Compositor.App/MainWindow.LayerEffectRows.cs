@@ -51,7 +51,7 @@ public sealed partial class MainWindow
         }
     }
 
-    private readonly Brush layerEffectAccent = new SolidColorBrush(Microsoft.UI.ColorHelper.FromArgb(77, 75, 153, 230));
+    private readonly Brush layerEffectAccent = Tokens.Brush(Tokens.AccentTint);
 
     private (Grid Root, Button Label, CheckBox Eye) BuildLayerEffectRow(LayerRow row, LayerEffectKind kind)
     {

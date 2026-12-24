@@ -12,6 +12,7 @@ public sealed class ProjectWatcher : IDisposable
 
     private readonly FileSystemWatcher manifestWatcher;
     private readonly FileSystemWatcher imagesWatcher;
+    private readonly FileSystemWatcher mediaWatcher;
     private readonly SynchronizationContext? synchronization;
     private readonly Timer timer;
     private byte[]? lastDigest;
@@ -63,6 +64,17 @@ public sealed class ProjectWatcher : IDisposable
         imagesWatcher.Renamed += OnEvent;
         imagesWatcher.Error += OnWatcherError;
         imagesWatcher.EnableRaisingEvents = true;
+
+        mediaWatcher = new FileSystemWatcher(projectPath)
+        { IncludeSubdirectories = true, NotifyFilter = NotifyFilters.LastWrite | NotifyFilters.Size | NotifyFilters.FileName | NotifyFilters.DirectoryName };
+        void MediaEvent(object sender, FileSystemEventArgs e)
+        {
+            string relative = Path.GetRelativePath(projectPath, e.FullPath);
+            if (relative.Equals("media", StringComparison.OrdinalIgnoreCase) || relative.StartsWith("media" + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase)) OnEvent(sender, e);
+        }
+        mediaWatcher.Changed += MediaEvent; mediaWatcher.Created += MediaEvent; mediaWatcher.Deleted += MediaEvent;
+        mediaWatcher.Renamed += (sender, e) => { MediaEvent(sender, e); MediaEvent(sender, new FileSystemEventArgs(WatcherChangeTypes.Renamed, Path.GetDirectoryName(e.OldFullPath)!, Path.GetFileName(e.OldFullPath))); };
+        mediaWatcher.Error += OnWatcherError; mediaWatcher.EnableRaisingEvents = true;
 
         try
         {
@@ -274,6 +286,7 @@ public sealed class ProjectWatcher : IDisposable
         disposed = true;
         manifestWatcher.Dispose();
         imagesWatcher.Dispose();
+        mediaWatcher.Dispose();
         timer.Dispose();
     }
 }

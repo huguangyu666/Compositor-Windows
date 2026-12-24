@@ -50,6 +50,13 @@ public sealed partial class MainWindow
                 && ToolTipService.GetToolTip(ZoomOutButton)?.ToString() == (chinese ? "缩小" : "Zoom out"),
                 "XAML labels, AI actions or attached tooltips ignored the UI language.");
             Require(PixelGridToggle.Text == Loc.T("V_ShowGrid/Text"), "The pixel-grid menu ignored its localized resource.");
+            var helpMenu = MenuBarRoot.Items.OfType<MenuBarItem>().Single(item => item.Title == (chinese ? "帮助" : "Help"));
+            Require(!helpMenu.Items.OfType<ToggleMenuFlyoutItem>().Any(item => item.Text == "EXPERIMENT TOGGLE"),
+                "The Help menu still exposes a debug placeholder.");
+            var zoom100 = ProjectZoomActions.Children.OfType<Button>().Single(button => button.Content?.ToString() == "100%");
+            Require(ToolTipService.GetToolTip(zoom100)?.ToString() == (chinese ? "实际大小 (Ctrl+1)" : "Actual size (Ctrl+1)"),
+                "The 100% zoom tooltip is not localized.");
+            Require(ProjectZoomActions.Visibility == Visibility.Visible, "Zoom actions are hidden at the default window width.");
             report["menusLabelsAndTooltips"] = "passed";
 
             var scene = EditorDocument.Create(400, 300); scene.Snapshot.Manifest.Layers[0].Name = "Custom background"; OpenDocument(scene);
@@ -63,7 +70,12 @@ public sealed partial class MainWindow
             await SaveWorkspaceCaptureAsync($"localization-{language}-selection.png");
             report["selectionButtonsAndAccessibility"] = "passed";
 
-            AppWindow.Resize(new SizeInt32(800, 600));
+            double dpi = RootGrid.XamlRoot.RasterizationScale;
+            AppWindow.Resize(new SizeInt32((int)(800 * dpi), (int)(600 * dpi)));
+            await Task.Delay(150); await WaitForFramesAsync(); RootGrid.UpdateLayout();
+            Require(ProjectZoomActions.Visibility == Visibility.Collapsed,
+                $"The project bar does not collapse secondary zoom actions in a narrow window (width {RootGrid.ActualWidth:0}).");
+            report["narrowProjectBar"] = "passed";
             var clipped = new List<string>();
             var captions = new List<object>();
             foreach (var (canvasTool, combo) in new[] { (CanvasTool.Eyedropper, EyedropperTargetCombo), (CanvasTool.Healing, HealingModeCombo),

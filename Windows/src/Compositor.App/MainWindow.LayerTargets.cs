@@ -17,9 +17,9 @@ public sealed partial class MainWindow
         && LayerDisplaySnapshot?.Masks.ContainsKey(maskAloneLayerId ?? Guid.Empty) == true ? maskAloneLayerId : null;
     private sealed record MaskCopyGesture(EditorDocument Owner, Guid Source, Point Start, bool Moved);
     private MaskCopyGesture? maskCopyGesture;
-    private readonly Brush layerTargetAccent = new SolidColorBrush(Microsoft.UI.ColorHelper.FromArgb(255, 75, 153, 230));
-    private readonly Brush layerTargetEdge = new SolidColorBrush(Microsoft.UI.Colors.DimGray);
-    private readonly Brush layerTargetSolo = new SolidColorBrush(Microsoft.UI.Colors.White);
+    private readonly Brush layerTargetAccent = Tokens.Brush(Tokens.Accent);
+    private readonly Brush layerTargetEdge = Tokens.Brush(Tokens.BorderStrong);
+    private readonly Brush layerTargetSolo = Tokens.Brush(Tokens.TextPrimary);
 
     private Button BuildThumbnailTarget(LayerRow row, bool mask, Grid content)
     {

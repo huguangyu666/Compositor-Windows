@@ -1,10 +1,35 @@
 # User guide
 
+## Attach artwork on the timeline (Windows)
+
+Right-click the child track and choose **Layer constraint**. Select a target layer
+or the canvas, then click matching points on both previews. One point controls
+position. For a collar, enable **Use two points for rotation and scale** and
+switch between **Point 1** and **Point 2** to match both shoulders. Select OK
+and scrub the timeline. Choose **Remove Layer Constraint** to restore the
+original keys. Save a separate copy for older readers before adding constraints.
+
+## Track motion from a video (Windows)
+
+Right-click the destination timeline row and choose **Motion tracking**, or use **Layer → Track Motion**. Choose a local MP4, MOV, MKV, AVI or WebM video. This requires python.exe on PATH with OpenCV and NumPy. The reference is read locally and is not automatically inserted as a background.
+
+Set a zero-based source start and load that frame. Drag around a distinctive detail, choose 2–300 project frames and click **Track**. Review the path with Play or the slider. Jump to each lost frame and click the correct center in the preview. This edits one sample at a time. Re-selecting discards the pending path. Apply places the layer center on the path at the playhead. Select **Keep initial layer offset** to transfer only the displacement. Existing position keys are protected unless replacement is enabled. Use Undo to remove the entire change.
+
+Tracking measures translation only. Rotation, large scale changes, repeated textures, cuts and occlusion can cause incorrect matches. The preview uses nominal frame rate and the full image area. Trim the receiving layer to the intended range if you do not want position keys to hold outside it.
+
+Development builds include the [element effects library](layer-motion-effects.md). The Effects category applies Shake and Trail to the selected element; edit parameters in the image or clip inspector. Both effects stack and remain editable.
+
+
 The Windows editor is a focused compositing tool. It covers the first editing loop well: open a
 .comp project, place raster layers, adjust their appearance, paint, crop, and export. It does not
 yet aim to reproduce every Photoshop or macOS Compositor panel.
 
 ## SVG through MCP
+
+Editable HTML/CSS/SVG/Canvas animations can also be added through **Layer > Add Web Scene…**,
+then driven by the existing timeline and composed with ordinary layers. **Edit Web Scene
+Source…** preserves source; **Rasterize Web Scene** freezes the selected frame for painting.
+See [web scene layers](web-scenes.md) for the frame callback, export behavior and current limits.
 
 External AI agents can also draw self-contained SVG and import it through MCP as a transparent
 raster layer, with optional exact dimensions/placement, automatic transparent-margin trimming
@@ -19,6 +44,48 @@ tool options and panels use the same language. Restart Compositor after changing
 display language. Regional number formatting still follows your Windows regional settings.
 
 ## Window layout
+
+**Layer > Puppet Pins and Animation / 图层 > 人偶控制点与动画** lets you place free control
+points on source artwork, bind a mesh, then seek and drag points to author local-frame keys.
+Position pins move, advanced pins also rotate/scale, and fixed points stay in place. Applying is
+one Undo; Cancel discards the draft. Initial binding requires the optional local Puppet Lab
+backend; saved v19 animation plays natively. See [free pins and keys](puppet-pins-2026-11-15.md).
+
+In the pin preview, turn the wheel to zoom around the cursor, or drag with the middle button
+(or hold Space and left-drag) to pan. **Focus selected pin / 聚焦选中点** enlarges and centers the
+current control; **Fit / 适合窗口** restores the whole artwork. Navigation does not create keys
+or change the source artwork. Handles keep the same screen size when zoomed.
+
+Expand **Skeleton assistance / 骨骼辅助** to build a new source-pin draft from local person
+detection, or connect three existing pins as root, middle joint and tip. Use transparent character
+artwork and correct detected source joints before binding. After binding, drag the hand/foot tip:
+the elbow/knee follows with fixed bone lengths. Unreachable targets stop at the reach limit.
+The middle joint is edited in source setup rather than keyed independently. Bone links and keys
+save as v20 and play natively. This is a 2D limb-chain helper, without rigid bone-region skinning.
+
+**Layer > Character Motion Presets / 图层 > 人物动作预设** retains local joint detection and
+manual landmark editing for gesture, greeting and planted-foot jump presets. Select a saved
+preset puppet and reopen that command to change its joints or motion. See
+[preset scope and compatibility](puppet-animation-2026-11-14.md).
+
+**Image & Design** and **Video & Motion** beside the project tabs switch layouts for the same
+document. They preserve the selected layer, timeline frame and Undo. Use **Edit source content**
+in the preview header to temporarily edit base artwork, then turn it off to return to the current
+frame. Each document tab remembers its workspace and playhead during the session. See
+[shared workspaces and creative effects](creative-effects.md).
+
+Video & Motion places the source browser, player and clip inspector above a full-width timeline.
+Project media and My designs form a left navigation column; thumbnails wrap into a gallery.
+Drag the library divider to change its width. In a narrow browser the categories sit above the
+thumbnails. An empty Project media category offers **Choose files** and accepts video/audio drops
+through the normal import flow. Playback controls and timecode sit directly below the player.
+Image & Design retains its drawing layout and returns playback to the timeline toolbar.
+
+**Layer > Creative Effects** adds any of the 17 native effects: Bloom, Chromatic Aberration and
+Camera Shake, the six v23 comic effects, the four v24 manga/AMV effects, and the four v25
+manga/glitch effects. Their parameters appear in the layer inspector; select the effect's timeline
+track to animate **Effect Amount**. See [creative effects](creative-effects.md) and the
+[Effects Library](#effects-library) below.
 
 The workspace follows the original Compositor layout:
 
@@ -52,7 +119,7 @@ for transforms, blending, masks, adjustments and layer effects. Software devices
 shader features, texture size/memory limits and device errors use the complete CPU compositor.
 Turn the setting off to force CPU rendering; turn it on again to retry the hardware path.
 Saving, exports, source-pixel tools and solo-mask display still use CPU processing.
-See GPU canvas details (local development reference) for the measured scope and remaining limits.
+See [GPU canvas details](gpu-canvas-2026-11-06.md) for the measured scope and remaining limits.
 
 Tool shortcuts are V (Move), M (Rectangle), Shift+M (Ellipse), L (Lasso), W (Wand), C (Crop),
 B (Brush), E (Eraser), S (Clone), J (Healing), R (Blur), G (Gradient), T (Text), and U (Shape).
@@ -64,6 +131,14 @@ lasso draft. Otherwise it clears pixels inside the selection; on a mask, it fill
 the background gray level. An explicitly empty selection changes nothing. Without a selection,
 it removes a single targeted mask or deletes the selected layers. Text fields keep their own
 Delete/Backspace behavior. Rebinding Delete in Shortcuts also disables the default Backspace alias.
+
+## Cloth animation (development)
+
+Choose **Layer > Animate Cloth…** after confirming an object selection or refining a layer
+mask. Place an attachment inside the cloth, preview and add it to the timeline. Source layers
+are retained in a hidden group. Generating requires the optional local Puppet Lab authoring
+backend; saved v13 mesh animations play natively without it. This first integration does not
+include human skeleton editing. See the [cloth guide](cloth-animation-2026-11-12.md).
 
 ## Layer animation timeline
 
@@ -83,6 +158,11 @@ its properties together; Delete removes the current frame's keys. Linear, Ease i
 control the segment after the selected key. Outside the key range the nearest value is held.
 Folders and adjustment layers support opacity and visible time; animate individual drawable
 layers for position, scale and rotation.
+
+To attach a separate head or prop, right-click its track and choose **Bind to Puppet Pin…**.
+Select the puppet layer and a pin. Click the connection point on the part's artwork or enter its
+percent coordinates. In animation preview the part follows the pin, and its angle, scale and
+opacity remain editable. Choose **Remove Pin Attachment** to return to the part's position keys.
 
 **Animation preview** keeps ordinary pixel/transform edits disabled while viewing the animation.
 Turn it off, or close the timeline, to edit the base artwork. Preview playback and seeking do not
@@ -150,8 +230,8 @@ because nothing is replaced. Opening a path that is already open selects that ta
 loading it a second time. Cancelling the folder picker or a failed load changes nothing. If a
 draft, stroke or other edit is mid-flight, the open is refused until it settles: the folder picker
 still opens and the package still loads, but the busy window refuses to adopt it (the load returns
-unchanged). The menu item stays clickable - unlike the Mac, which greys File > New/Open while an
-edit is mid-flight; the port has not ported the greying for this folder command, only the refusal at the door. If another open request or document switch takes over,
+unchanged). The menu item stays clickable - unlike the Mac, which grays File > New/Open while an
+edit is mid-flight; the port has not ported the graying for this folder command, only the refusal at the door. If another open request or document switch takes over,
 the earlier load cannot replace it when it finishes.
 
 File > Open Recent lists the projects this app opened or saved last, newest first; a project that
@@ -190,7 +270,7 @@ Dropping files onto a specific tab pill adds them to THAT tab — the window mov
 the files land where you meant them even when another project was on screen. While any edit is in
 flight the waiting drop holds until the window can move, exactly like switching tabs. Dragging a
 layer row onto another project's pill COPIES it there (folders bring everything inside): the copy
-keeps its name, lands centred on the destination canvas, and the source project loses nothing — an
+keeps its name, lands centered on the destination canvas, and the source project loses nothing — an
 in-flight sheet refuses it with its own notice, and a Ctrl duplicate stays inside the panel, like the
 original's Option rule. The "+" pill after the tabs starts a new project on a click, and catching a
 dragged layer there opens one fresh project per row, sized like the project it came from; dropped
@@ -403,7 +483,7 @@ and Escape restores the original selection. Alt-click without movement leaves hi
 Several copies stack together above the highest original; folders include their descendants.
 Root names gain " copy", while descendant names stay unchanged. Duplicate Layers and Ctrl+J
 without a pixel selection use the same rules. Copying a new primary selects its pixels.
-Selected-pixel/floating-content transforms remain partial; see the transform report (local development reference).
+Selected-pixel/floating-content transforms remain partial; see the [transform report](transform-port-2026-10-09.md).
 
 Transform fields are floating-point document coordinates. A layer's image pixels remain at their
 source resolution; moving or scaling changes the transform rather than baking the pixels.
@@ -500,7 +580,7 @@ or Cancel/Escape. The rotation handle is hidden during distortion. Pixel layers,
 visible selected layers/folders and floating selections use the same controls.
 Floating convex perspective carries the selection outline; folded shapes hide it and clear the
 selection on Apply. Complete menu/target transitions and physical/Mac validation remain open;
-see the distort report (local development reference).
+see the [distort report](distort-interaction-2026-10-10.md).
 
 Choose Lasso (L), then Freehand to drag an outline, or Polygonal to place vertices with clicks.
 In Polygonal mode, Enter, a double-click, or clicking within eight screen pixels of the first
@@ -560,7 +640,7 @@ updates the affected layer/consumer footprint; expanding the grid may still affe
 Core pixels and undo behavior have tests; endpoint
 gestures, keyboard focus, target switches, zoom, and visual parity still need interactive Windows
 acceptance. The measured 4K full-frame case remains slow; the cache optimization does not
-establish interactive large-document performance. See the current performance and buffer report (local development reference).
+establish interactive large-document performance. See the [current performance and buffer report](gradient-buffer-ownership-2026-10-24.md).
 
 ## Spot healing
 
@@ -656,7 +736,7 @@ transparent-edge rule, so both grow the layer the same way. Painting a layer tha
 editable text or shape metadata rasterizes it: the record retires with one Undo restoring pixels
 and style together.
 Mask creation is unavailable for multiple selected layers or an active text/transform draft.
-The current mask-painting slice and editable 4K projects await physical acceptance (local development reference).
+The current mask-painting slice and editable 4K projects await [physical acceptance](acceptance-p83-mask-2026-10-08.md).
 
 Move's target control can select an existing mask. An unlinked mask transforms independently;
 a linked mask follows the layer. Layer menu controls also enable/link masks. Folder-mask painting
@@ -719,7 +799,7 @@ grid grown by the glow's reach, so the light runs past the layer's edge and OK t
 Amount 0 closes the way Cancel does, without an undo step.
 
 One filter sheet is open at a time: picking a second filter while a sheet is open says so in the
-status line and leaves the open sheet exactly as it was — the Mac greys the whole Filter menu while a
+status line and leaves the open sheet exactly as it was — the Mac grays the whole Filter menu while a
 sheet is held open, because each sheet froze the layer's pixels and the second would publish onto a
 picture the first is rewriting.
 
@@ -766,6 +846,59 @@ shadow, color overlay, outer glow, and inner glow. Each kind has an add/remove s
 parameters; changes preview on the canvas as you edit and commit as one undoable step. Effects
 follow the layer's opacity and blend mode, move with it, and clipping masks built on the layer
 clip to the effect's shape. A layer without effects renders exactly as before.
+
+## Effects Library
+
+**Layer > Effects Library…**, or the **Effects** tab beside **Project media** and **My designs**,
+opens one shelf for everything the editor can apply to the selected element: 14 native creative VFX
+cards, 10 one-click MV presets, 7 motion and character-acting cards, and 6 layer styles.
+
+- **Search bar.** Type to filter by card title, description or effect key, so `morph`, `glitch`,
+  `beat` and `VhsCrt` all find their cards. Matching is case-insensitive substring and applies as
+  you type.
+- **Category filter pills.** **All**, **MV Presets**, **VFX**, **Motion** and **Styles**. One pill
+  is active at a time and combines with the search text; **All** is the default.
+- **Color-coded cards.** Every card carries a 4-pixel accent stripe and a matching circular glyph
+  badge — crimson for showpiece MV work, cyan for motion and camera moves, amber for print and
+  graphic effects, violet for glitch and character acting. Cards that need a selected element stay
+  disabled until the selection can take them; cards that build their own layers stay enabled.
+
+The **VFX** pill holds the native creative effects — Speed Lines, Halftone, VHS / CRT, Radial Zoom
+Blur, Ink Outline, Film Burn, Pixel Sort, Split Screen, RGB Glitch Slash, Manga Shutter Bars,
+Radial Shadow Eruption, Cross / Laser Flash, Cloth Wind Wave and Comic Panel Frame. Each card adds
+one effect layer above the current selection; the full parameter list is in
+[creative effects](creative-effects.md).
+
+### Auto-Beat Sync (WAV)
+
+Select an element, filter **MV Presets**, and choose **Auto-Sync WAV Beats**. Pick a `.wav` in 8-, 16-
+or 24-bit PCM or IEEE float, 8 kHz and up, any channel count. The editor detects drum onsets and
+drops across the timeline, then keys a 1.15× zoom pump on the selected layer at every detected
+beat, in one Undo. The status line reports `Synced N beats (M drops) onto selected layer.`, or says
+no clear drum beats were found. Detection is local and deterministic; nothing is uploaded. Ranges
+and the detection rules are in [audio beat detection](creative-effects.md#audio-beat-detection).
+
+### One-click MV presets
+
+**Kinetic Title Slam**, **Hero Float & Cloth Wave**, **Impact Flash Cut**, **Anamorphic Laser
+Burst**, **Star Meteor Trail**, **Editorial Title Card**, **Crimson Noir Grade**, **Beat Zoom Pump**
+and **Red Eye Flare** each commit a finished, editable stack in one Undo: keyframes, adjustment
+layers, clipping and shake all arrive pre-timed. Put the playhead where the moment should start —
+presets begin at the current frame. Every generated layer stays editable, and Ctrl+Z removes the
+whole stack at once.
+
+### Character acting presets
+
+**Hero Breathing**, **Arm Raise Cheer**, **Eye Widen Snap** and **Cape Whip** bind a puppet pin mesh
+to the selected raster layer and author the movement in one Undo. They need a raster image layer;
+groups, adjustment layers, editable text, shapes and web scenes are refused, as are layers without
+bound pixels. A small layer gets reduced amplitude instead of a failed apply, and the result is an
+ordinary puppet clip whose keys can be retimed or removed like any other.
+
+**Shadow Silhouette Morph** sits with these under **Motion**: set a target layer and a frame range,
+then pick **Transition mode** `sdf` for a smooth silhouette morph or `hard_cut` for a one-frame
+snap. Element properties edit and remove each applied motion effect independently, and seeking the
+timeline previews the result. See [the morph modes](creative-effects.md#shadow-silhouette-morph-sdf-and-hard_cut).
 
 ## Text
 
@@ -938,3 +1071,81 @@ change pending, and a save is refused until it is resolved. While a stroke, tran
 filter sheet holds the pixels, the question waits (with backoff) rather than pulling the document out
 mid-edit. The window watches the tab on screen, so a project edited from elsewhere while parked shows
 up the moment you switch back to its tab — a clean tab reloads on arrival, a dirty one asks then.
+
+## FrameStage editing workspace (development)
+
+Image & Design and Video & Motion share a [native design library](asset-library.md). Open **Library /
+素材库** in the image workspace to save static layered artwork and reuse it on another canvas.
+Use **New editing sequence / 新建剪辑序列** to preserve the image in its own tab, then insert library
+designs as editable composition clips. Each instance is independent; editing the library original
+affects future insertions. Video/audio continue in the Project media tab. Animated template and
+linked-instance publishing are not implemented yet.
+
+Choose **Video & Motion / 视频与动效** beside the project tabs. Import video or audio from the left project-media bin.
+The editing workspace places media on the left, preview in the center, clip properties on the
+right and the timeline below. The player toolbar offers Move, Hand and zoom controls. Its right pane
+contains **Clip / 片段** properties; the layer menu, Layers/History tabs, Text tool and full image tool
+rail belong to **Image & Design / 图像与设计**. The timeline shows tracked clips and compositions,
+including a puppet composition as one clip, and excludes untracked canvas backgrounds and hidden source groups.
+Both layouts share the canvas and Undo history. Picking a clip on the canvas or
+in the timeline updates the same selected object and inspector. Switching layouts pauses playback
+and keeps the current frame; it does not reset animated layers to their source positions.
+Use **Edit source content / 编辑源内容** to enter the image workspace for the selected artwork.
+Returning to the image layout restores the preceding image tool. Project tabs retain their own workspace, frame and timeline zoom for
+the current session. Drag the divider above the timeline to adjust preview and track space.
+In Video & Motion, **Edit source content / 编辑源内容** opens a selected image, text, adjustment or
+composition in the full image workspace, with layers, masks and puppet joints. The same command appears in its track context menu; double-click
+the track name for a shortcut. **Back to Video & Motion / 返回视频与动效** restores the original
+frame, selected track, timeline zoom/scroll and inspector. Typed text is committed on return;
+other active drafts must be applied or cancelled first. Source changes share the project's Undo
+history and update the animation without exporting or importing an intermediate image. Video and
+audio clips keep their existing clip properties; this command does not paint into encoded media.
+An import adds a clip to the current canvas; the first import creates a timeline fitted to the
+source duration. Double-click a source to add it at the playhead, use **Append to End** for a
+sequence, or drag a source to a timeline position. Encoded sources are copied into saved `.comp` files.
+
+Click a clip to select it. Drag its body to move it, drag an edge to trim,
+and use **Split** (S with timeline focus) or **Delete Clip**. Paused media without transform keys
+can use the Move tool; animated properties remain in keyframe controls. Make layered text and
+image compositions in Image & Design, then insert them through the shared design library.
+Audio gain, mute and fades appear in the right clip inspector.
+
+Play with the button or Space on the timeline. Use **Export MP4** at the top right for video, or use the existing
+PNG-sequence/still-image exports. Save/reopen retains sources, timing, layers and sound.
+FFmpeg and FFprobe are required; see [setup and limits](framestage-foundation-2026-11-13.md).
+
+### Timeline editing and audio
+
+The timeline combines clip actions, playback, timecode and zoom in one toolbar. Sequence
+duration, FPS, loop, preview and PNG sequence output are in **Sequence settings** (gear).
+**Clip properties** selects the docked inspector in editing mode, or opens a floating inspector
+in image mode. It provides exact in/out, transforms and keyframes; audio clips show range and
+sound controls. Drag the timeline's upper edge to change its height.
+
+Larger tracks show a filmstrip of real video frames, source thumbnails for still images/text,
+and expanded audio waveforms.
+
+Choose **Render playback preview** beside the timeline zoom controls to prepare a local video of
+the current sequence. Once ready, **Play** uses it in the editing workspace, with the regular
+playhead and audio. A completed MP4 export is also available for playback while its timeline
+version is current. Changes require a new preview. Pausing and scrubbing use the live canvas.
+Temporary previews are removed when the window closes. Thumbnails load in the background for the visible range and
+follow source in points when clips are trimmed. The **Compact tracks** button beside **Fit timeline**
+switches between compact rows and full filmstrips. Timelines with eight or more tracks open in
+compact view by default. Compact rows retain a source thumbnail, clip bounds, keyframes, and
+audio waveforms.
+
+Click/drag the ruler to seek. Clicking a clip selects it without moving the playhead; dragging
+its body moves it, and dragging an edge trims it within the source's available range. Edges
+snap to the playhead and other clip boundaries; hold Alt for free movement. Ctrl+wheel zooms,
+Shift+wheel scrolls horizontally. The independent playhead remains smooth during background work.
+
+Import WAV/MP3/M4A or another supported audio file to edit a sound clip. **Split** / S cuts
+the selected video or audio clip at the playhead. **Detach audio** creates an independent audio
+clip using the same source and mutes the video's original sound in one Undo. Right-click a
+clip for split, detach, mute/unmute, duplicate, delete and properties. M toggles the selected
+clip's mute while the timeline has focus; Ctrl+S continues to save the project.
+
+Source waveform overviews are computed in the background and reused by trimmed/split clips.
+They show a relative envelope, not sample-accurate metering. Audio editing and export retain
+the original encoded source quality. Detaching audio uses `.comp` v15.

@@ -334,7 +334,7 @@ public sealed partial class MainWindow
         {
             if (toolIndex is 0 or 7 or 13 or 16)
             {
-                if (toolGroup is not null) ToolButtons.Children.Add(new Border { Height = 1, Margin = new Thickness(6, 6, 6, 6), Background = new SolidColorBrush(Microsoft.UI.ColorHelper.FromArgb(255, 65, 65, 65)) });
+                if (toolGroup is not null) ToolButtons.Children.Add(new Border { Height = 1, Margin = new Thickness(6, 6, 6, 6), Background = new SolidColorBrush(Tokens.BorderStrong) });
                 toolGroup = new Grid(); toolButtonGroups.Add(toolGroup); ToolButtons.Children.Add(toolGroup);
             }
             var button = new ToggleButton
@@ -348,9 +348,9 @@ public sealed partial class MainWindow
             string label = ToolLabel(item), shortcut = ToolShortcut(item);
             foreach (string state in new[] { "Checked", "CheckedPointerOver", "CheckedPressed" })
             {
-                button.Resources[$"ToggleButtonBackground{state}"] = new SolidColorBrush(Microsoft.UI.ColorHelper.FromArgb(255, 62, 62, 62));
-                button.Resources[$"ToggleButtonBorderBrush{state}"] = new SolidColorBrush(Microsoft.UI.ColorHelper.FromArgb(255, 90, 90, 90));
-                button.Resources[$"ToggleButtonForeground{state}"] = new SolidColorBrush(Microsoft.UI.Colors.White);
+                button.Resources[$"ToggleButtonBackground{state}"] = Tokens.Brush(Tokens.AccentSoft);
+                button.Resources[$"ToggleButtonBorderBrush{state}"] = Tokens.Brush(Tokens.Accent);
+                button.Resources[$"ToggleButtonForeground{state}"] = Tokens.Brush(Tokens.TextPrimary);
             }
             ToolTipService.SetToolTip(button, $"{label} ({shortcut})");
             AutomationProperties.SetName(button, label);
@@ -447,7 +447,7 @@ public sealed partial class MainWindow
             CanvasTool.Zoom => "M18,10 A8,8 0 1 1 2,10 A8,8 0 1 1 18,10 M16,16 L23,23 M6,10 L14,10 M10,6 L10,14",
             _ => "",
         };
-        return (UIElement)XamlReader.Load($"<Viewbox xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation' Width='19' Height='19'><Canvas Width='26' Height='26'><Path Data='{data}' Stroke='#FFE2E2E2' StrokeThickness='1.6' StrokeStartLineCap='Round' StrokeEndLineCap='Round' StrokeLineJoin='Round'/></Canvas></Viewbox>");
+        return (UIElement)XamlReader.Load($"<Viewbox xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation' Width='19' Height='19'><Canvas Width='26' Height='26'><Path Data='{data}' Stroke='#FFE6E8EA' StrokeThickness='1.6' StrokeStartLineCap='Round' StrokeEndLineCap='Round' StrokeLineJoin='Round'/></Canvas></Viewbox>");
     }
 
     private void OnToolRailClick(object sender, RoutedEventArgs args)
@@ -464,6 +464,7 @@ public sealed partial class MainWindow
         ToolTipService.SetToolTip(ActiveToolLabel, ActiveToolLabel.Text);
         if (toolButtons.TryGetValue(tool, out var selected)) selected.StartBringIntoView(new BringIntoViewOptions { AnimationDesired = false });
         ToolOptionsScroll.ChangeView(0, null, null, true);
+        if (editingWorkspace) UpdateEditingLayout();
         UpdateTransformHandles();
     }
 
@@ -513,13 +514,13 @@ public sealed partial class MainWindow
     private void SetLayersPanelWidth(double width)
     {
         double available = RootGrid.ActualWidth > 0 ? Math.Max(202, RootGrid.ActualWidth - 56 - 5 - 240) : 352;
-        LayersColumn.Width = new GridLength(Math.Clamp(width, 202, Math.Min(352, available)));
+        LayersColumn.Width = new GridLength(Math.Clamp(width, editingWorkspace ? 266 : 202, Math.Max(editingWorkspace ? 266 : 202, Math.Min(352, available))));
     }
 
     private void ResizeLayerProperties()
     {
         bool compact = LayersPane.ActualHeight < 260;
-        LayersHeader.Padding = new Thickness(12, compact ? 6 : 10, 12, compact ? 6 : 10);
+        LayersHeader.Padding = new Thickness(12, editingWorkspace ? 3 : compact ? 6 : 10, 12, editingWorkspace ? 3 : compact ? 6 : 10);
         LayerAppearance.Padding = new Thickness(12, compact ? 6 : 10, 12, compact ? 6 : 10);
         LayerAppearance.Spacing = compact ? 4 : 8;
         foreach (var button in LayerCommands.Children.OfType<Button>()) button.Height = compact ? 30 : 36;

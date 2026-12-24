@@ -1,0 +1,144 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><style>html,body{margin:0;padding:0;background:#000;overflow:hidden}canvas{display:block}</style></head>
+<body><canvas id="scene" width="1280" height="720"></canvas>
+<script>
+const W = 1280, H = 720;
+const c = document.getElementById('scene').getContext('2d');
+const ANG = -38 * Math.PI / 180;
+const U = { x: Math.cos(ANG), y: Math.sin(ANG) };
+const P = { x: -U.y, y: U.x };
+const HEAD = [[22,620,380],[23,650,356],[25,900,195],[30,1050,70],[36,1230,-110],[43,1400,-220]];
+const LANES = [
+  { lane: -2, color: '#f2f0ea', star: true },
+  { lane: -1, color: '#e21620', star: true },
+  { lane:  0, color: '#e21620', star: false },
+  { lane:  1, color: '#f2f0ea', star: true },
+  { lane:  2, color: '#e21620', star: true },
+];
+const TRAIL_LEN = 1000, TRAIL_THICK = 175;
+
+function headAt(f) {
+  if (f <= HEAD[0][0]) return { x: HEAD[0][1], y: HEAD[0][2] };
+  for (let i = 1; i < HEAD.length; i++) {
+    if (f <= HEAD[i][0]) {
+      const t = (f - HEAD[i-1][0]) / (HEAD[i][0] - HEAD[i-1][0]);
+      return { x: HEAD[i-1][1] + (HEAD[i][1] - HEAD[i-1][1]) * t,
+               y: HEAD[i-1][2] + (HEAD[i][2] - HEAD[i-1][2]) * t };
+    }
+  }
+  return { x: HEAD[HEAD.length-1][1], y: HEAD[HEAD.length-1][2] };
+}
+function lanePoint(f, lane) {
+  const h = headAt(f);
+  return { x: h.x + P.x * lane * 150, y: h.y + P.y * lane * 150 };
+}
+function trailCenter(f, lane) {
+  const p = lanePoint(f, lane);
+  return { x: p.x - U.x * TRAIL_LEN / 2, y: p.y - U.y * TRAIL_LEN / 2 };
+}
+function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
+function lerp(a, b, t) { return a + (b - a) * t; }
+function rgba(hex, a) {
+  const r = parseInt(hex.slice(1,3),16), g = parseInt(hex.slice(3,5),16), b = parseInt(hex.slice(5,7),16);
+  return 'rgba(' + r + ',' + g + ',' + b + ',' + a + ')';
+}
+function star(ctx, x, y, r, rot, color, alpha) {
+  if (alpha <= 0.01 || r <= 0.5) return;
+  ctx.save(); ctx.globalAlpha = alpha; ctx.fillStyle = color;
+  ctx.beginPath();
+  for (let i = 0; i < 10; i++) {
+    const rr = (i % 2 === 0) ? r : r * 0.39;
+    const a = -Math.PI/2 + rot + i * Math.PI/5;
+    const px = x + rr * Math.cos(a), py = y + rr * Math.sin(a);
+    if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+  }
+  ctx.closePath(); ctx.fill(); ctx.restore();
+}
+function streak(ctx, cx, cy, len, thick, color, alpha, seed) {
+  if (alpha <= 0.01) return;
+  ctx.save(); ctx.translate(cx, cy); ctx.rotate(ANG);
+  const x0 = -len/2, x1 = len/2;
+  // Faint ribbon body so the gaps still read as a band.
+  const body = ctx.createLinearGradient(x0, 0, x1, 0);
+  body.addColorStop(0, rgba(color, 0));
+  body.addColorStop(0.4, rgba(color, alpha * 0.05));
+  body.addColorStop(1, rgba(color, alpha * 0.13));
+  ctx.strokeStyle = body; ctx.lineWidth = thick * 0.92;
+  ctx.beginPath(); ctx.moveTo(x0, 0); ctx.lineTo(x1, 0); ctx.stroke();
+  // Dense striations.
+  for (let i = 0; i < 62; i++) {
+    const y = -thick * 0.46 + i * (thick * 0.92) / 61 + (((i * 37 + seed * 13) % 7) - 3) * 0.35;
+    const bright = ((i * 13 + seed * 7) % 9 === 0);
+    const a = alpha * (bright ? 1.0 : 0.55);
+    const tail = x0 + ((i * 53 + seed * 29) % 120);  // ragged tails
+    const g = ctx.createLinearGradient(tail, 0, x1, 0);
+    g.addColorStop(0, rgba(color, 0));
+    g.addColorStop(0.32, rgba(color, a * 0.10));
+    g.addColorStop(1, rgba(color, a));
+    ctx.strokeStyle = g;
+    ctx.lineWidth = bright ? 1.7 : 1.0;
+    ctx.beginPath(); ctx.moveTo(tail, y); ctx.lineTo(x1, y); ctx.stroke();
+  }
+  ctx.restore();
+}
+function heroScale(f) {
+  if (f <= 10) return lerp(0.55, 0.95, f / 10);
+  if (f <= 22) return lerp(0.95, 1.0, (f - 10) / 12);
+  if (f <= 25) return lerp(1.0, 0.34, (f - 22) / 3);
+  return 0.34;
+}
+function heroColor(f) {
+  const t = clamp((f - 4) / 5, 0, 1);
+  const mix = (a, b) => Math.round(lerp(a, b, t));
+  return 'rgb(' + mix(63, 226) + ',' + mix(111, 22) + ',' + mix(216, 32) + ')';
+}
+function shot(f) {
+  c.fillStyle = '#050506'; c.fillRect(0, 0, W, H);
+  // Trails under the stars.
+  for (const L of LANES) {
+    let a = 0;
+    if (f >= 22) a = clamp((f - 22) / 3, 0, 1);
+    if (f > 36) a = lerp(1.0, 0.9, clamp((f - 36) / 7, 0, 1));
+    const p = trailCenter(f, L.lane);
+    streak(c, p.x, p.y, TRAIL_LEN, TRAIL_THICK, L.color, a, L.lane + 3);
+  }
+  // Fan stars.
+  for (const L of LANES) {
+    if (!L.star) continue;
+    const p = lanePoint(f, L.lane);
+    const a = clamp((f - 23) / 2, 0, 1);
+    const s = f < 25 ? lerp(0.32, 0.37, clamp((f - 23) / 2, 0, 1)) : 0.37;
+    star(c, p.x, p.y, 180 * s, ANG, L.color, a);
+  }
+  // Hero star: blue opening, red hold, then launches inside the fan.
+  const heroP = f < 23 ? { x: 620, y: 380 } : lanePoint(f, 0);
+  const hs = heroScale(f);
+  const heroA = f < 4 ? 1 : (f > 22 && f < 23 ? 1 : 1);
+  star(c, heroP.x, heroP.y, 180 * hs, f < 23 ? 0 : ANG, heroColor(f), heroA);
+  // Stray white star leaving to the lower right.
+  if (f >= 24 && f <= 36) {
+    let x, y, a;
+    if (f <= 27) { const t = (f - 24) / 3; x = lerp(930, 1020, t); y = lerp(610, 640, t); a = t; }
+    else if (f <= 33) { const t = (f - 27) / 6; x = lerp(1020, 1230, t); y = lerp(640, 690, t); a = 1; }
+    else { const t = (f - 33) / 3; x = lerp(1230, 1300, t); y = lerp(690, 710, t); a = 1 - t; }
+    star(c, x, y, 180 * 0.28, 10 * Math.PI / 180, '#f2f0ea', a);
+  }
+  // Lyrics: two cards, same copy as the native version, switching at f14.
+  const line1 = "I try to hear the words that you'd say";
+  const line1c = '我试图听听你曾说过的话语';
+  const line2 = "The light you gave me isn't there";
+  const line2c = '你曾予我的光芒 已不复存在';
+  const showSecond = f >= 14;
+  c.save();
+  c.textAlign = 'center';
+  c.shadowColor = 'rgba(0,0,0,0.8)';
+  c.shadowBlur = 6;
+  c.fillStyle = '#fafaf8';
+  c.font = '26px "Microsoft YaHei", Arial, sans-serif';
+  c.fillText(showSecond ? line2 : line1, W/2, 640);
+  c.font = '24px "Microsoft YaHei", Arial, sans-serif';
+  c.fillText(showSecond ? line2c : line1c, W/2, 676);
+  c.restore();
+}
+window.renderFrame = ({ localFrame }) => { shot(localFrame); };
+</script></body></html>

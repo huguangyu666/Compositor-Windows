@@ -24,6 +24,9 @@ public static class ProjectValidator
 
         foreach (var layer in manifest.Layers)
         {
+            if (layer.WebScene is { } web && (manifest.Version < 16 || !web.IsValid || layer.ImageFile is null
+                || layer.Text is not null || layer.Shape is not null || layer.IsGroupOrFalse || layer.Adjustment is not null))
+                throw new ProjectFormatException(ProjectErrorKind.Invalid);
             if (layer.Text is { } text)
             {
                 // Per-letter colors arrived in version 10, per-letter faces in version 11.
@@ -35,6 +38,27 @@ public static class ProjectValidator
             }
             if (layer.Adjustment is { } adjustment)
             {
+                if (manifest.Version < 17 && (adjustment.IsCreativeEffect || adjustment.BloomSettings is not null
+                    || adjustment.ChromaticAberrationSettings is not null || adjustment.CameraShakeSettings is not null))
+                    throw new ProjectFormatException(ProjectErrorKind.Invalid);
+                if (manifest.Version < 23 && (adjustment.IsExtendedCreativeEffect
+                    || adjustment.GlitchSlashSettings is not null || adjustment.MangaShutterSettings is not null
+                    || adjustment.RadialEruptSettings is not null || adjustment.CrossFlashSettings is not null
+                    || adjustment.ClothWaveSettings is not null || adjustment.ComicFrameSettings is not null))
+                    throw new ProjectFormatException(ProjectErrorKind.Invalid);
+                if (manifest.Version < 24 && (adjustment.Kind is AdjustmentKind.SpeedLines or AdjustmentKind.Halftone
+                    or AdjustmentKind.VhsCrt or AdjustmentKind.RadialZoomBlur
+                    || adjustment.SpeedLinesSettings is not null || adjustment.HalftoneSettings is not null
+                    || adjustment.VhsCrtSettings is not null || adjustment.RadialZoomBlurSettings is not null))
+                    throw new ProjectFormatException(ProjectErrorKind.Invalid);
+                if (manifest.Version < 25 && (adjustment.Kind is AdjustmentKind.InkOutline or AdjustmentKind.FilmBurn
+                    or AdjustmentKind.PixelSort or AdjustmentKind.SplitScreen
+                    || adjustment.InkOutlineSettings is not null || adjustment.FilmBurnSettings is not null
+                    || adjustment.PixelSortSettings is not null || adjustment.SplitScreenSettings is not null))
+                    throw new ProjectFormatException(ProjectErrorKind.Invalid);
+                if (manifest.Version < 26 && (adjustment.Kind == AdjustmentKind.ParticleSystem
+                    || adjustment.ParticleSystemSettings is not null))
+                    throw new ProjectFormatException(ProjectErrorKind.Invalid);
                 if (manifest.Version < 7 || layer.IsGroupOrFalse || layer.ImageFile is not null || !adjustment.IsValid)
                     throw new ProjectFormatException(ProjectErrorKind.Invalid);
                 if (adjustment.Kind is AdjustmentKind.GaussianBlur or AdjustmentKind.MotionBlur or AdjustmentKind.AddNoise
@@ -79,7 +103,8 @@ public static class ProjectValidator
             if (layer.Name.Trim().Length == 0) throw new ProjectFormatException(ProjectErrorKind.Invalid);
             if (Encoding.UTF8.GetByteCount(layer.Name) > 16_384) throw new ProjectFormatException(ProjectErrorKind.Invalid);
             if (layer.ImageFile is { } imageFile && imageFile != $"{Uuid(layer.Id)}.png")
-                throw new ProjectFormatException(ProjectErrorKind.Invalid);
+                throw new ProjectFormatException(ProjectErrorKind.Invalid,
+                    $"Layer {layer.Id} requires imageFile '{Uuid(layer.Id)}.png'. Match the PNG name in images/ to the layer ID.");
         }
         if (manifest.ActiveLayerId is { } active && !ids.Contains(active))
             throw new ProjectFormatException(ProjectErrorKind.Invalid);
@@ -87,6 +112,40 @@ public static class ProjectValidator
         ValidateGuides(manifest);
         if (manifest.Timeline is { } timeline && (manifest.Version < 12 || !timeline.IsValidFor(manifest.Layers)))
             throw new ProjectFormatException(ProjectErrorKind.Invalid);
+        if (manifest.Version < 13 && manifest.Timeline?.Tracks.Any(track => track.Mesh is not null) == true)
+            throw new ProjectFormatException(ProjectErrorKind.Invalid);
+        if (manifest.Version < 17 && manifest.Timeline?.Tracks.Any(track => track.EffectAmount.Count > 0) == true)
+            throw new ProjectFormatException(ProjectErrorKind.Invalid);
+        if (manifest.Version < 18 && manifest.Timeline?.Tracks.Any(track => track.Mesh?.Puppet is not null) == true)
+            throw new ProjectFormatException(ProjectErrorKind.Invalid);
+        if (manifest.Version < 19 && manifest.Timeline?.Tracks.Any(track => track.Mesh?.PinAnimation is not null) == true)
+            throw new ProjectFormatException(ProjectErrorKind.Invalid);
+        if (manifest.Version < 20 && manifest.Timeline?.Tracks.Any(track => track.Mesh?.PinAnimation?.BoneChains is {Count:>0}) == true)
+            throw new ProjectFormatException(ProjectErrorKind.Invalid);
+        if (manifest.Media is { } media)
+        {
+            if (manifest.Version < 14 || media.Count > 4096 || media.Any(asset => asset is null || !asset.IsValid)
+                || media.Select(asset => asset.Id).Distinct().Count() != media.Count)
+                throw new ProjectFormatException(ProjectErrorKind.Invalid);
+        }
+        foreach (var track in manifest.Timeline?.Tracks ?? [])
+        {
+            if (track.Constraint is not null && manifest.Version < 27)
+                throw new ProjectFormatException(ProjectErrorKind.Invalid, "Layer constraints require version 27.");
+            if (track.PinAttachment is not null && manifest.Version < 22)
+                throw new ProjectFormatException(ProjectErrorKind.Invalid);
+            if (track.MotionEffects?.Morph is not null && manifest.Version < 23)
+                throw new ProjectFormatException(ProjectErrorKind.Invalid);
+            if (track.MotionEffects is not null && manifest.Version < 21)
+                throw new ProjectFormatException(ProjectErrorKind.Invalid);
+            if (track.Media is { } clip && (manifest.Version < 14 || manifest.Media?.FirstOrDefault(asset => asset.Id == clip.AssetId) is not { } asset
+                || !clip.IsValidFor(track, asset, manifest.Timeline!.FramesPerSecond)))
+                throw new ProjectFormatException(ProjectErrorKind.Invalid);
+            if (track.MotionEffects is not null && track.Media is { } motionMedia
+                && manifest.Media?.FirstOrDefault(asset => asset.Id == motionMedia.AssetId)?.HasVideo != true)
+                throw new ProjectFormatException(ProjectErrorKind.Invalid);
+            if (track.Media?.AudioOnly == true && manifest.Version < 15) throw new ProjectFormatException(ProjectErrorKind.Invalid);
+        }
     }
 
     private static void ValidateGuides(ProjectManifest manifest)

@@ -20,9 +20,15 @@ stdio, not as a desktop app. Package its configuration instructions and the enti
 `Windows/skills/compositor-mcp` folder alongside it; see [MCP setup](mcp.md).
 
 Both profiles embed the upstream MIT license. Distribute a readable copy of `LICENSE` and the
-app's `Windows/third-party/CLIProxyAPI-LICENSE.txt` with the complete download too. Include current
+app's `Windows/third-party/CLIProxyAPI-LICENSE.txt` and `Windows/third-party/Vortice-LICENSE.txt`
+with the complete download too. The App profile copies these notices into `third-party/`. Include current
 startup instructions and known limitations. Do not copy local credentials, runtime logs, test
 projects or developer output folders into a release.
+
+Local object selection adds ONNX Runtime/DirectML dependencies and their notices from
+`Windows/third-party/`; distribute that complete notice folder. Model weights remain a separate
+optional download. The App keeps ONNX Runtime's DirectML redistributable and removes the Windows
+App SDK's second app-local copy before publish, avoiding a duplicate `DirectML.dll` bundle entry.
 
 Check the actual single-file output after publishing: launch it from its distribution directory,
 read a live MCP state/preview, exercise save/reopen/export, and close it normally. Record the file

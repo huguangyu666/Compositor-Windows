@@ -26,3 +26,13 @@ to local development reports in the longer guides describe historical work, not 
 - [Model-authored SVG](svg-mcp.md)
 - [Local object selection](object-selection-2026-11-06.md)
 - [Timeline interaction improvements](timeline-2026-11-06.md#independent-time-pointer)
+
+## Final development snapshot
+
+- [Feature overview](capability-overview.md)
+- [Local asset library](asset-library.md)
+- [Creative effects](creative-effects.md)
+- [MCP visual effects reference](mcp-vfx-complete-reference.md)
+- [Project format](project-format.md)
+- [Export presets](export-presets.md)
+- [Web scenes](web-scenes.md)

@@ -1,4 +1,4 @@
-using Microsoft.UI.Xaml;
+﻿using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
@@ -259,13 +259,18 @@ public sealed partial class MainWindow
         foreach (var (id, _, _, item) in RemappableShortcuts())
         {
             bool overridden = chords.TryGetValue(id, out var chord);
-            if (!overridden && !shortcutApplied.Contains(id)) continue;
-            item.KeyboardAccelerators.Clear();
-            List<ShortcutChord> set = overridden ? new List<ShortcutChord> { chord! }
-                : shortcutBuiltins.TryGetValue(id, out var built) ? built : new List<ShortcutChord>();
-            foreach (var each in set)
-                item.KeyboardAccelerators.Add(new Microsoft.UI.Xaml.Input.KeyboardAccelerator { Key = each.Key, Modifiers = each.Modifiers });
-            if (overridden) shortcutApplied.Add(id); else shortcutApplied.Remove(id);
+            if (overridden || shortcutApplied.Contains(id))
+            {
+                item.KeyboardAccelerators.Clear();
+                List<ShortcutChord> set = overridden ? new List<ShortcutChord> { chord! }
+                    : shortcutBuiltins.TryGetValue(id, out var built) ? built : new List<ShortcutChord>();
+                foreach (var each in set)
+                    item.KeyboardAccelerators.Add(new Microsoft.UI.Xaml.Input.KeyboardAccelerator { Key = each.Key, Modifiers = each.Modifiers });
+                if (overridden) shortcutApplied.Add(id); else shortcutApplied.Remove(id);
+            }
+            // WinUI fail-fasts while formatting an unnamed OEM key into a menu's chord column. Use the
+            // same label as the shortcut editor, including after rebinding or restoring defaults.
+            if (item is MenuFlyoutItem menu) LabelKeyboardAccelerators(menu);
         }
         var palette = new System.Collections.Generic.Dictionary<string, Microsoft.UI.Xaml.Input.KeyboardAccelerator>
         {
@@ -439,6 +444,13 @@ public sealed partial class MainWindow
 
     /// <summary>One row per remappable command with the chord it currently answers to, and a button that
     /// records the next key combination into it.</summary>
+    /// <summary>WinUI fail-fasts while formatting an unnamed OEM key (such as [ or =) into a menu's
+    /// chord column. An explicit label takes the framework's default formatting out of that path,
+    /// and it is the same string the shortcut editor shows for the same chord.</summary>
+    private static void LabelKeyboardAccelerators(MenuFlyoutItem item) =>
+        item.KeyboardAcceleratorTextOverride = string.Join(" / ", item.KeyboardAccelerators
+            .Select(each => new ShortcutChord(each.Key, each.Modifiers).Label));
+
     internal sealed class ShortcutForm
     {
         private readonly MainWindow owner;
@@ -537,7 +549,7 @@ public sealed partial class MainWindow
                 line.Children.Add(button);
                 panel.Children.Add(line);
             }
-            problem = new TextBlock { Foreground = new SolidColorBrush(Microsoft.UI.Colors.Orange), TextWrapping = Microsoft.UI.Xaml.TextWrapping.Wrap };
+            problem = new TextBlock { Foreground = Tokens.Brush(Tokens.Danger), TextWrapping = Microsoft.UI.Xaml.TextWrapping.Wrap };
             panel.Children.Add(problem);
             ShowProblem();
             return panel;
@@ -605,7 +617,8 @@ public sealed partial class MainWindow
             ShowProblem();
         }
 
-        /// <summary>Puts every command back on the chord its markup declares, in the draft only: the
+    
+    /// <summary>Puts every command back on the chord its markup declares, in the draft only: the
         /// built-ins are what the menu goes back to when the draft saves.</summary>
         public void RestoreDefaults()
         {

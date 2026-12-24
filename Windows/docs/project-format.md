@@ -1,9 +1,24 @@
 # Windows .comp project format
 
+Puppet pin attachments use version 22. Windows reads versions 1–27. See [v27 layer constraints](../../docs/project-format.md#version-27-windows-layer-constraints). See
+[the v22 contract](../../docs/project-format.md#version-22--puppet-pin-attachments-windows).
+Element shake and transform trails use version 21. See
+[the v21 contract](../../docs/project-format.md#version-21-element-motion-effects-windows).
+Optional puppet pin bone chains use version 20; see
+[the v20 contract](../../docs/project-format.md#version-20-puppet-pin-bone-chains-windows).
+Free puppet pins without bone constraints retain version 19; see
+[the v19 contract](../../docs/project-format.md#version-19-free-puppet-pins-and-keyframes-windows).
+
+Editable character puppet meshes use version 18. `mesh.puppet` retains COCO-17 source landmarks,
+motion, arms and speed; whole-body puppets can have no stationary vertices. Ordinary cloth still
+requires fixed vertices. Baked pose validation, pixel assets and atomic save ordering are unchanged.
+See [the v18 contract](../../docs/project-format.md#version-18-editable-character-puppet-recipes-windows)
+and [the authoring workflow](puppet-animation-2026-11-14.md).
+
 Guide axes use the shared lowercase strings `horizontal` and `vertical` (v8–11). The Windows
 reader also accepts the exact `Horizontal` and `Vertical` values written by earlier Windows
 builds, then saves lowercase. This narrow recovery path does not loosen other enum validation
-or introduce a format version. See the guide compatibility checks (local development reference).
+or introduce a format version. See the [guide compatibility checks](audit-followup-2026-10-10.md).
 
 This document describes what the Windows implementation reads, validates, renders, preserves, and
 writes. The canonical cross-platform file contract is also described in the repository's
@@ -27,7 +42,7 @@ has no image asset and groups child records by parentID.
 
 ## Version behavior
 
-The reader accepts manifest versions 1 through 12. A new static Windows document defaults to version 11.
+The reader accepts manifest versions 1 through 26. A new static Windows document defaults to version 11.
 The saver writes the version number held in the manifest; it does not migrate an opened older
 manifest automatically. Thus, reading v1–v11 is not the same as upgrading every old project to v11.
 
@@ -47,6 +62,20 @@ The validator enforces the following introduction gates:
 | 10 | Text colorRuns |
 | 11 | Text fontRuns |
 | 12 | Optional layer-animation timeline; currently implemented on Windows |
+| 13 | Periodic mesh animation on raster tracks; Windows development integration |
+| 14 | Managed video/audio sources and media clips with source in points and local key time |
+| 15 | Audio-only clips detached from video, sharing the same encoded source |
+| 16 | Editable self-contained web scene source with a PNG poster |
+| 17 | Bloom, Chromatic Aberration, Camera Shake and their effectAmount animation channel |
+| 18 | Editable character-puppet recipes beside baked native meshes |
+| 19 | Free puppet pins, bounded weights and local-frame motion keys |
+| 20 | Optional two-bone IK chains referencing free pins |
+| 21 | Per-element shake and transform-path trails on timeline tracks |
+| 22 | Attach a drawable layer's artwork anchor to another layer's puppet pin |
+| 26 | Complex particle system creative effect (`ParticleSystem`): six presets, emitter geometry, closed-form physics, additive or alpha blending |
+| 25 | Wave 3 Manga & Glitch creative effects (InkOutline, FilmBurn, PixelSort, SplitScreen) |
+| 24 | Wave 2 Manga & AMV creative effects (SpeedLines, Halftone, VhsCrt, RadialZoomBlur) |
+| 23 | Extended creative effect layers (GlitchSlash, MangaShutter, RadialErupt, CrossFlash, ClothWave, ComicFrame) and 2D SDF Shadow Morph (`motionEffects.morph`) |
 
 Creating a timeline upgrades the manifest to v12 as part of the same Undo step. Static documents
 stay v11 by default. Current macOS builds reject v12. See the canonical
@@ -119,6 +148,10 @@ The current Windows limits in Compositor.Core.Project.Limits are:
 | Clipping-mask chain | 256 nodes |
 | Guides | 1,000 |
 
+Windows saves indented JSON when it fits the manifest byte limit. If indentation would exceed
+the limit, it writes the same metadata as compact JSON and checks that encoded size before
+publication. Layer duplication also checks the compact size before creating an undo step.
+
 The document pixel budget is computed as physical memory divided by 16, clamped to the listed range.
 Images and masks share this ONE pool: every check sums image and mask pixels against the single
 DocumentPixelBudget (Limits.cs:31; EditorDocument.cs:1895, FileImport.cs:132,
@@ -150,3 +183,24 @@ masks, clipping masks, folders, transforms, and six layer effects participate in
 and shapes display their embedded raster fallback and carry style metadata; text is re-editable
 (new in a dialog, existing inline on the canvas), while existing-shape editing is incomplete. See
 [Compatibility](compatibility.md) for the application boundaries.
+
+## Editable web scenes (v16)
+
+See the [shared v16 contract](../../docs/project-format.md#version-16-editable-web-scenes-windows) and [Windows renderer behavior](web-scenes.md). Inline source and its PNG poster preserve the existing save ordering; ordinary static saves retain their prior version.
+
+## Creative effects (v17)
+
+See the [shared v17 contract](../../docs/project-format.md#version-17-creative-effects-windows) and [implemented behavior](creative-effects.md).
+
+## Wave 3 manga & glitch effects (v25)
+
+See the [shared v25 contract](../../docs/project-format.md#version-25-windows-wave-3-manga--glitch-effects) and [implemented behavior](creative-effects.md).
+
+## Complex particle systems (v26)
+
+See the [shared v26 contract](../../docs/project-format.md#version-26-windows-complex-particle-system).
+`ParticleSystem` adds one creative effect kind whose optional `particleSystemSettings` block carries
+`strength` (0–100, 85), `preset` (0–5), `count` (10–600), `emitterX`/`emitterY`, `spreadX`/`spreadY`,
+`speed`, `directionDeg`, `coneDeg`, `gravity`, `turbulence`, `size`, `lifeSeconds`, `glow`,
+`additive`, `colorStart`, `colorEnd` and `seed`. Adding the kind or the settings block upgrades the
+manifest to v26; the validator rejects both at v25 and below.

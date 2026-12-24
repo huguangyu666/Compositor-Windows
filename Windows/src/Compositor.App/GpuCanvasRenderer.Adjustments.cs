@@ -42,6 +42,7 @@ internal sealed partial class GpuCanvasRenderer
 
     private GpuEffect PrepareGrade(Grade grade, GpuTexture backdrop, ProjectLayerRecord layer)
     {
+        if (grade.Source.IsCreativeEffect) return PrepareCreativeGrade(grade, backdrop);
         if (grade.Source.Kind == AdjustmentKind.AddNoise && grade.Source.NoiseGaussian == true) grade.Effect.Source5 = NoiseFor(grade);
         if (grade.Source.Kind is AdjustmentKind.GaussianBlur or AdjustmentKind.MotionBlur)
         {

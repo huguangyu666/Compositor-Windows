@@ -58,8 +58,13 @@ on the starting key for ease in/out. Keys and clips are ordinary Undo steps.
 Use `operation=seek, frame=24` and `editor_preview` to inspect interpolation. Seeking and preview
 do not change source pixels or history. `operation=clip` sets inclusive `inFrame` and exclusive
 `outFrame`. `editor_save` retains editable animation; `editor_export` exports the current preview
-frame. The GUI also exports an entire transparent PNG sequence. Disable preview with
-`operation=preview, enabled=false` before ordinary layer/pixel edits. Current macOS builds reject
+frame. The GUI also exports an entire transparent PNG sequence. Wrap preview/seek inspection so
+you always disable preview with `operation=preview, enabled=false` (even on error) before ordinary
+layer/pixel edits or `editor_batch`, otherwise mutations fail while preview mode is active. When
+replacing updated PNG assets on disk or rebuilding a script-driven scene, remove stale layers or
+audio tracks first (otherwise reused layers keep old pixels and repeated audio imports append ` 2`,
+` 3` suffixes). Run Windows PowerShell scripts via `powershell.exe -NoProfile -File <path>` (using
+`$PSScriptRoot` and ASCII relative paths rather than inline bash double-quotes or CJK strings). Current macOS builds reject
 animated v12 packages; static Windows projects remain v11. There is no video/audio timeline or
 MP4/GIF encoder in this feature.
 
@@ -169,3 +174,33 @@ that one example establishes reliable automatic subject discovery. This operatio
   `layerId` when appropriate. A checkerboard-looking pattern baked into RGB is not transparency.
   Trim fully transparent padding only after the edge coverage is satisfactory. Trimming does
   not remove low-opacity haze, and it is not a canvas crop.
+
+## Video and audio
+
+Inspect `editor_state.media` and `timeline.tracks` before editing. `editor_media import` takes a
+local video/audio `path`, makes a managed copy and adds a clip at the playhead. `add` places an
+existing `assetId` at `frame`; `append` places it at the sequence end and extends the duration.
+Each clip has a layer UUID for the existing transform, text, mask and adjustment tools.
+
+Use `editor_timeline seek` and inspect `editor_preview` before choosing cut points. Frame ranges
+are `[inFrame, outFrame)`. `clip` trims: moving the left edge also advances the source in point.
+`shiftTrack` moves a clip without changing its source content. `editor_media split` preserves
+source continuity and shares the encoded asset. Content edits use the same Undo as image edits.
+
+`editor_media detachAudio` takes the video clip's `layerId`, creates an independent audio-only
+layer and mutes the video's sound in one Undo. Read state to get the new layer ID. It shares the
+same encoded asset; splitting, moving and trimming it needs no extra copy of the video.
+
+Keyframe commands use timeline frames. Media keys are stored in clip-local time; do not manually
+shift their saved arrays when moving a clip. Audio `volume` is linear gain (1 = unity), and
+`fadeInFrames` / `fadeOutFrames` are timeline-frame durations. Visibility and mute affect sound.
+Seek to frame 0 before calling `editor_media import` for soundtrack audio (or pass/shift the clip
+back to `inFrame: 0`), otherwise an active preview playhead offsets the audio clip mid-timeline
+and stretches `durationFrames`.
+`export` starts a job for a new absolute `.mp4` path (delete any pre-existing file at that path first — `export` refuses to overwrite); poll `editor_state.mediaExport` until
+`status=completed`, or use `cancelExport`. The initial request only confirms the job started.
+Current still-image export remains PNG. Playback and
+seeks do not add history. Read state after every content mutation to get fresh revision tokens.
+
+This foundation uses one clip per layer row and integer sequence FPS. Waveforms, nested
+compositions, ripple editing, subtitles and fractional sequence FPS remain later work.

@@ -1,10 +1,42 @@
 # Architecture
 
 The Windows port is a separate implementation of Compositor. Its project boundary is the .comp
-package. This repository distributes the Windows implementation; the original SwiftUI/AppKit
-implementation is maintained upstream and is not referenced by the Windows solution.
+package; the macOS SwiftUI/AppKit source stays in the repository root and is not referenced by the
+Windows solution.
 
 ## Projects
+
+Character puppet authoring reuses the optional local Puppet Lab through a hidden, cancellable
+process. The native landmark dialog holds detached recipe data; publication checks document,
+history and selection ownership before one Core transaction. V18 recipes accompany the existing
+baked mesh, whose playback remains native. Whole-body motion does not invent a fixed cloth pin.
+See [the integration boundaries](puppet-animation-2026-11-14.md). V19 free-pin authoring uses
+the same optional backend only to bind bounded biharmonic weights. Independent pin keys and
+position/rotation/scale deformation evaluate in Core without Python. The draft dialog coalesces
+native preview work; publication validates geometry before one Undo. See
+[free pins and keys](puppet-pins-2026-11-15.md). Optional v20 chains reference three stable pin
+IDs, derive their source lengths and solve analytic two-bone IK before the existing native
+skinning pass. Root/tip keys stay editable; intermediate joint coordinates are derived per pose.
+Detection runs only on request. Saved evaluation and cached XAML bone lines require no model.
+
+The local composition library stores ordinary .comp sources beside a version-1 catalog entry and
+small preview. Native import/group/clip edits prepare on a detached automation fork and publish one
+Undo step. The editing timeline shows top-level clips, while scoped source views expose a group's
+internal layers. Browsing and source decoding stay off the render path; decoded sources use a
+bounded LRU with independent metadata per insertion. See [the library contract](asset-library.md).
+
+Creative effects extend the existing adjustment-layer pipeline in v17. Bloom uses a reusable
+three-scale float pyramid on D3D11 and pooled Vector4 planes in its CPU reference. Chromatic
+Aberration and Camera Shake sample the current backdrop directly; timeline evaluation supplies
+immutable effective settings/time. GPU grades reuse their shader objects while changing uniforms.
+See [effect contracts and shared workspace state](creative-effects.md).
+
+Web scene layers retain inline immutable HTML/CSS/JS in v16 metadata and an ordinary PNG poster.
+The window owns two isolated WebView2 controllers and a serial, byte-bounded captured-frame cache;
+browser calls return to its STA dispatcher while decoding and native composition stay on workers.
+The frame evaluator substitutes immutable surfaces before the existing GPU/CPU render paths.
+MP4 injects the same evaluator through a callback, keeping Compositor.Media independent of the
+WinUI browser host. See [web scene rendering](web-scenes.md) for lifecycle and performance limits.
 
 Multi-document: Compositor.Core's ProjectWorkspace owns the tab registry (order, selection, the
 reuse-empty and numbering rules, drag clamping, the dedupe lookup, the quit order, and the
@@ -17,7 +49,7 @@ before switching is inert while the switch gate (ProjectEditsInFlight, the close
 terms without the dirty test) already bars every way a transform can be live. New, Open, close-tab
 and the window's own close all route through the registry flows; the strip pills are a mirror
 rebuilt from the registry when their signature changes, never a second copy of state. See
-port-status-2026-10-07.md (local development reference) for the three delivery steps and their
+[port-status-2026-10-07.md](port-status-2026-10-07.md) for the three delivery steps and their
 verification scopes.
 
 P86 distortion captures immutable corner arrays alongside each serial transform render request.
@@ -26,7 +58,7 @@ EditorDocument accepts only the prepared full result after source identity/revis
 The UI publishes one history step, cancels retired-owner work and releases output waiters.
 Floating selection requests carry the same corners through preview/merge; their convex outline
 maps the retained geometry, while a fold hides the outline. See the
-ownership and verification report (local development reference).
+[ownership and verification report](distort-interaction-2026-10-10.md).
 
 DistortWarp.WarpMask shares the RGBA warp's bounds, flip permutation and inverse geometry, but
 samples four gray values directly into one output plane. It preserves the uniform mask identity,
@@ -34,17 +66,17 @@ outside background and row cancellation checks. No temporary source/output RGBA 
 RGBA bilinear warps share tap addresses across channels. AVX/SSE4.1 uses four independent double lanes,
 with separate multiply/add, ties-to-even rounding and bounded four-byte reads/writes. Unsupported hardware
 keeps scalar interpolation with the same shared addresses. Inverse mapping, folded geometry and row cancellation
-remain unchanged. See the RGBA warp measurements (local development reference).
+remain unchanged. See the [RGBA warp measurements](rgba-warp-2026-10-23.md).
 Convex gray warps prepare column m11/m12/rx and row m21/m22/ry terms. Hardware vectors batch
 the original inverse and bilinear expressions; narrow tails and unsupported hardware use scalar
 sampling. Pooled scratch holds five rows of geometry, with no source pixels or document-sized
 temporary plane. Folded masks retain the two-triangle path. See the
-preparation measurements (local development reference) for byte comparisons and timing limits.
+[preparation measurements](gray-preparation-performance-2026-10-10.md) for byte comparisons and timing limits.
 AVX2 gray sampling gathers four target pixels per batch. Each four-byte read starts no later than
 the source array's length minus four, then shifts to the requested byte. Short sources and other
 hardware use the existing portable sampler. Lerp order and output rounding stay unchanged.
 The 2048 preview still needs document-sized mask presentation; its 4K complete frame remains costly.
-See the gray warp measurements (local development reference).
+See the [gray warp measurements](gray-distort-performance-2026-10-10.md).
 
     Compositor.App
       WinUI 3 window, commands, canvas interaction, layer panel, file pickers
@@ -78,7 +110,7 @@ picker or decoder runs. A newer open, document replacement or window close cance
 The App decodes first, confirms unsaved work once, then checks identity again before installation;
 the confirmation includes edits made during loading. Late results and faults cannot alter another
 document. Recent-project paths honor the same process-local preference directory override as other
-preferences. See the project-open follow-up (local development reference).
+preferences. See the [project-open follow-up](project-open-ownership-2026-10-23.md).
 
 ProjectStore.SaveAsync validates the manifest, encodes all referenced surfaces, atomically places
 assets, then atomically replaces manifest.json. Only after the new manifest exists does it remove
@@ -88,9 +120,16 @@ and dictionaries, shares settled immutable assets, and copies only live brush/ma
 buffers. CompleteSave records that capture's asset stamps and disk digest; newer edits remain
 dirty. Saving only changes disk bookkeeping, so completion does not invalidate canvas content
 or cancel a newer draft. A retired save cannot rebind another document's path, watcher or status.
-See the save ownership report (local development reference).
+See the [save ownership report](project-save-ownership-2026-10-23.md).
 
 ## Compositing
+
+Mesh animation (v13) is evaluated by `AnimationEvaluator` through `MeshAnimationRenderer`.
+It substitutes frame raster surfaces while retaining source textures and document history.
+Periodic poses are bounded inline manifest data, with continuous-interval fold and fixed-vertex
+validation. The optional local Python process prepares layers/poses; playback and saved-project
+loading are native. The modal cloth workflow holds the project-operation guard and rechecks
+owner/history/selection before publishing one Undo. See [native cloth integration](cloth-animation-2026-11-12.md).
 
 CanvasCompositor traverses the validated folder tree in bottom-to-top draw order. Folders are
 pass-through; visibility inherits from ancestors and folder opacity multiplies into descendants.
@@ -99,7 +138,7 @@ blended into a premultiplied RGBA8 Surface.
 Normal/full-opacity composition retains uniform-alpha copies/skips and batches mixed blocks with
 AVX2 integer arithmetic, preserving float-path bytes and clamping. Unsupported hardware, narrow
 tails and shared arrays with different strides keep scalar blending. See
-mixed-alpha composition (local development reference).
+[mixed-alpha composition](normal-over-vectors-2026-10-24.md).
 
 The software engine implements 24 blend modes and all 12 adjustment kinds represented by
 AdjustmentKind. Blend colors are computed in gamma-encoded sRGB. The resampler supports nearest,
@@ -110,18 +149,35 @@ Axis-aligned weighted RGBA sampling uses four independent SSE4.1 float lanes whe
 Channels share tap indices and weights but retain each scalar horizontal/vertical accumulation order,
 ties-to-even rounding and clamping. Four-byte bounded reads/writes preserve cropped SourceWindow
 addressing and padded strides. Unsupported hardware keeps the scalar loop; nearest, exact row copies
-and rotated sampling retain their existing paths. See the measurement report (local development reference).
+and rotated sampling retain their existing paths. See the [measurement report](rgba-resample-2026-10-23.md).
 When output rows share source taps, non-aliased SSE4.1 draws retain at most two or four horizontally
 filtered rows for that draw. Global source-row tags distinguish slots; each valid column is initialized
 before use, and pooled vectors are returned in finally. Aliases and non-overlapping rows keep forward
-sampling. See the row reuse report (local development reference) for exact-byte and allocation checks.
+sampling. See the [row reuse report](rgba-row-reuse-2026-10-23.md) for exact-byte and allocation checks.
 
-The CPU engine remains the deterministic pixel reference and handles export. App additionally
-hosts a D3D11 SM5 renderer through Vortice on Win2D's device, sharing its final texture for display.
-It caches source/revision textures and known dirty uploads under an LRU memory budget. Ordinary,
-settled, affine-animation and draft composition attempt the GPU path; unavailable features,
-software adapters, memory pressure and device failures recover through CPU. There is no general
-tile cache. See [GPU rendering](gpu-rendering.md) for scope and limits.
+The CPU compositor remains the pixel reference and handles export and fallback. Normal canvas
+frames, transform/gradient/floating drafts and animation frames can use native D3D11 SM5 passes
+for all 24 blend modes, 12 adjustments, raster/folder/live masks and six layer effects. Solo-mask
+display and source-pixel editing still use CPU processing. There is no tile cache.
+See [GPU canvas rendering](gpu-canvas-2026-11-06.md) for measurements and limits.
+
+GpuPreviewScene rejects unknown visible operations or missing enabled masks for the whole stack.
+The App prepares metadata and missing deterministic Gaussian noise tables on its serial worker,
+then publishes GPU work after the existing document/revision checks. NativeGpu obtains Win2D's
+shared D3D11 device through IDirect3DDxgiInterfaceAccess. Vortice.Windows hosts SM5 pixel passes;
+Win2D presents their shared DXGI output surface without a document-sized readback. The renderer
+locks the CanvasDevice, swaps D3D context state for each frame, clears bindings and restores
+Win2D's state. Software adapters are rejected in favor of the CPU compositor.
+
+GpuCanvasRenderer retains source/revision textures, single-channel masks, CPU-built LUTs,
+sampling tables and completed source-grid layer effects. RGBA8 pass boundaries preserve the
+reference quantization. A quarter of the DXGI local memory budget, clamped to 64MiB–1GiB,
+bounds retained and working textures; an unavailable budget query uses 384MiB. LRU eviction
+replaces the old 24-layer cutoff. Oversized or unsupported allocations trigger CPU fallback.
+Warm transforms reuse unchanged source/mask/LUT assets. The first CPU frame after a GPU frame
+recomposes the entire canvas before dirty bands resume. Document/tab retirement, dimension
+changes and device recreation retire the affected resources. The persisted View menu switch
+can force CPU rendering and can re-enable hardware attempts after a fallback.
 
 CanvasThumbnail ports the canvas-framed layer/mask thumbnail layout: 36/30-point slots fitted to
 the canvas and two raster pixels per point. Resampler and MaskDisplay place the source, with the
@@ -223,12 +279,12 @@ The app queues requests by captured document owner, waits for editing/project ac
 off the UI thread, and publishes through the serial render-input queue. Document retirement
 releases waiting callers and prevents a completed old decode from modifying the replacement.
 PSD parsing itself is not cooperatively canceled. The picker/provider boundary and broader
-file-menu/multi-project parity are described in the import report (local development reference).
+file-menu/multi-project parity are described in [the import report](file-import-2026-10-10.md).
 
 PSD binary readers share the source byte array but enforce a separate start/end for layer,
 info, extra, mask and channel sections. Unsigned PSD/PSB lengths must fit the materialized input,
 and RLE row tables/encoded extents are checked before their metadata/output allocations.
-After these boundary checks (local development reference), PSD budget admission (local development reference)
+After these [boundary checks](psd-bounds-2026-10-10.md), [PSD budget admission](psd-budget-2026-10-10.md)
 checks the remaining image/mask quota before channel decode. Oversized rectangles use the Mac
 canvas-cropping fallback while preserving source strides; raw/RLE decode only the target window.
 Channel memories share the input. Masks map their patch/default onto the layer grid and retain
@@ -240,13 +296,13 @@ GradientEdit retains the original pixels and geometry and creates a separate Gra
 snapshot. Fixed geometry/metadata and original-grid preparation are reused across previews.
 Full-coverage previews batch four pixels with AVX/SSE4.1 double lanes, preserving scalar order
 and half-up rounding. Clipped/selected/rotated grids, narrow tails, distant endpoints and unsupported
-hardware retain scalar processing. See gradient vector rows (local development reference).
+hardware retain scalar processing. See [gradient vector rows](gradient-vector-rows-2026-10-24.md).
 The public Preview API clones its output pixels, and commit detaches the shared read-only draft
 manifest. The App's serial reader uses two internal output slots, protecting the last UI-published
 preview, even when newer calculated frames were superseded. Reused slots bump their pixel revision
 before compositing. Each slot is limited to 64MiB; larger planes retain independent allocation.
 Clearing the draft releases its workspace, and commit transfers its protected slot to the document;
-any retiring reader can write only the other slot. See buffer ownership (local development reference).
+any retiring reader can write only the other slot. See [buffer ownership](gradient-buffer-ownership-2026-10-24.md).
 Pointer input changes endpoints/settings; the serial render worker fills and composites
 the draft. Identical endpoint/settings events do not queue another frame. A redraw or Apply
 can reuse the last published immutable preview when the draft identity, both endpoints and
@@ -301,15 +357,15 @@ emptied on the UI thread. Retirement removes from collection tails and yields at
 intervals through low-priority dispatcher work, keeping new contours and frame publication ahead
 of cleanup. Current source/display roots are protected; canceled partial builds use the same queue.
 This avoids a wholesale WinUI UI-affinity destructor callback, while temporarily retaining old roots.
-See the native retirement report (local development reference) for ownership checks and timing limits.
-The follow-up (local development reference) retains per-figure retirement after bulk-clear
+See the [native retirement report](outline-retirement-2026-10-22.md) for ownership checks and timing limits.
+The [follow-up](outline-retirement-followup-2026-10-23.md) retains per-figure retirement after bulk-clear
 experiments caused long calls or failed to drain. DEBUG outline measurements are local to a build and
 published only with its current geometry/observation epoch, so a canceled extraction cannot overwrite
 the next shape's reported run count or timings.
 DEBUG retirement observations retain at most 32 completed records without Geometry references,
 plus the current root's figure progress and explicit dispatcher waits, including an in-flight wait.
 Elapsed time minus those waits is a wall-clock remainder, not thread CPU time. The
-collection investigation (local development reference) separates these observations from
+[collection investigation](outline-collections-2026-10-23.md) separates these observations from
 unadopted algorithms and retains the actual drain failure.
 The accepted display target is the current WinUI outline pixel for pixel, including antialiasing and dash endpoints.
 An opt-in Direct2D path (`COMPOSITOR_DIRECT_OUTLINE=1`) bypasses the WinUI contour object tree.
@@ -319,10 +375,10 @@ source/session identity and offset. The UI owns source and projected resources, 
 or unpublished results. Translation/feather/affine reuse source geometry; folded projection hides it.
 CanvasControl NewDevice resource notifications cancel old direct preparation, retire published resources
 and reconstruct the current selection through that same worker. DPI-only notifications retain contours.
-See the interaction integration report (local development reference) for full direct-mode
+See the [interaction integration report](direct-outline-integration-2026-10-23.md) for full direct-mode
 regression scope and the distinction between callback simulation and actual driver/device loss.
 The renderer's edges differ from XAML, so the default backend and its original regression gates remain.
-See the direct backend report (local development reference) for exact scope and preview launch.
+See the [direct backend report](direct-outline-backend-2026-10-23.md) for exact scope and preview launch.
 Thumbnail loads use RasterSelection to threshold source alpha or mask black before inverse affine
 sampling with four-by-four subpixel coverage. Holes and independent mask placement are preserved;
 this approximates the source CGPath tracing and rasterization, not macOS byte parity. Undoable
@@ -358,7 +414,7 @@ On release the worker finds the exact nonzero-alpha bounds across source row seg
 copies a detached result, aligns attached masks with white new coverage, and retires text/shape
 metadata. Snapshot/manifest/selection and asset revision guards precede one pixel-plus-selection
 history change on the UI owner. Ctrl-arrow commands await prior publication, while cancelled
-or replaced owners cannot publish a result. See the pixel report (local development reference).
+or replaced owners cannot publish a result. See [the pixel report](pixel-move-2026-10-09.md).
 
 FloatingSelectionEdit is a separate Core transaction. It captures the
 source snapshot/manifest/selection and asset revisions, then prepares document-resolution raw
@@ -371,8 +427,8 @@ pixel-plus-selection Undo. Affine selection mapping preserves logical off-canvas
 document-pixel feather; folded distortion drops the selection. No transient selection or floating
 state is added to the project format. The App connects ordinary Ctrl+T, affine outlines/handles
 and queue/owner barriers; corner distortion remains pending. See
-the Core report (local development reference) and
-the App report (local development reference).
+[the Core report](floating-selection-core-2026-10-09.md) and
+[the App report](floating-selection-port-2026-10-09.md).
 
 Selection also retains an unclipped source mask and an integer outline offset. Translation shares
 that immutable mask; CoverageAt inverse-maps hard samples, while projected and feathered canvas
@@ -383,11 +439,11 @@ Feather coverage keeps the original three box passes, clipped sample counts and 
 rounding. A byte row ring and column sums replace the full integer intermediate planes. Later
 passes reuse the private output after filtering each future source row; only the completed result
 is published to the selection cache. Source coverage and outline geometry remain unchanged. See
-the cold feather measurements (local development reference).
+the [cold feather measurements](selection-feather-streaming-2026-10-23.md).
 Fixed-count feather intervals use a 48-bit upward reciprocal with an exact quotient under the
 supported mask/count bounds. Horizontal boundary intervals keep integer division; a box covering
 the entire row fills its constant middle interval. Scratch ownership and cached bytes are unchanged.
-See the division follow-up (local development reference).
+See the [division follow-up](selection-feather-division-2026-10-23.md).
 Contours are built at source coordinates once, even if movement arrives during extraction; one
 TranslateTransform carries the latest offset. A 60Hz dispatcher timer pans the viewport for moved
 outlines and marquee drafts, following a fixed pointer without recompositing the document.
@@ -413,7 +469,7 @@ primary identity, reject floating/preparing/copy states, and preserve a same-lay
 whole-layer draft. Cross-layer thumbnail targets wait for merge and copy before moving focus.
 Ctrl coverage loads and mask copies use the selection availability guard even before the floating
 Inspector is published. New selected rows settle native layout before selection synchronization;
-unchanged selected rows avoid another setter. See the target report (local development reference).
+unchanged selected rows avoid another setter. See [the target report](floating-targets-2026-10-09.md).
 Solo-mask rendering uses the
 compositor's existing canvas while retaining normal placed/content/effect caches. It draws raw
 grayscale coverage at the mask's placement and fills outside it with a binary tone derived from
@@ -424,9 +480,9 @@ clamps/weights, keeping the scalar accumulation order. On AVX2, four-pixel inter
 the individual horizontal products of four source rows in width-bounded pooled scratch. Row keys
 reset on every draw; only terms filled for this call may be read. Clamped groups and tails use scalar
 sampling. Other placements/qualities use the scalar resampler. The App uploads the same expanded band.
-See the batch report (local development reference) for bounds and retained observations.
+See the [batch report](cubic-mask-display-performance-2026-10-10.md) for bounds and retained observations.
 Debug frame diagnostics separate preparation,
-composition/mask display and BGRA work; the display report (local development reference)
+composition/mask display and BGRA work; the [display report](mask-display-performance-2026-10-10.md)
 records the remaining complete-frame costs.
 Solo display retains a copy of the last mask placement. Geometry/flip/sampling changes also union
 the old/new mask footprints at render scale, independent of the composite's pixel-layer bounds.
@@ -439,7 +495,7 @@ supported little-endian hardware. Source/target row spans preserve source Stride
 output pitch. Tails are scalar; short rows, software, other byte order and shared arrays retain
 the old byte path. G and A remain unchanged, and the GPU still draws the checkerboard beneath
 premultiplied pixels. Staging ownership and serial dirty uploads are unchanged; see the
-presentation report (local development reference) for proofs and observations.
+[presentation report](bgra-presentation-performance-2026-10-10.md) for proofs and observations.
 
 P83 Core records the last 64 known source-pixel edits on Surface and MaskSurface. Effect renders update only
 their output halo from a larger input window, retaining the original Gaussian plane's edge
@@ -452,19 +508,19 @@ The first active outside shadow, or outer glow without an active shadow, may bor
 RGBA output as a float workspace for the box blur. The renderer restores zero bytes in finally before
 coloring or publishing it. Exact kernels, later effects and already-painted outputs keep independent
 scratch; public result ownership and both budgets remain unchanged. See the
-output workspace report (local development reference) for allocation and ownership controls.
+[output workspace report](effect-output-workspace-2026-10-23.md) for allocation and ownership controls.
 Source-over of the layer pixels inside an effect window uses exact integer byte arithmetic:
 `(source*mask + destination*(255-shapeAlpha) + 127)/255`. The odd denominator cannot produce
 a half tie; the original zero-alpha skip and unchecked byte conversion remain. Coverage
 generation, full-opacity row copies and effect ordering are unchanged. See the
-blend arithmetic report (local development reference).
+[blend arithmetic report](effect-blit-arithmetic-2026-10-23.md).
 The three-box Gaussian keeps one full float plane and a ring of horizontal rows needed by
 the current box; sum/conversion order, kernel choice and full-plane clamping are preserved.
 AVX prepares four independent horizontal rows at once, with three additional ring slots for bounded
 lookahead. Vertical columns and final byte rounding are batched without changing coverage bytes.
 Small kernels retain exact convolution; without AVX, horizontal rows and output rounding remain
 scalar, with vector or scalar column updates as available. See the
-effect batch report (local development reference) for byte controls and complete brush limits.
+[effect batch report](effect-columns-performance-2026-10-23.md) for byte controls and complete brush limits.
 The shared full-canvas layer buffer is allocated on first use by interactive or uncached
 draws, including adjustment fallbacks. Cached settled draws use their placed layer buffers.
 Integer 1:1 unflipped placements copy clipped rows for all three sampling qualities, respecting
@@ -527,7 +583,7 @@ the frozen sample source-over the original. The clamp mode remains available for
 Its output, horizontal scratch, kernel and metadata stay within a 2MiB retained workspace.
 Each kernel tap computes its clamped address once for all RGBA channels, preserving the original
 float accumulation order and byte rounding for each channel. See the
-sampling comparison (local development reference) for isolated and complete-frame measurements.
+[sampling comparison](gaussian-brush-performance-2026-10-22.md) for isolated and complete-frame measurements.
 Oversized dabs use temporary buffers and release them after sampling; they can still be costly.
 The kernel's existing clamp-mode bytes remain pinned. GaussianMaskBlurSample samples frozen grayscale mask
 windows with the mask's edge tone outside the source and a 2MiB retained workspace. Mask blur scales
@@ -565,8 +621,10 @@ same serial owner as painting, exact sampling and SetSnapshot cache retention. C
 the captured source and creates one history entry; cancel restores the document. Dirty bounds
 include the initial, new and last rendered draft footprints and effect/consumer halos, including
 when a smaller draft commits before its own frame. Saving/export waits for the queued commit.
-Presentation memory is one band-sized staging buffer plus one document-sized GPU texture,
-not a second CPU mirror of the canvas. Original transform interaction parity remains partial.
+CPU presentation memory is one band-sized staging buffer plus one document-sized GPU texture.
+The hardware canvas path adds the bounded textures described above. Detached pointer drafts
+reuse the frozen source metadata; unchanged rounded placements skip redraw, and moving drafts
+defer layer thumbnails until settling. Original transform interaction parity remains partial.
 FloatingTransformSession owns the selected-pixel edit outside the live document and history.
 Its temporary display snapshot supplies rows/handles; the serial render worker prepares, previews
 and merges pixels. Affine outline updates reuse geometry through MatrixTransform. Publication
@@ -579,7 +637,7 @@ release/output commits the copy, cancellation preserves the prior merge, and ret
 drops both pending operations. Released capture loss cannot cancel this continuation. Output also
 waits for a copy that starts in the queued drain, before the gesture existed at the initial call.
 Corner distortion and full floating menu/target transitions remain partial; see the
-App report (local development reference).
+[App report](floating-selection-port-2026-10-09.md).
 Upright resize snapping adjusts the pointer before draft rounding, with source proportional,
 center and flipped-edge rules. Targets are full rotated layer bounds and existing guides,
 independent of render clipping; moving uses the source nearest-offset rule. Current handles are
@@ -590,7 +648,7 @@ Layout-grid dotted and dashed lines use the Mac's screen-point patterns [1, 2] a
 with flat caps and a one-physical-pixel stroke. Each window retains dotted/dashed styles for
 both orientations. Backing scale converts screen-point patterns into stroke-width units;
 the visible document rectangle clips path endpoints, and DashOffset restores the document-zero
-phase after clipping. The grid regression report (local development reference) covers both directions,
+phase after clipping. The [grid regression report](grid-dashes-2026-10-23.md) covers both directions,
 DPI, zoom and pan. These are view preferences and do not change the saved project format.
 
 ## External editing
@@ -614,3 +672,22 @@ instead of asset contents, a same-size replacement with unchanged manifest bytes
 
 MCP does not host an AI model, send prompts to a provider, or make image-generation requests. It is
 an automation adapter around a small set of project operations.
+
+## FrameStage media foundation (development)
+
+`Compositor.Media` owns FFprobe inspection, streaming FFmpeg decoding, bounded frame caches,
+native Windows AudioGraph playback and MP4 encoding. `EditorDocument` owns the project and
+content history. Source locations stay outside Undo; immutable source metadata, clip timing,
+gain and fades are undoable. Save captures carry source locations for streaming asset copies
+before the v14 manifest is published atomically. Frame buffers are transient.
+
+The serial canvas worker evaluates media and layer animation together, then uses the existing
+GPU compositor with CPU fallback. Continuous reads reuse FFmpeg pipes; distant seeks restart a
+bounded decoder. At most four pipes and 128 MiB of decoded frames are cached. Playback/scrub
+source previews cap the longest edge at 1280; settled frames use document resolution. Export
+uses the same Core evaluator and CPU compositor, streams RGBA to H.264, and mixes audio to AAC.
+Decoding currently runs on CPU; GPU canvas composition does not imply hardware video decoding.
+See [implementation and limits](framestage-foundation-2026-11-13.md).
+
+The watcher also observes `media/`. Media digests include names, sizes and modification times;
+decoded-frame/decoder identities include those stamps so external replacements invalidate them.

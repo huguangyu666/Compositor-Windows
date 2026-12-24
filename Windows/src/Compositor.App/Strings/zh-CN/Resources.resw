@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <root>
   <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
     <xsd:element name="root" msdata:IsDataSet="true">
@@ -137,6 +137,9 @@
   </data>
   <data name="M_ExportJpeg.Text" xml:space="preserve">
     <value>导出 JPEG…</value>
+  </data>
+  <data name="M_ExportMp4.Text" xml:space="preserve">
+    <value>导出 MP4…</value>
   </data>
   <data name="M_ExportPng.Text" xml:space="preserve">
     <value>导出 PNG…</value>
@@ -424,6 +427,9 @@
     <value>详情</value>
   </data>
   <data name="L_Ready" xml:space="preserve">
+    <value>就绪</value>
+  </data>
+  <data name="L_StatusReady.Text" xml:space="preserve">
     <value>就绪</value>
   </data>
   <data name="T_L_Free" xml:space="preserve">
@@ -1863,6 +1869,8 @@
   <data name="M_Zoom100.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>实际大小 (Ctrl+1)</value></data>
   <data name="V_ShowGrid.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>800% 起可见</value></data>
   <data name="W_Fit.Content" xml:space="preserve"><value>适合窗口</value></data>
+  <data name="W_Zoom100.Content" xml:space="preserve"><value>100%</value></data>
+  <data name="W_Zoom100.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>实际大小 (Ctrl+1)</value></data>
   <data name="S_SelectionFailed" xml:space="preserve"><value>无法生成选区。</value></data>
   <data name="S_SelectionWorking" xml:space="preserve"><value>正在生成选区…</value></data>
   <data name="S_SelectionMoved" xml:space="preserve"><value>选区轮廓已移动。</value></data>
@@ -2584,6 +2592,10 @@
   <data name="TL_Menu.Text" xml:space="preserve"><value>时间轴</value></data>
   <data name="TL_Title" xml:space="preserve"><value>时间轴</value></data>
   <data name="TL_Create" xml:space="preserve"><value>创建图层动画时间轴</value></data>
+  <data name="L_LayerOptions" xml:space="preserve"><value>图层选项</value></data>
+  <data name="L_LayerOptionsShow" xml:space="preserve"><value>显示混合、不透明度与锁定</value></data>
+  <data name="L_LayerOptionsHide" xml:space="preserve"><value>收起混合、不透明度与锁定</value></data>
+  <data name="TL_CreateHint" xml:space="preserve"><value>为选中图层添加关键帧与片段；图像与动效工作区共用同一画布和撤销记录。</value></data>
   <data name="TL_Play" xml:space="preserve"><value>▶ 播放</value></data>
   <data name="TL_Pause" xml:space="preserve"><value>Ⅱ 暂停</value></data>
   <data name="TL_Previous" xml:space="preserve"><value>上一帧</value></data>
@@ -2612,6 +2624,13 @@
   <data name="TL_DeleteKey" xml:space="preserve"><value>删除关键帧</value></data>
   <data name="TL_ZoomIn" xml:space="preserve"><value>＋ 放大</value></data>
   <data name="TL_ZoomOut" xml:space="preserve"><value>－ 缩小</value></data>
+  <data name="TL_CompactTracks" xml:space="preserve"><value>紧凑轨道</value></data>
+  <data name="TL_CompactTracksHint" xml:space="preserve"><value>切换紧凑轨道和大缩略图</value></data>
+  <data name="TL_RenderPreview" xml:space="preserve"><value>生成播放预览</value></data>
+  <data name="TL_RenderingPreview" xml:space="preserve"><value>正在生成播放预览…</value></data>
+  <data name="TL_RenderPreviewProgress" xml:space="preserve"><value>正在生成播放预览 {0} / {1}…</value></data>
+  <data name="TL_RenderPreviewReady" xml:space="preserve"><value>播放预览已就绪。</value></data>
+  <data name="TL_RenderedPreviewUnavailable" xml:space="preserve"><value>无法播放已渲染的预览，再按播放可继续实时预览。</value></data>
   <data name="TL_Fit" xml:space="preserve"><value>适合时间轴</value></data>
   <data name="TL_FinishEdit" xml:space="preserve"><value>请先结束当前编辑或暂停播放。</value></data>
   <data name="TL_Invalid" xml:space="preserve"><value>此时间轴修改无效或会移除已有关键帧。请先增加时长或移动关键帧。</value></data>
@@ -2657,4 +2676,1664 @@
   <data name="AI_AgentWaiting" xml:space="preserve"><value>正在等待 Agent 生成图片…</value></data>
   <data name="AI_AgentImporting" xml:space="preserve"><value>正在准备 Agent 的结果…</value></data>
   <data name="AI_AgentLayer" xml:space="preserve"><value>AI · Agent 图像</value></data>
+  <data name="CL_Menu.Text" xml:space="preserve"><value>布料飘动…</value></data>
+  <data name="PP_Menu.Text" xml:space="preserve"><value>人物动作预设…</value></data>
+  <data name="PP_Title" xml:space="preserve"><value>人物人偶</value></data>
+  <data name="PP_Update" xml:space="preserve"><value>更新动作</value></data>
+  <data name="PP_Instructions" xml:space="preserve"><value>先识别关节，再拖动圆点纠正。也可选关节名称后在图上点选。橙色点需要检查；选好动作后预览，确认人物和背景再加入时间轴。</value></data>
+  <data name="PP_JointsCanvas" xml:space="preserve"><value>人物关节点：点击放置，拖动修正</value></data>
+  <data name="PP_Joint" xml:space="preserve"><value>当前关节</value></data>
+  <data name="PP_Motion" xml:space="preserve"><value>动作</value></data>
+  <data name="PP_Arms" xml:space="preserve"><value>运动手臂</value></data>
+  <data name="PP_Person" xml:space="preserve"><value>人物候选</value></data>
+  <data name="PP_PersonN" xml:space="preserve"><value>人物 {0}</value></data>
+  <data name="PP_Speed" xml:space="preserve"><value>速度（倍）</value></data>
+  <data name="PP_Left" xml:space="preserve"><value>人物左臂</value></data>
+  <data name="PP_Right" xml:space="preserve"><value>人物右臂</value></data>
+  <data name="PP_Both" xml:space="preserve"><value>双臂</value></data>
+  <data name="PP_Gesture" xml:space="preserve"><value>轻摆 · 延迟跟随</value></data>
+  <data name="PP_Greeting" xml:space="preserve"><value>招呼 · 真人节奏</value></data>
+  <data name="PP_Jump" xml:space="preserve"><value>小跳 · 落地锁脚</value></data>
+  <data name="PP_Detect" xml:space="preserve"><value>识别关节（本机）</value></data>
+  <data name="PP_Detecting" xml:space="preserve"><value>正在本机识别关节；你手动修正的点会保留。</value></data>
+  <data name="PP_Generate" xml:space="preserve"><value>预览动作</value></data>
+  <data name="PP_Generating" xml:space="preserve"><value>正在准备人物和连续网格，可关闭以取消…</value></data>
+  <data name="PP_ClearJoint" xml:space="preserve"><value>清除当前点</value></data>
+  <data name="PP_NeedJoints" xml:space="preserve"><value>先识别或标记肩、肘、腕。小跳还需要髋、膝、踝，以及完整可见的站立人物。</value></data>
+  <data name="PP_NoPerson" xml:space="preserve"><value>没有可靠的人物候选。可以手动标记关节，或先回画布修正人物选区。</value></data>
+  <data name="PP_Changed" xml:space="preserve"><value>关节或动作已更新，点“预览动作”检查效果。</value></data>
+  <data name="PP_Ready" xml:space="preserve"><value>请检查关节、衣服、脚部和背景。加入时间轴后仍可再次打开“人物人偶”调整关节与动作。</value></data>
+  <data name="PP_ReducedRange" xml:space="preserve"><value>预览已就绪。为避免网格折叠，动作幅度已收敛为原方案的 {0}%。请检查关节与衣服边缘后再添加。</value></data>
+  <data name="PP_EnterSource" xml:space="preserve"><value>先进入图层源内容或关闭时间轴预览，再创建人物人偶。已有的人偶可直接编辑。</value></data>
+  <data name="PP_Failed" xml:space="preserve"><value>人物人偶未能生成。</value></data>
+  <data name="PP_Joint0" xml:space="preserve"><value>鼻尖</value></data>
+  <data name="PP_Joint1" xml:space="preserve"><value>左眼</value></data>
+  <data name="PP_Joint2" xml:space="preserve"><value>右眼</value></data>
+  <data name="PP_Joint3" xml:space="preserve"><value>左耳</value></data>
+  <data name="PP_Joint4" xml:space="preserve"><value>右耳</value></data>
+  <data name="PP_Joint5" xml:space="preserve"><value>左肩</value></data>
+  <data name="PP_Joint6" xml:space="preserve"><value>右肩</value></data>
+  <data name="PP_Joint7" xml:space="preserve"><value>左肘</value></data>
+  <data name="PP_Joint8" xml:space="preserve"><value>右肘</value></data>
+  <data name="PP_Joint9" xml:space="preserve"><value>左腕</value></data>
+  <data name="PP_Joint10" xml:space="preserve"><value>右腕</value></data>
+  <data name="PP_Joint11" xml:space="preserve"><value>左髋</value></data>
+  <data name="PP_Joint12" xml:space="preserve"><value>右髋</value></data>
+  <data name="PP_Joint13" xml:space="preserve"><value>左膝</value></data>
+  <data name="PP_Joint14" xml:space="preserve"><value>右膝</value></data>
+  <data name="PP_Joint15" xml:space="preserve"><value>左踝</value></data>
+  <data name="PP_Joint16" xml:space="preserve"><value>右踝</value></data>
+  <data name="H_PuppetAnimation" xml:space="preserve"><value>创建人物人偶</value></data>
+  <data name="H_PuppetEdit" xml:space="preserve"><value>更新人物动作</value></data>
+  <data name="CL_Title" xml:space="preserve"><value>布料飘动</value></data>
+  <data name="CL_Instructions" xml:space="preserve"><value>青色是将要飘动的范围。在布料与人物连接处点一下设置橙色固定点，然后预览。范围不准请取消，回画布修改选区或蒙版。</value></data>
+  <data name="CL_NeedSelection" xml:space="preserve"><value>先用对象选区选中布料；也可使用活动图层的蒙版或透明轮廓。</value></data>
+  <data name="CL_PinNeeded" xml:space="preserve"><value>请在青色布料连接处点击设置固定点。</value></data>
+  <data name="CL_Generate" xml:space="preserve"><value>预览飘动</value></data>
+  <data name="CL_Generating" xml:space="preserve"><value>正在生成连续网格并修复背景，可关闭以取消…</value></data>
+  <data name="CL_Add" xml:space="preserve"><value>加入时间轴</value></data>
+  <data name="CL_Cancel" xml:space="preserve"><value>取消</value></data>
+  <data name="CL_Radius" xml:space="preserve"><value>固定范围（像素）</value></data>
+  <data name="CL_Strength" xml:space="preserve"><value>飘动幅度</value></data>
+  <data name="CL_Period" xml:space="preserve"><value>循环（秒）</value></data>
+  <data name="CL_Original" xml:space="preserve"><value>查看原图</value></data>
+  <data name="CL_BackendMissing" xml:space="preserve"><value>生成需要本机 Puppet Lab 制作后端。请配置 COMPOSITOR_PUPPET_ROOT；已有动画项目可直接播放。</value></data>
+  <data name="CL_Timeout" xml:space="preserve"><value>生成超时。请检查细小孤岛、狭窄连接，或减小飘动幅度。</value></data>
+  <data name="CL_Failed" xml:space="preserve"><value>布料动画未能生成。</value></data>
+  <data name="CL_InvalidMesh" xml:space="preserve"><value>网格未通过固定点和翻折检查。请修正范围或降低幅度。</value></data>
+  <data name="CL_Changed" xml:space="preserve"><value>固定点或参数已更新，点“预览飘动”检查效果。</value></data>
+  <data name="CL_Ready" xml:space="preserve"><value>检查连接、自由边缘和背景。满意后加入时间轴；原始图层会保留。</value></data>
+  <data name="MD_EditMenu.Text" xml:space="preserve"><value>视频与动效工作区</value></data>
+  <data name="MD_Image" xml:space="preserve"><value>图像与设计</value></data>
+  <data name="MD_Edit" xml:space="preserve"><value>视频与动效</value></data>
+  <data name="MD_Media" xml:space="preserve"><value>项目素材</value></data>
+  <data name="MD_Import" xml:space="preserve"><value>＋ 导入视频 / 音频…</value></data>
+  <data name="MD_Empty" xml:space="preserve"><value>导入视频或音频开始剪辑。图像图层、文字与视频共用画布和时间轴。</value></data>
+  <data name="MD_Add" xml:space="preserve"><value>添加到播放头</value></data>
+  <data name="MD_Hint" xml:space="preserve"><value>双击素材或拖入时间轴。拖动片段两端裁剪，S 切分，Delete 删除选中片段。</value></data>
+  <data name="MD_Split" xml:space="preserve"><value>切分</value></data>
+  <data name="MD_Delete" xml:space="preserve"><value>删除片段</value></data>
+  <data name="MD_Export" xml:space="preserve"><value>导出 MP4…</value></data>
+  <data name="MD_Volume" xml:space="preserve"><value>音量 %</value></data>
+  <data name="MD_Mute" xml:space="preserve"><value>静音</value></data>
+  <data name="MD_FadeIn" xml:space="preserve"><value>淡入 秒</value></data>
+  <data name="MD_FadeOut" xml:space="preserve"><value>淡出 秒</value></data>
+  <data name="MD_Error" xml:space="preserve"><value>未能导入或预览媒体。</value></data>
+  <data name="MD_Importing" xml:space="preserve"><value>正在导入媒体…</value></data>
+  <data name="MD_Imported" xml:space="preserve"><value>已导入 {0}。</value></data>
+  <data name="MD_Cancelled" xml:space="preserve"><value>视频导出已取消。</value></data>
+  <data name="MD_AudioUnavailable" xml:space="preserve"><value>当前设备或编码无法预览声音；画面预览继续，导出仍包含音轨。</value></data>
+  <data name="MD_Append" xml:space="preserve"><value>追加到末尾</value></data>
+  <data name="TL_Resize" xml:space="preserve"><value>调整时间轴高度</value></data>
+  <data name="TL_SequenceSettings" xml:space="preserve"><value>序列设置</value></data>
+  <data name="TL_Properties" xml:space="preserve"><value>片段属性</value></data>
+  <data name="TL_Snap" xml:space="preserve"><value>片段边缘吸附</value></data>
+  <data name="TL_SnapHint" xml:space="preserve"><value>吸附播放头和片段边缘，按住 Alt 自由移动。</value></data>
+  <data name="TL_ClipRange" xml:space="preserve"><value>范围</value></data>
+  <data name="TL_Transform" xml:space="preserve"><value>变换</value></data>
+  <data name="TL_Keyframes" xml:space="preserve"><value>关键帧</value></data>
+  <data name="TL_NoClip" xml:space="preserve"><value>选择片段 · 拖动标尺定位</value></data>
+  <data name="TL_TrackHeading" xml:space="preserve"><value>轨道</value></data>
+  <data name="TL_Audio" xml:space="preserve"><value>音频</value></data>
+  <data name="TL_Video" xml:space="preserve"><value>视频</value></data>
+  <data name="TL_TextTrack" xml:space="preserve"><value>文字</value></data>
+  <data name="TL_ImageTrack" xml:space="preserve"><value>图像 / 合成</value></data>
+  <data name="MD_Detach" xml:space="preserve"><value>分离音频</value></data>
+  <data name="MD_SplitAtPlayhead" xml:space="preserve"><value>在播放头处切分  (S)</value></data>
+  <data name="MD_Unmute" xml:space="preserve"><value>取消静音</value></data>
+  <data name="TL_DuplicateClip" xml:space="preserve"><value>复制片段</value></data>
+  <data name="MD_Preview" xml:space="preserve"><value>预览</value></data>
+  <data name="MD_Inspector" xml:space="preserve"><value>片段</value></data>
+  <data name="MD_FitPreview" xml:space="preserve"><value>预览适合窗口</value></data>
+  <data name="MD_ActualSize" xml:space="preserve"><value>预览原始大小</value></data>
+  <data name="MD_FrameTransform" xml:space="preserve"><value>当前帧变换</value></data>
+  <data name="MD_ImportShort" xml:space="preserve"><value>＋ 导入</value></data>
+  <data name="MD_InsertShort" xml:space="preserve"><value>插入</value></data>
+  <data name="MD_AppendShort" xml:space="preserve"><value>追加</value></data>
+  <data name="WS_Applied" xml:space="preserve"><value>网页合成层已更新</value></data>
+  <data name="WS_Select" xml:space="preserve"><value>请先选择网页合成层。</value></data>
+  <data name="WS_Add" xml:space="preserve"><value>添加网页合成层</value></data>
+  <data name="WS_EditMenu.Text" xml:space="preserve"><value>编辑网页源码…</value></data>
+  <data name="WS_Height" xml:space="preserve"><value>高度</value></data>
+  <data name="WS_Width" xml:space="preserve"><value>宽度</value></data>
+  <data name="WS_Apply" xml:space="preserve"><value>应用</value></data>
+  <data name="WS_Error" xml:space="preserve"><value>网页合成层</value></data>
+  <data name="WS_Edit" xml:space="preserve"><value>编辑网页合成层</value></data>
+  <data name="WS_Name" xml:space="preserve"><value>网页合成层</value></data>
+  <data name="WS_Cancel" xml:space="preserve"><value>取消</value></data>
+  <data name="WS_RasterizeMenu.Text" xml:space="preserve"><value>栅格化网页合成层</value></data>
+  <data name="WS_AddMenu.Text" xml:space="preserve"><value>添加网页合成层…</value></data>
+  <data name="WS_Help" xml:space="preserve"><value>支持自包含 HTML/CSS/SVG/Canvas。使用 window.renderFrame({frame,time,fps,width,height,localFrame,localTime}) 按帧绘制。不允许访问网络或本地文件；源码随工程保存并可继续编辑。</value></data>
+  <data name="FX_Menu.Text" xml:space="preserve"><value>创意特效</value></data>
+  <data name="FX_BloomMenu.Text" xml:space="preserve"><value>高亮辉光</value></data>
+  <data name="FX_ChromaMenu.Text" xml:space="preserve"><value>色散</value></data>
+  <data name="FX_ShakeMenu.Text" xml:space="preserve"><value>镜头震动</value></data>
+  <data name="FX_GlitchMenu.Text" xml:space="preserve"><value>RGB 故障斩切</value></data>
+  <data name="FX_ShutterMenu.Text" xml:space="preserve"><value>漫画机械斜条纹</value></data>
+  <data name="FX_RadialMenu.Text" xml:space="preserve"><value>径向锯齿爆发</value></data>
+  <data name="FX_CrossMenu.Text" xml:space="preserve"><value>十字星芒 / 激光爆闪</value></data>
+  <data name="FX_ClothMenu.Text" xml:space="preserve"><value>布料风吹飘动</value></data>
+  <data name="FX_ComicFrameMenu.Text" xml:space="preserve"><value>漫画分格边框</value></data>
+  <data name="Raw_Adjustment_Bloom" xml:space="preserve"><value>高亮辉光</value></data>
+  <data name="Raw_Adjustment_ChromaticAberration" xml:space="preserve"><value>色散</value></data>
+  <data name="Raw_Adjustment_CameraShake" xml:space="preserve"><value>镜头震动</value></data>
+  <data name="Raw_Adjustment_GlitchSlash" xml:space="preserve"><value>RGB 故障斩切</value></data>
+  <data name="Raw_Adjustment_MangaShutter" xml:space="preserve"><value>漫画机械斜条纹</value></data>
+  <data name="Raw_Adjustment_RadialErupt" xml:space="preserve"><value>径向锯齿爆发</value></data>
+  <data name="Raw_Adjustment_CrossFlash" xml:space="preserve"><value>十字星芒 / 激光爆闪</value></data>
+  <data name="Raw_Adjustment_ClothWave" xml:space="preserve"><value>布料风吹飘动</value></data>
+  <data name="Raw_Adjustment_ComicFrame" xml:space="preserve"><value>漫画分格边框</value></data>
+  <data name="FX_Slices" xml:space="preserve"><value>切片条数</value></data>
+  <data name="FX_ChromaSplit" xml:space="preserve"><value>红青错位（像素）</value></data>
+  <data name="FX_Scanline" xml:space="preserve"><value>扫描线强度（%）</value></data>
+  <data name="FX_Progress" xml:space="preserve"><value>推进进度（%）</value></data>
+  <data name="FX_BarCount" xml:space="preserve"><value>条纹数量</value></data>
+  <data name="FX_BorderWidth" xml:space="preserve"><value>黑边宽度（像素）</value></data>
+  <data name="FX_AccentWidth" xml:space="preserve"><value>内描边宽度（像素）</value></data>
+  <data name="FX_Scratch" xml:space="preserve"><value>速度线刮痕（%）</value></data>
+  <data name="FX_CenterX" xml:space="preserve"><value>中心 X（%）</value></data>
+  <data name="FX_CenterY" xml:space="preserve"><value>中心 Y（%）</value></data>
+  <data name="FX_Jaggedness" xml:space="preserve"><value>锯齿锐度（%）</value></data>
+  <data name="FX_Spokes" xml:space="preserve"><value>放射角数</value></data>
+  <data name="FX_Steps" xml:space="preserve"><value>顿帧阶梯（0=丝滑）</value></data>
+  <data name="FX_Invert" xml:space="preserve"><value>反向中心揭示</value></data>
+  <data name="FX_Wash" xml:space="preserve"><value>全屏圣光洗白（%）</value></data>
+  <data name="FX_Rays" xml:space="preserve"><value>星芒射线数</value></data>
+  <data name="FX_FreqX" xml:space="preserve"><value>横向波频</value></data>
+  <data name="FX_FreqY" xml:space="preserve"><value>纵向波频</value></data>
+  <data name="FX_Speed" xml:space="preserve"><value>飘动速度</value></data>
+  <data name="FX_MaskStart" xml:space="preserve"><value>摆动起始 Y（%）</value></data>
+  <data name="FX_MaskEnd" xml:space="preserve"><value>摆动终止 Y（%）</value></data>
+  <data name="FX_DiagonalSplit" xml:space="preserve"><value>斜切分格角度（°）</value></data>
+  <data name="FX_Tint_R" xml:space="preserve"><value>色调红（%）</value></data>
+  <data name="FX_Tint_G" xml:space="preserve"><value>色调绿（%）</value></data>
+  <data name="FX_Tint_B" xml:space="preserve"><value>色调蓝（%）</value></data>
+  <data name="FX_Strength" xml:space="preserve"><value>强度</value></data>
+  <data name="FX_Radius" xml:space="preserve"><value>扩散半径（像素）</value></data>
+  <data name="FX_Threshold" xml:space="preserve"><value>高亮阈值</value></data>
+  <data name="FX_Distance" xml:space="preserve"><value>偏移幅度（像素）</value></data>
+  <data name="FX_Frequency" xml:space="preserve"><value>频率（次/秒）</value></data>
+  <data name="FX_Rotation" xml:space="preserve"><value>旋转幅度（度）</value></data>
+  <data name="FX_Zoom" xml:space="preserve"><value>边缘放大（%）</value></data>
+  <data name="FX_NewPattern" xml:space="preserve"><value>更换震动轨迹</value></data>
+  <data name="FX_TimelineHint" xml:space="preserve"><value>在时间轴中为“特效强度”添加关键帧。效果作用于下方可见图层。</value></data>
+  <data name="TL_EffectAmount" xml:space="preserve"><value>特效强度</value></data>
+  <data name="WS_ImageWorkspaceHint" xml:space="preserve"><value>图像与设计：在同一工程、同一帧上使用完整图像工具。</value></data>
+  <data name="WS_MotionWorkspaceHint" xml:space="preserve"><value>视频与动效：素材、片段和关键帧共用同一画布、图层和撤销记录。</value></data>
+  <data name="WS_SourceContent" xml:space="preserve"><value>编辑源内容</value></data>
+  <data name="WS_SourceContentHint" xml:space="preserve"><value>进入图像与设计，编辑所选片段的源内容。完成后可返回当前时间轴位置。</value></data>
+  <data name="WS_CurrentFrame" xml:space="preserve"><value>  ·  第 {0} 帧  /  {1} fps</value></data>
+  <data name="WS_EditLayerSource" xml:space="preserve"><value>编辑源内容</value></data>
+  <data name="WS_EditLayerSourceHint" xml:space="preserve"><value>使用完整图像工具编辑此图层，再返回原来的动画帧。也可以双击轨道名称。</value></data>
+  <data name="WS_ReturnMotion" xml:space="preserve"><value>返回视频与动效</value></data>
+  <data name="WS_ReturnMotionHint" xml:space="preserve"><value>返回原来的帧、轨道和时间轴缩放。请先完成当前编辑。修改共用同一份撤销记录。</value></data>
+  <data name="WS_SourceLayer" xml:space="preserve"><value>正在编辑源内容：{0}</value></data>
+  <data name="LB_Library" xml:space="preserve"><value>素材库</value></data>
+  <data name="LB_Project" xml:space="preserve"><value>项目素材</value></data>
+  <data name="LB_Designs" xml:space="preserve"><value>我的素材</value></data>
+  <data name="LB_Search" xml:space="preserve"><value>搜索素材</value></data>
+  <data name="LB_Publish" xml:space="preserve"><value>将画布保存为素材</value></data>
+  <data name="LB_PublishHint" xml:space="preserve"><value>保存原生 .comp 素材，保留图层、文字和蒙版。目前支持静态分层画布。</value></data>
+  <data name="LB_Refresh" xml:space="preserve"><value>刷新素材库</value></data>
+  <data name="LB_Resize" xml:space="preserve"><value>拖动调整素材库宽度</value></data>
+  <data name="LB_NoMatches" xml:space="preserve"><value>没有匹配的素材</value></data>
+  <data name="LB_SearchHint" xml:space="preserve"><value>试试其他名称，或清空搜索。</value></data>
+  <data name="MD_Player" xml:space="preserve"><value>播放器</value></data>
+  <data name="MD_ImportTitle" xml:space="preserve"><value>导入素材</value></data>
+  <data name="MD_DropHint" xml:space="preserve"><value>将视频或音频拖到这里，或选择文件开始剪辑。</value></data>
+  <data name="MD_ChooseFiles" xml:space="preserve"><value>选择文件…</value></data>
+  <data name="MD_NoClipHint" xml:space="preserve"><value>选择时间轴中的片段，即可查看和调整属性。</value></data>
+  <data name="LB_NewSequence" xml:space="preserve"><value>新建剪辑序列</value></data>
+  <data name="LB_SequenceName" xml:space="preserve"><value>剪辑序列 {0}</value></data>
+  <data name="LB_EditOriginal" xml:space="preserve"><value>编辑素材原件</value></data>
+  <data name="LB_StaticOnly" xml:space="preserve"><value>请先完成当前编辑。素材保存目前支持静态原生分层画布。</value></data>
+  <data name="LB_Published" xml:space="preserve"><value>已加入可编辑素材库：{0}</value></data>
+  <data name="LB_Inserted" xml:space="preserve"><value>已插入独立的可编辑实例：{0}</value></data>
+  <data name="LB_InsertRefused" xml:space="preserve"><value>无法插入此素材。请检查图层、像素预算，以及原件是否新增了动画或媒体。</value></data>
+  <data name="LB_Empty" xml:space="preserve"><value>还没有素材。在“图像与设计”中保存分层画布，即可在其他画布或剪辑序列中复用。</value></data>
+  <data name="LB_AddCanvas" xml:space="preserve"><value>加入画布</value></data>
+  <data name="LB_Layers" xml:space="preserve"><value>{0} 个可编辑图层</value></data>
+  <data name="LB_ItemHint" xml:space="preserve"><value>双击插入；右键编辑素材原件。插入的实例保持独立。</value></data>
+  <data name="PK_Menu.Text" xml:space="preserve"><value>人偶控制点与动画…</value></data>
+  <data name="PK_Title" xml:space="preserve"><value>人偶控制点与动画</value></data>
+  <data name="PK_Apply" xml:space="preserve"><value>应用动画</value></data>
+  <data name="PK_Instructions" xml:space="preserve"><value>先在可见图像上放置控制点，绑定一次。再定位到某一帧，拖动控制点记录姿势。固定点保持原位；高级点还可旋转和缩放。原有动作预设仍在图层菜单中。</value></data>
+  <data name="PK_Canvas" xml:space="preserve"><value>人偶源图与动画控制点</value></data>
+  <data name="PK_Pin" xml:space="preserve"><value>控制点</value></data>
+  <data name="PK_Name" xml:space="preserve"><value>名称</value></data>
+  <data name="PK_Kind" xml:space="preserve"><value>控制点类型</value></data>
+  <data name="PK_Position" xml:space="preserve"><value>位置</value></data>
+  <data name="PK_Advanced" xml:space="preserve"><value>位置、旋转与缩放</value></data>
+  <data name="PK_Fixed" xml:space="preserve"><value>固定</value></data>
+  <data name="PK_X" xml:space="preserve"><value>X</value></data>
+  <data name="PK_Y" xml:space="preserve"><value>Y</value></data>
+  <data name="PK_Rotation" xml:space="preserve"><value>旋转 °</value></data>
+  <data name="PK_Scale" xml:space="preserve"><value>缩放 %</value></data>
+  <data name="PK_Setup" xml:space="preserve"><value>编辑绑定点</value></data>
+  <data name="PK_RemovePin" xml:space="preserve"><value>删除控制点</value></data>
+  <data name="PK_Bind" xml:space="preserve"><value>绑定网格</value></data>
+  <data name="PK_Play" xml:space="preserve"><value>播放</value></data>
+  <data name="PK_Frame" xml:space="preserve"><value>当前帧</value></data>
+  <data name="PK_Duration" xml:space="preserve"><value>总帧数</value></data>
+  <data name="PK_Fps" xml:space="preserve"><value>帧率</value></data>
+  <data name="PK_AddKey" xml:space="preserve"><value>添加／更新关键帧</value></data>
+  <data name="PK_DeleteKey" xml:space="preserve"><value>删除关键帧</value></data>
+  <data name="PK_Keys" xml:space="preserve"><value>当前点的关键帧</value></data>
+  <data name="PK_Interpolation" xml:space="preserve"><value>关键帧插值</value></data>
+  <data name="PK_PinN" xml:space="preserve"><value>控制点 {0}</value></data>
+  <data name="PK_KeyAt" xml:space="preserve"><value>第 {0} 帧</value></data>
+  <data name="PK_Binding" xml:space="preserve"><value>正在准备绑定或检查动作…</value></data>
+  <data name="PK_SetupHint" xml:space="preserve"><value>请在可见源像素上放点。添加、删除或移动绑定点后，需要重新绑定。</value></data>
+  <data name="PK_AnimateHint" xml:space="preserve"><value>定位帧后拖动控制点，或输入姿势数值。预览直接使用本机保存的权重；应用动画只记一次撤销。</value></data>
+  <data name="PK_FoldDetail" xml:space="preserve"><value>本地第 {0} 到 {1} 帧之间，三角形 {2} 折叠或挤压过度。源图中心（{3:0.#}，{4:0.#}），面积比例 {5:0.###}。</value></data>
+  <data name="PK_InvalidMotion" xml:space="preserve"><value>动作造成网格翻折、过度挤压，或关键帧无效。请减小动作或增加支撑点后再应用。</value></data>
+  <data name="PK_SelectRaster" xml:space="preserve"><value>请先在源合成内部选中未锁定的栅格图像层。</value></data>
+  <data name="H_PuppetPins" xml:space="preserve"><value>编辑人偶控制点与关键帧</value></data>
+  <data name="PB_Title" xml:space="preserve"><value>骨骼辅助（可选）</value></data>
+  <data name="PB_Detect" xml:space="preserve"><value>从人体识别建立骨架</value></data>
+  <data name="PB_SetupHint" xml:space="preserve"><value>人体识别会重建当前未绑定的控制点草稿，请先使用透明人物素材。也可选择已有三点连接骨骼链。绑定前可拖动校正；绑定后拖动末端，肘／膝自动跟随并保持骨长。取消可丢弃本次草稿。</value></data>
+  <data name="PB_Root" xml:space="preserve"><value>起点（肩／髋）</value></data>
+  <data name="PB_Joint" xml:space="preserve"><value>关节（肘／膝）</value></data>
+  <data name="PB_Tip" xml:space="preserve"><value>末端（手／脚）</value></data>
+  <data name="PB_Connect" xml:space="preserve"><value>连接三点</value></data>
+  <data name="PB_Chains" xml:space="preserve"><value>骨骼链</value></data>
+  <data name="PB_Disconnect" xml:space="preserve"><value>解除骨骼链</value></data>
+  <data name="PB_Flip" xml:space="preserve"><value>反转弯曲方向</value></data>
+  <data name="PB_Follows" xml:space="preserve"><value>此关节由骨骼链自动驱动。请拖动末端或起点；校正关节的原始位置需先编辑绑定点。超出可达范围时末端停在骨长允许的位置。</value></data>
+  <data name="PB_Invalid" xml:space="preserve"><value>请选择三个不同的有效控制点。中间关节不能固定或带独立关键帧；各链不能共用被驱动的关节，也不能形成环。</value></data>
+  <data name="PB_Detecting" xml:space="preserve"><value>正在本机识别人体骨骼…</value></data>
+  <data name="PB_None" xml:space="preserve"><value>未找到完整且位于可见像素内的四肢链。可手动放置三点后连接；原有草稿已保留。</value></data>
+  <data name="PB_Correct" xml:space="preserve"><value>已建立人体骨架草稿。请拖动校正肩、肘、手、髋、膝和脚，再绑定网格。</value></data>
+  <data name="PK_ZoomIn" xml:space="preserve"><value>+ 放大</value></data>
+  <data name="PK_Focus" xml:space="preserve"><value>聚焦选中点</value></data>
+  <data name="PK_NavigationHint" xml:space="preserve"><value>滚轮：缩放 · 中键拖动或按住空格拖动：平移</value></data>
+  <data name="PK_ZoomOut" xml:space="preserve"><value>− 缩小</value></data>
+  <data name="PK_Fit" xml:space="preserve"><value>适合窗口</value></data>
+  <data name="ME_Library" xml:space="preserve"><value>特效</value></data>
+  <data name="ME_LibraryMenu.Text" xml:space="preserve"><value>特效库…</value></data>
+  <data name="ME_LibraryTitle" xml:space="preserve"><value>特效库</value></data>
+  <data name="ME_TargetHint" xml:space="preserve"><value>选中元素后点击添加，多个特效可以叠加。</value></data>
+  <data name="ME_Shake" xml:space="preserve"><value>抖动</value></data>
+  <data name="ME_ShakeHint" xml:space="preserve"><value>让元素独立抖动，调整幅度、频率与隔帧节奏。</value></data>
+  <data name="ME_Trail" xml:space="preserve"><value>拖尾</value></data>
+  <data name="ME_EyeFlare" xml:space="preserve"><value>红眼光</value></data>
+  <data name="ME_EyeFlareHint" xml:space="preserve"><value>添加可移动的白色光核、柔和红晕与细光线。</value></data>
+  <data name="ME_ShadowMorph" xml:space="preserve"><value>剪影异变 (Shadow Morph)</value></data>
+  <data name="ME_ShadowMorphHint" xml:space="preserve"><value>用距离场将当前图层剪影丝滑变形为目标剪影，零重影零白边。</value></data>
+  <data name="ME_MorphMode" xml:space="preserve"><value>切换模式（sdf 丝滑 / hard_cut 硬切）</value></data>
+  <data name="ME_MorphTarget" xml:space="preserve"><value>变形目标图层</value></data>
+  <data name="ME_MorphStart" xml:space="preserve"><value>变形起始帧</value></data>
+  <data name="ME_MorphEnd" xml:space="preserve"><value>变形结束帧</value></data>
+  <data name="ME_MorphFeather" xml:space="preserve"><value>边缘羽化（像素）</value></data>
+  <data name="ME_MorphHoldSteps" xml:space="preserve"><value>拍数顿帧</value></data>
+  <data name="ME_MorphEase" xml:space="preserve"><value>变形节奏曲线</value></data>
+  <data name="ME_MorphSilhouetteOnly" xml:space="preserve"><value>纯色剪影填充</value></data>
+  <data name="ME_MorphNeedTarget" xml:space="preserve"><value>请至少准备两个图像图层作为变形目标。</value></data>
+  <data name="ME_TitleSlam" xml:space="preserve"><value>漫画砸字冲击</value></data>
+  <data name="ME_TitleSlamHint" xml:space="preserve"><value>一键添加高速缩放砸入、2帧漫画定格与重拍震屏。</value></data>
+  <data name="ME_HeroFloat" xml:space="preserve"><value>浮空御风 + 衣袍飘动</value></data>
+  <data name="ME_HeroFloatHint" xml:space="preserve"><value>悬空呼吸起伏，并为主体自动挂载剪切蒙版风吹波浪。</value></data>
+  <data name="ME_PuppetBreathing" xml:space="preserve"><value>英雄呼吸</value></data>
+  <data name="ME_PuppetBreathingHint" xml:space="preserve"><value>胸口、双肩与头部随一次缓慢呼吸起伏，腰胯保持静止。</value></data>
+  <data name="ME_PuppetArmRaise" xml:space="preserve"><value>双臂高举欢呼</value></data>
+  <data name="ME_PuppetArmRaiseHint" xml:space="preserve"><value>双手向上挥举、手肘中途弯曲，随后回到自然静止姿态。</value></data>
+  <data name="ME_PuppetEyeSnap" xml:space="preserve"><value>瞪眼惊颤</value></data>
+  <data name="ME_PuppetEyeSnapHint" xml:space="preserve"><value>眉头先下压眯眼，一拍之后猛然睁大双眼。</value></data>
+  <data name="ME_PuppetCapeWhip" xml:space="preserve"><value>披风甩动</value></data>
+  <data name="ME_PuppetCapeWhipHint" xml:space="preserve"><value>披风两角先向外甩出、再横扫回来，衣领锚定整个披风。</value></data>
+  <data name="ME_SceneVfx" xml:space="preserve"><value>全局特效 &amp; Shader 预设</value></data>
+  <data name="ME_StarTrail" xml:space="preserve"><value>星星拖尾</value></data>
+  <data name="ME_StarTrailHint" xml:space="preserve"><value>一键生成沿弧线划过的发光星星与 32 采样渐细发光拖尾，轨迹和拖尾参数均可继续编辑。</value></data>
+  <data name="ME_LaserBurst" xml:space="preserve"><value>宽银幕激光眼爆闪</value></data>
+  <data name="ME_LaserBurstHint" xml:space="preserve"><value>在播放头生成带关键帧蓄能的水平拉丝红光爆发。</value></data>
+  <data name="ME_ImpactFlash" xml:space="preserve"><value>重拍爆闪切镜</value></data>
+  <data name="ME_ImpactFlashHint" xml:space="preserve"><value>一键叠加十字星芒闪屏与阻尼震屏。</value></data>
+  <data name="ME_GlitchHint" xml:space="preserve"><value>赛博阶梯切片错位与红青色散撕裂。</value></data>
+  <data name="ME_ShutterHint" xml:space="preserve"><value>错峰斜向漫画条纹转场，自带高速刮痕线条。</value></data>
+  <data name="ME_RadialHint" xml:space="preserve"><value>阶梯顿帧锯齿径向爆开，用于反派黑影吞屏或冲击揭示。</value></data>
+  <data name="ME_CrossFlashHint" xml:space="preserve"><value>宽银幕激光拉丝、十字圣光星芒与Screen洗屏光晕。</value></data>
+  <data name="ME_ClothWaveHint" xml:space="preserve"><value>上稳下摆的有机风吹波浪变形，适合衣袍、披风与长发。</value></data>
+  <data name="ME_ComicFrameHint" xml:space="preserve"><value>漫画纯黑分格边框、绯红内线与斜切分格（防边缘拉丝）。</value></data>
+  <data name="ME_TrailHint" xml:space="preserve"><value>沿元素的关键帧轨迹留下逐渐消失的残影。</value></data>
+  <data name="ME_Styles" xml:space="preserve"><value>图层样式</value></data>
+  <data name="ME_Applied" xml:space="preserve"><value>元素特效</value></data>
+  <data name="ME_Remove" xml:space="preserve"><value>移除特效</value></data>
+  <data name="ME_AmplitudeX" xml:space="preserve"><value>水平幅度（像素）</value></data>
+  <data name="ME_AmplitudeY" xml:space="preserve"><value>垂直幅度（像素）</value></data>
+  <data name="ME_Frequency" xml:space="preserve"><value>频率（Hz）</value></data>
+  <data name="ME_Rotation" xml:space="preserve"><value>转角幅度（°）</value></data>
+  <data name="ME_Scale" xml:space="preserve"><value>缩放幅度（%）</value></data>
+  <data name="ME_FrameStep" xml:space="preserve"><value>隔几帧更新</value></data>
+  <data name="ME_Seed" xml:space="preserve"><value>抖动图案种子</value></data>
+  <data name="ME_Duration" xml:space="preserve"><value>拖尾长度（帧）</value></data>
+  <data name="ME_Samples" xml:space="preserve"><value>拖尾采样数</value></data>
+  <data name="ME_Decay" xml:space="preserve"><value>逐段保留（%）</value></data>
+  <data name="ME_Opacity" xml:space="preserve"><value>拖尾透明度（%）</value></data>
+  <data name="ME_Taper" xml:space="preserve"><value>末端收细（%）</value></data>
+  <data name="ME_Additive" xml:space="preserve"><value>发光叠加</value></data>
+  <data name="ME_PreviewHint" xml:space="preserve"><value>拖动时间线或播放预览；原图像素与原有关键帧仍可编辑。</value></data>
+  <data name="ME_Refused" xml:space="preserve"><value>请选中未锁定的图像、文字、形状或视频元素。</value></data>
+  <data name="PA_Edit" xml:space="preserve"><value>绑定到人偶控制点…</value></data>
+  <data name="LC_Edit" xml:space="preserve"><value>图层约束</value></data>
+  <data name="LC_Canvas" xml:space="preserve"><value>画布</value></data>
+  <data name="LC_First" xml:space="preserve"><value>连接点 1</value></data>
+  <data name="LC_Second" xml:space="preserve"><value>连接点 2</value></data>
+  <data name="LC_Pair" xml:space="preserve"><value>用双点控制旋转和缩放</value></data>
+  <data name="LC_Pick" xml:space="preserve"><value>在左右两侧分别点击对应的连接位置。</value></data>
+  <data name="LC_Invalid" xml:space="preserve"><value>请检查目标图层、网格覆盖范围和循环依赖。</value></data>
+  <data name="LC_Remove" xml:space="preserve"><value>解除图层约束</value></data>
+  <data name="LC_Driven" xml:space="preserve"><value>位置由图层或画布连接点控制。</value></data>
+  <data name="PA_Remove" xml:space="preserve"><value>解除控制点绑定</value></data>
+  <data name="PA_Target" xml:space="preserve"><value>人偶图层</value></data>
+  <data name="PA_Pin" xml:space="preserve"><value>控制点</value></data>
+  <data name="PA_Pick" xml:space="preserve"><value>在部件图像上点选要与人偶相接的位置。</value></data>
+  <data name="PA_X" xml:space="preserve"><value>锚点 X (%)</value></data>
+  <data name="PA_Y" xml:space="preserve"><value>锚点 Y (%)</value></data>
+  <data name="PA_Driven" xml:space="preserve"><value>位置随人偶控制点移动。</value></data>
+  <data name="H_PuppetPinAttachment" xml:space="preserve"><value>更改人偶控制点绑定</value></data>
+  <data name="TL_RotateX" xml:space="preserve"><value>3D 俯仰 X °</value></data>
+  <data name="TL_RotateY" xml:space="preserve"><value>3D 偏航 Y °</value></data>
+  <data name="TL_Perspective" xml:space="preserve"><value>透视焦距 px</value></data>
+  <data name="FX_SpeedLinesMenu.Text" xml:space="preserve"><value>漫画集中线 / 速度线</value></data>
+  <data name="FX_HalftoneMenu.Text" xml:space="preserve"><value>漫画半调网点</value></data>
+  <data name="FX_VhsCrtMenu.Text" xml:space="preserve"><value>VHS / CRT 复古故障</value></data>
+  <data name="FX_RadialZoomBlurMenu.Text" xml:space="preserve"><value>冲击放射模糊</value></data>
+  <data name="Raw_Adjustment_SpeedLines" xml:space="preserve"><value>漫画集中线 / 速度线</value></data>
+  <data name="Raw_Adjustment_Halftone" xml:space="preserve"><value>漫画半调网点</value></data>
+  <data name="Raw_Adjustment_VhsCrt" xml:space="preserve"><value>VHS / CRT 复古故障</value></data>
+  <data name="Raw_Adjustment_RadialZoomBlur" xml:space="preserve"><value>冲击放射模糊</value></data>
+  <data name="ME_SpeedLinesHint" xml:space="preserve"><value>日漫放射集中线与平行冲刺速度线双模式，支持步进抽帧抖动。</value></data>
+  <data name="ME_HalftoneHint" xml:space="preserve"><value>日漫黑白网点纸与美漫 CMYK 错位波普网点双模式。</value></data>
+  <data name="ME_VhsCrtHint" xml:space="preserve"><value>复古 CRT 扫描线、微曲面暗角、色度偏移与滚动磁带追踪噪点。</value></data>
+  <data name="ME_RadialZoomBlurHint" xml:space="preserve"><value>踩点镜头猛推冲击模糊，带中心清晰保护与边缘 RGB 色散。</value></data>
+  <data name="FX_Mode" xml:space="preserve"><value>模式</value></data>
+  <data name="FX_SpeedRadial" xml:space="preserve"><value>放射集中线</value></data>
+  <data name="FX_SpeedParallel" xml:space="preserve"><value>平行速度线</value></data>
+  <data name="FX_Density" xml:space="preserve"><value>线数密度</value></data>
+  <data name="FX_InnerRadius" xml:space="preserve"><value>中心留白半径</value></data>
+  <data name="FX_Sharpness" xml:space="preserve"><value>锐利度</value></data>
+  <data name="FX_HalftoneMono" xml:space="preserve"><value>日漫黑白网点</value></data>
+  <data name="FX_HalftoneCmyk" xml:space="preserve"><value>美漫 CMYK 波普</value></data>
+  <data name="FX_DotSize" xml:space="preserve"><value>网点大小</value></data>
+  <data name="FX_Contrast" xml:space="preserve"><value>对比度</value></data>
+  <data name="FX_PaperColor" xml:space="preserve"><value>纸张底色</value></data>
+  <data name="FX_ColorBleed" xml:space="preserve"><value>色度偏移</value></data>
+  <data name="FX_TrackingNoise" xml:space="preserve"><value>磁带追踪干扰</value></data>
+  <data name="FX_Curvature" xml:space="preserve"><value>CRT 曲面畸变</value></data>
+  <data name="FX_Noise" xml:space="preserve"><value>磁带噪点</value></data>
+  <data name="FX_Samples" xml:space="preserve"><value>采样精度</value></data>
+  <data name="ME_SearchPlaceholder" xml:space="preserve"><value>搜索特效与漫剪预设…</value></data>
+  <data name="ME_CatAll" xml:space="preserve"><value>全部</value></data>
+  <data name="ME_CatPresets" xml:space="preserve"><value>漫剪预设</value></data>
+  <data name="ME_CatVfx" xml:space="preserve"><value>画面特效</value></data>
+  <data name="ME_CatMotion" xml:space="preserve"><value>动效</value></data>
+  <data name="ME_CatStyles" xml:space="preserve"><value>样式</value></data>
+  <data name="ME_BeatZoomPump" xml:space="preserve"><value>踩点镜头泵动</value></data>
+  <data name="ME_BeatZoomPumpHint" xml:space="preserve"><value>一键按节拍生成猛推缩放回弹曲线，瞬间拉满 AMV 踩点感。</value></data>
+  <data name="ME_DetectBeats" xml:space="preserve"><value>音频自动踩点（WAV）</value></data>
+  <data name="ME_DetectBeatsHint" xml:space="preserve"><value>选择 WAV 音乐自动识别重鼓点与 Drop，并直接给当前图层打上踩点泵动。</value></data>
+  <data name="ME_NoBeatsFound" xml:space="preserve"><value>未在所选 WAV 音频中检测到明显鼓点。</value></data>
+  <data name="ME_BeatsApplied" xml:space="preserve"><value>已为当前图层自动同步 {0} 个鼓点（含 {1} 个重 Drop）。</value></data>
+  <data name="ME_BeatSyncWav" xml:space="preserve"><value>音频踩点同步（WAV）…</value></data>
+  <data name="ME_BeatSyncWavHint" xml:space="preserve"><value>选择 WAV 音乐、调整冲击强度，让每个鼓点都给图层打上冲击动画。</value></data>
+  <data name="ME_BeatSyncTitle" xml:space="preserve"><value>音频踩点同步</value></data>
+  <data name="ME_BeatSyncIntro" xml:space="preserve"><value>在检测到的每个鼓点上，为当前图层写入一条缓出缩放冲击，强拍再叠加柔和的红色闪光。整段动画只算一步撤销。</value></data>
+  <data name="ME_BeatSyncFile" xml:space="preserve"><value>音频：{0}</value></data>
+  <data name="ME_BeatSyncSensitivity" xml:space="preserve"><value>灵敏度</value></data>
+  <data name="ME_BeatSyncPunch" xml:space="preserve"><value>冲击缩放</value></data>
+  <data name="ME_BeatSyncFlash" xml:space="preserve"><value>强拍闪光</value></data>
+  <data name="ME_BeatSyncHint" xml:space="preserve"><value>灵敏度 1.0–8.0 越大，只保留越强的鼓点；冲击缩放 1.00–2.00 是每次鼓点的峰值放大。</value></data>
+  <data name="ME_BeatSyncApply" xml:space="preserve"><value>开始踩点</value></data>
+  <data name="ME_BeatSyncNoBeats" xml:space="preserve"><value>未在该 WAV 中检测到鼓点，可尝试调低灵敏度或换一首曲子。</value></data>
+  <data name="ME_BeatSyncApplied" xml:space="preserve"><value>已在当前图层同步 {0} 个鼓点，速度约 {1:0.#} BPM。</value></data>
+  <data name="ME_BeatSyncAppliedNoTempo" xml:space="preserve"><value>已在当前图层同步 {0} 个鼓点；音频过短，无法估算 BPM。</value></data>
+  <data name="ME_BeatSyncFailed" xml:space="preserve"><value>无法为当前图层同步节拍。</value></data>
+  <data name="ME_ComicTitleCard" xml:space="preserve"><value>漫画大字卡</value></data>
+  <data name="ME_ComicTitleCardHint" xml:space="preserve"><value>黑红高反差图形底带 + 粗体冲击主标题与细红分割线，彻底告别白字看不清。</value></data>
+  <data name="ME_CrimsonNoir" xml:space="preserve"><value>绯红暗调漫风</value></data>
+  <data name="ME_CrimsonNoirHint" xml:space="preserve"><value>一键统一成死黑 + 漫画正红高对比色调，直出原版 MV 质感。</value></data>
+  <data name="FX_InkOutlineMenu.Text" xml:space="preserve"><value>漫画贴纸描边</value></data>
+  <data name="FX_FilmBurnMenu.Text" xml:space="preserve"><value>胶片灼烧漏光</value></data>
+  <data name="FX_PixelSortMenu.Text" xml:space="preserve"><value>赛博像素拉伸</value></data>
+  <data name="FX_SplitScreenMenu.Text" xml:space="preserve"><value>漫画斜切分屏</value></data>
+  <data name="Raw_Adjustment_InkOutline" xml:space="preserve"><value>漫画贴纸描边</value></data>
+  <data name="Raw_Adjustment_FilmBurn" xml:space="preserve"><value>胶片灼烧漏光</value></data>
+  <data name="Raw_Adjustment_PixelSort" xml:space="preserve"><value>赛博像素拉伸</value></data>
+  <data name="Raw_Adjustment_SplitScreen" xml:space="preserve"><value>漫画斜切分屏</value></data>
+  <data name="ME_InkOutlineHint" xml:space="preserve"><value>直接给任意透明抠图图层生成原版 MV 同款钴蓝/正红/纯白漫画粗描边。</value></data>
+  <data name="ME_FilmBurnHint" xml:space="preserve"><value>电影感绯红/琥珀胶片灼烧漏光转场，滤色叠加不发灰。</value></data>
+  <data name="ME_PixelSortHint" xml:space="preserve"><value>按亮度阈值做水平或垂直像素拉伸排序，直出赛博故障质感。</value></data>
+  <data name="ME_SplitScreenHint" xml:space="preserve"><value>一键生成 2 格或 3 格斜切漫画分屏分割线与绯红内描边。</value></data>
+  <data name="FX_OuterOnly" xml:space="preserve"><value>仅外轮廓描边</value></data>
+  <data name="FX_Vertical" xml:space="preserve"><value>垂直方向</value></data>
+  <data name="FX_ParticleSystemMenu.Text" xml:space="preserve"><value>3D 复杂粒子系统</value></data>
+  <data name="Raw_Adjustment_ParticleSystem" xml:space="preserve"><value>3D 复杂粒子系统</value></data>
+  <data name="ME_ParticleSystemHint" xml:space="preserve"><value>对标 AE 3D 透视粒子引擎：余烬、飞雪、樱花、电火花、星海穿梭、暴雨、魔法光尘、彩带。</value></data>
+  <data name="FX_ParticlePreset" xml:space="preserve"><value>粒子预设</value></data>
+  <data name="FX_ParticleCount" xml:space="preserve"><value>粒子数量</value></data>
+  <data name="FX_ParticleSize" xml:space="preserve"><value>粒子尺寸</value></data>
+  <data name="FX_Gravity" xml:space="preserve"><value>重力加速度</value></data>
+  <data name="FX_Turbulence" xml:space="preserve"><value>湍流扰动</value></data>
+  <data name="FX_Wind" xml:space="preserve"><value>风力偏移</value></data>
+  <data name="FX_Depth3D" xml:space="preserve"><value>3D 景深与虚化</value></data>
+  <data name="FX_Glow" xml:space="preserve"><value>发光叠加</value></data>
+  <data name="FX_MotionStreak" xml:space="preserve"><value>速度拖尾</value></data>
+  <data name="FX_SecondaryTint" xml:space="preserve"><value>渐变辅色</value></data>
+  <data name="ME_Cat3D" xml:space="preserve"><value>3D与转场</value></data>
+  <data name="ME_3DDollyPush" xml:space="preserve"><value>3D 摄像机推镜景深</value></data>
+  <data name="ME_3DDollyPushHint" xml:space="preserve"><value>按图层 Z 轴深度自动计算针孔透视视差推镜与前后景高斯虚化。</value></data>
+  <data name="ME_3DCameraOrbit" xml:space="preserve"><value>3D 摄像机环绕运镜</value></data>
+  <data name="ME_3DCameraOrbitHint" xml:space="preserve"><value>围绕焦点平面做平滑 3D 弧线环绕，前后景反向视差流动。</value></data>
+  <data name="ME_3DWhipTilt" xml:space="preserve"><value>3D 荷兰角甩镜重击</value></data>
+  <data name="ME_3DWhipTiltHint" xml:space="preserve"><value>在当前播放头生成带景深视差的 3D 倾斜甩镜与 Z 轴冲击推镜。</value></data>
+  <data name="ME_3DCardFlip" xml:space="preserve"><value>3D 卡片翻转</value></data>
+  <data name="ME_3DCardFlipHint" xml:space="preserve"><value>为当前图层一键生成 180° 透视压缩翻转动画。</value></data>
+  <data name="ME_TransGlitch" xml:space="preserve"><value>故障斩击转场</value></data>
+  <data name="ME_TransGlitchHint" xml:space="preserve"><value>在当前播放头一键生成 RGB 错位扫描线故障切割转场。</value></data>
+  <data name="ME_TransFilmBurn" xml:space="preserve"><value>胶片灼烧转场</value></data>
+  <data name="ME_TransFilmBurnHint" xml:space="preserve"><value>在当前播放头生成电影级绯红琥珀漏光灼烧转场。</value></data>
+  <data name="ME_TransShutter" xml:space="preserve"><value>漫画黑条百叶转场</value></data>
+  <data name="ME_TransShutterHint" xml:space="preserve"><value>斜向漫画黑条在切点极速扫过并弹开。</value></data>
+  <data name="ME_TransZoom" xml:space="preserve"><value>径向冲击缩放转场</value></data>
+  <data name="ME_TransZoomHint" xml:space="preserve"><value>径向色散缩放模糊在切点瞬间爆发回弹。</value></data>
+  <data name="ME_CatGrades" xml:space="preserve"><value>电影调色</value></data>
+  <data name="ME_LowerThird" xml:space="preserve"><value>新闻/字幕条 (Lower Third)</value></data>
+  <data name="ME_LowerThirdHint" xml:space="preserve"><value>左下角弹性滑入主副标题字幕条，自带过冲缓动与自然淡出。</value></data>
+  <data name="ME_ComicCallout" xml:space="preserve"><value>漫画拟声冲击字</value></data>
+  <data name="ME_ComicCalloutHint" xml:space="preserve"><value>倾斜漫画重击大字，自带缩放砸屏、镜头震动与外描边。</value></data>
+  <data name="ME_Typewriter" xml:space="preserve"><value>电影打字机标题</value></data>
+  <data name="ME_TypewriterHint" xml:space="preserve"><value>电影感清晰入场标题与微距水平飘移运镜。</value></data>
+  <data name="ME_CinemaSpeedFlow" xml:space="preserve"><value>AE 指数级丝滑变速</value></data>
+  <data name="ME_CinemaSpeedFlowHint" xml:space="preserve"><value>极速刹停入场 + 中段 3D 慢动作悬浮 + 指数级加速无缝衔接下个镜头。</value></data>
+  <data name="ME_CinemaScopeFinish" xml:space="preserve"><value>2.39:1 电影宽银幕精修</value></data>
+  <data name="ME_CinemaScopeFinishHint" xml:space="preserve"><value>一键套用 2.39:1 上下黑边、35mm 电影胶片颗粒与克制高光溢光。</value></data>
+  <data name="ME_CrimsonEyeGlint" xml:space="preserve"><value>绯红双目微光</value></data>
+  <data name="ME_CrimsonEyeGlintHint" xml:space="preserve"><value>克制精准的小半径红眼闪光脉冲，不糊白不光污染。</value></data>
+  <data name="ME_CatGraphicNovel" xml:space="preserve"><value>漫画</value></data>
+  <data name="ME_SectionGraphicNovel" xml:space="preserve"><value>漫画 / MV 特效</value></data>
+  <data name="ME_GN_StarVoid" xml:space="preserve"><value>星芒虚空爆闪</value></data>
+  <data name="ME_GN_StarVoidHint" xml:space="preserve"><value>纯黑虚空中孤星由钴蓝压低为血红，随后七道条纹星芒四射爆破。</value></data>
+  <data name="ME_GN_SunburstFloor" xml:space="preserve"><value>透视放射地平线</value></data>
+  <data name="ME_GN_SunburstFloorHint" xml:space="preserve"><value>由上方地平线消失点放射的红白 3D 放射光地面，主体立于顶点。</value></data>
+  <data name="ME_GN_SlantedBars" xml:space="preserve"><value>斜切绯红压边</value></data>
+  <data name="ME_GN_SlantedBarsHint" xml:space="preserve"><value>上下反向斜角的绯红压边条，随节拍猛然向内砸入。</value></data>
+  <data name="ME_GN_StripeBackdrop" xml:space="preserve"><value>绯红条纹背景板</value></data>
+  <data name="ME_GN_StripeBackdropHint" xml:space="preserve"><value>巨大倾斜的绯红与纸白百叶柱，在主体后方横扫而过。</value></data>
+  <data name="ME_GN_CrimsonFlood" xml:space="preserve"><value>绯红剪影血潮</value></data>
+  <data name="ME_GN_CrimsonFloodHint" xml:space="preserve"><value>暗场中绯红光晕脉冲膨胀，炸开为满屏血红洪水。</value></data>
+  <data name="ME_GN_TitleCard3D" xml:space="preserve"><value>3D 透视冲击标题</value></data>
+  <data name="ME_GN_TitleCard3DHint" xml:space="preserve"><value>倾斜绯红冲击标题以真实 3D 旋转砸入纯黑画面。</value></data>
+  <data name="ME_GN_TitleText" xml:space="preserve"><value>漫画质感</value></data>
+  <data name="ME_GN_LightningSplit" xml:space="preserve"><value>锯齿闪电分割</value></data>
+  <data name="ME_GN_LightningSplitHint" xml:space="preserve"><value>锐利绯红闪电裂隙将暗影黑与刺目白一分为二。</value></data>
+  <data name="ME_GN_DualLaserEyes" xml:space="preserve"><value>双目激光</value></data>
+  <data name="ME_GN_DualLaserEyesHint" xml:space="preserve"><value>同步绯红激光眼闪，带横向变形光斑且不糊白画面。</value></data>
+  <data name="ME_GN_SweepWipe" xml:space="preserve"><value>前景扫档转场</value></data>
+  <data name="ME_GN_SweepWipeHint" xml:space="preserve"><value>三重羽化暗色烟幕扫过剪切点，形成硬朗的前景转场。</value></data>
+  <data name="ME_GN_PopCutout" xml:space="preserve"><value>波普贴纸抠像</value></data>
+  <data name="ME_GN_PopCutoutHint" xml:space="preserve"><value>把选中图层转为高对比墨线贴纸，钴蓝描边压在巨型绯红星上。</value></data>
+  <data name="ME_GN_SilhouetteFlip" xml:space="preserve"><value>剪影翻转</value></data>
+  <data name="ME_GN_SilhouetteFlipHint" xml:space="preserve"><value>选中图层翻转为带色散描边的剪影，衬于发光绯红深渊之前。</value></data>
+  <data name="ME_GN_Vignette" xml:space="preserve"><value>戏剧暗角</value></data>
+  <data name="ME_GN_VignetteHint" xml:space="preserve"><value>缓慢收紧画面的暗角压力，把视觉焦点压向主体。</value></data>
+  <data name="ME_GN_Refused" xml:space="preserve"><value>播放头处空间不足，无法应用该预设。请移动播放头后重试。</value></data>
+  <data name="ME_GN_NeedCutout" xml:space="preserve"><value>请先选中一个图像图层：该卡片需要从该图层抠出漫画底板。</value></data>
+  <data name="S_GN_Applied" xml:space="preserve"><value>已应用 {0}（单步撤销）。</value></data>
+  <data name="Dlg_ExportMp4" xml:space="preserve"><value>导出动态模糊 MP4</value></data>
+  <data name="VN_Summary" xml:space="preserve"><value>{0} × {1} · 时间线 {2:0.0} 秒 / {3} fps → {5} fps 共 {4} 帧</value></data>
+  <data name="VN_Fps" xml:space="preserve"><value>帧率</value></data>
+  <data name="VN_Shutter" xml:space="preserve"><value>快门角度</value></data>
+  <data name="VN_ShutterReadout" xml:space="preserve"><value>{0:0}°</value></data>
+  <data name="VN_ShutterHint" xml:space="preserve"><value>0° 关闭动态模糊。采样数越多，模糊越平滑，渲染也越慢。</value></data>
+  <data name="VN_Samples" xml:space="preserve"><value>动态模糊采样数</value></data>
+  <data name="VN_Quality" xml:space="preserve"><value>画质预设</value></data>
+  <data name="VN_QualityUltra" xml:space="preserve"><value>超高质量（CRF 15）</value></data>
+  <data name="VN_QualityHigh" xml:space="preserve"><value>高质量（CRF 17）</value></data>
+  <data name="VN_QualityBalanced" xml:space="preserve"><value>均衡（CRF 20）</value></data>
+  <data name="VN_QualityHint" xml:space="preserve"><value>CRF 越小，保留的细节越多，文件也越大。</value></data>
+  <data name="VN_Soundtrack" xml:space="preserve"><value>音轨</value></data>
+  <data name="VN_AudioNone" xml:space="preserve"><value>无音轨</value></data>
+  <data name="VN_ChooseAudio" xml:space="preserve"><value>选择音频…</value></data>
+  <data name="VN_ClearAudio" xml:space="preserve"><value>清除</value></data>
+  <data name="VN_AudioHint" xml:space="preserve"><value>支持 WAV、MP3、AAC。默认使用时间线自带音轨；点击清除则导出无声视频。</value></data>
+  <data name="VN_AudioMissing" xml:space="preserve"><value>该文件没有本地副本，请选择本地文件夹中的文件。</value></data>
+  <data name="VN_AudioFailed" xml:space="preserve"><value>无法使用该音频文件。</value></data>
+  <data name="VN_FfmpegTitle" xml:space="preserve"><value>未找到 ffmpeg</value></data>
+  <data name="VN_FfmpegMissing" xml:space="preserve"><value>编码需要 PATH 中的 ffmpeg，请先安装再导出。</value></data>
+  <data name="VN_Hint" xml:space="preserve"><value>按所选帧率渲染整条时间线并叠加快门角度动态模糊，然后混流音轨。需要 PATH 中可用的 ffmpeg。</value></data>
+  <data name="VN_ProgressTitle" xml:space="preserve"><value>正在导出 MP4</value></data>
+  <data name="VN_ProgressTarget" xml:space="preserve"><value>{0} · {1} fps</value></data>
+  <data name="VN_ProgressStarting" xml:space="preserve"><value>正在准备渲染…</value></data>
+  <data name="VN_ProgressFrames" xml:space="preserve"><value>第 {0} / {1} 帧</value></data>
+  <data name="VN_ProgressThroughput" xml:space="preserve"><value>{0:0.0} fps</value></data>
+  <data name="VN_ProgressElapsed" xml:space="preserve"><value>已用 {0}</value></data>
+  <data name="VN_StageEncoding" xml:space="preserve"><value>正在渲染帧</value></data>
+  <data name="VN_StageMuxing" xml:space="preserve"><value>正在混流音轨</value></data>
+  <data name="VN_StageCompleted" xml:space="preserve"><value>即将完成</value></data>
+  <data name="VN_Cancelling" xml:space="preserve"><value>正在取消…</value></data>
+  <data name="VN_CancellingStage" xml:space="preserve"><value>等待当前帧处理完成后停止…</value></data>
+  <data name="S_Mp4NoTimeline" xml:space="preserve"><value>该项目还没有时间线。请先设置动画时长与帧率。</value></data>
+  <data name="S_Mp4Exporting" xml:space="preserve"><value>正在渲染 {0} fps MP4 至 {1}…</value></data>
+  <data name="S_Mp4Progress" xml:space="preserve"><value>正在渲染 MP4：{0}/{1} 帧（{2}%）。</value></data>
+  <data name="S_Mp4Exported" xml:space="preserve"><value>已导出 {0} 帧（{1} fps）至 {2}，耗时 {3:0.0} 秒（{4:0.0} MB）。</value></data>
+  <data name="S_Mp4Cancelled" xml:space="preserve"><value>视频导出已取消，未写入文件。</value></data>
+  <data name="S_Mp4Failed" xml:space="preserve"><value>无法导出 MP4。</value></data>
+  <data name="PT_SectionToolkit" xml:space="preserve"><value>专业工具集</value></data>
+  <data name="PT_HealthAudit" xml:space="preserve"><value>工程健康体检</value></data>
+  <data name="PT_HealthAuditHint" xml:space="preserve"><value>为当前工程打分、列出隐患，并可一键修复可安全修复的问题。</value></data>
+  <data name="PT_HealthScoreLabel" xml:space="preserve"><value>健康分（0–100）</value></data>
+  <data name="PT_HealthGradeHealthy" xml:space="preserve"><value>健康</value></data>
+  <data name="PT_HealthGradeFair" xml:space="preserve"><value>一般</value></data>
+  <data name="PT_HealthGradePoor" xml:space="preserve"><value>较差</value></data>
+  <data name="PT_HealthMemory" xml:space="preserve"><value>估算内存占用：{0}</value></data>
+  <data name="PT_HealthCounts" xml:space="preserve"><value>{0} 个图层 · {1} 个关键帧</value></data>
+  <data name="PT_HealthIssues" xml:space="preserve"><value>问题清单（{0}）</value></data>
+  <data name="PT_HealthClean" xml:space="preserve"><value>未发现问题，工程可以直接渲染。</value></data>
+  <data name="PT_HealthError" xml:space="preserve"><value>错误</value></data>
+  <data name="PT_HealthWarning" xml:space="preserve"><value>警告</value></data>
+  <data name="PT_HealthInfo" xml:space="preserve"><value>提示</value></data>
+  <data name="PT_HealthAutoFixable" xml:space="preserve"><value>可自动修复</value></data>
+  <data name="PT_HealthFix" xml:space="preserve"><value>自动修复安全问题</value></data>
+  <data name="PT_HealthFixHint" xml:space="preserve"><value>其中 {0} 项可在不改变任何可见像素的前提下自动修复。</value></data>
+  <data name="PT_HealthFixNone" xml:space="preserve"><value>当前没有可自动修复的问题，其余发现需要人工决定如何处理。</value></data>
+  <data name="PT_HealthFixed" xml:space="preserve"><value>自动修复已处理 {0} 项问题，健康分现为 {1}。</value></data>
+  <data name="PT_HealthNothingFixed" xml:space="preserve"><value>没有需要修复的问题。</value></data>
+  <data name="PT_HealthClose" xml:space="preserve"><value>关闭</value></data>
+  <data name="PT_ImpactShake" xml:space="preserve"><value>冲击震屏</value></data>
+  <data name="PT_ImpactShakeHint" xml:space="preserve"><value>在播放头处重重砸下，并在最后一帧精确归位。</value></data>
+  <data name="PT_RgbSplit" xml:space="preserve"><value>RGB 色散撕裂</value></data>
+  <data name="PT_RgbSplitHint" xml:space="preserve"><value>剪辑点处红青通道反向撕裂，随后回弹归位。</value></data>
+  <data name="PT_InkSplatter" xml:space="preserve"><value>泼墨擦拭转场</value></data>
+  <data name="PT_InkSplatterHint" xml:space="preserve"><value>绯红墨幕带着毛边飞溅扫过剪辑点。</value></data>
+  <data name="PT_RadialSpeedLines" xml:space="preserve"><value>放射集中线</value></data>
+  <data name="PT_RadialSpeedLinesHint" xml:space="preserve"><value>动作背后的日漫集中爆发线，带轻微旋转闪烁。</value></data>
+  <data name="PT_ComicPanelGrid" xml:space="preserve"><value>漫画分格</value></data>
+  <data name="PT_ComicPanelGridHint" xml:space="preserve"><value>黑色漫画分格线把画面切成 2x2 四格，带手绘倾斜。</value></data>
+  <data name="PT_NeedProject" xml:space="preserve"><value>请先打开一个工程。</value></data>
+  <data name="PT_NeedLayer" xml:space="preserve"><value>请先选中未锁定的图像图层。</value></data>
+  <data name="PT_Refused" xml:space="preserve"><value>播放头处空间不足，无法应用该操作。请移动播放头后重试。</value></data>
+  <data name="PT_StatusShakeApplied" xml:space="preserve"><value>已在第 {0} 帧应用冲击震屏。</value></data>
+  <data name="PT_StatusRgbApplied" xml:space="preserve"><value>已在第 {0} 帧应用 RGB 色散撕裂。</value></data>
+  <data name="PT_StatusInkApplied" xml:space="preserve"><value>已在第 {0} 帧应用泼墨擦拭转场。</value></data>
+  <data name="PT_StatusRadialApplied" xml:space="preserve"><value>已在第 {0}–{1} 帧加入放射集中线。</value></data>
+  <data name="PT_StatusPanelApplied" xml:space="preserve"><value>已在第 {0}–{1} 帧加入漫画分格。</value></data>
+  <data name="CS_SectionCinema" xml:space="preserve"><value>电影套件</value></data>
+  <data name="CS_Lut" xml:space="preserve"><value>电影 LUT 调色…</value></data>
+  <data name="CS_LutHint" xml:space="preserve"><value>六套烘焙好的电影调色，也可导入标准 .cube 文件，叠加到图层副本上。</value></data>
+  <data name="CS_Streak" xml:space="preserve"><value>宽银幕变形镜头眩光</value></data>
+  <data name="CS_StreakHint" xml:space="preserve"><value>电影宽银幕横向拉丝：白色核心、绯红内带、青蓝色光晕。</value></data>
+  <data name="CS_Leak" xml:space="preserve"><value>棱镜漏光</value></data>
+  <data name="CS_LeakHint" xml:space="preserve"><value>从画面一侧渗入的橙色至青色胶片边缘漏光。</value></data>
+  <data name="CS_ContactSheet" xml:space="preserve"><value>导出分镜接触表（PNG）…</value></data>
+  <data name="CS_ContactSheetHint" xml:space="preserve"><value>把当前时间轴均分 12 帧，排成一张 4 × 3 的验收表。</value></data>
+  <data name="CS_LutTitle" xml:space="preserve"><value>电影 LUT 调色</value></data>
+  <data name="CS_LutIntro" xml:space="preserve"><value>对选中图层的副本调色，原图层像素完整保留。</value></data>
+  <data name="CS_LutTarget" xml:space="preserve"><value>调色对象：{0}</value></data>
+  <data name="CS_LutBuiltIn" xml:space="preserve"><value>内置调色</value></data>
+  <data name="CS_LutExternal" xml:space="preserve"><value>外部 .cube 文件</value></data>
+  <data name="CS_LutPreset" xml:space="preserve"><value>电影调色</value></data>
+  <data name="CS_LutBrowse" xml:space="preserve"><value>浏览…</value></data>
+  <data name="CS_LutNoExternal" xml:space="preserve"><value>尚未选择 .cube 文件。</value></data>
+  <data name="CS_LutCubeLoaded" xml:space="preserve"><value>{0} — {1}³ 个节点</value></data>
+  <data name="CS_LutCubeInvalid" xml:space="preserve"><value>无法读取该 .cube 文件：{0}</value></data>
+  <data name="CS_LutStrength" xml:space="preserve"><value>强度</value></data>
+  <data name="CS_LutApply" xml:space="preserve"><value>应用调色</value></data>
+  <data name="CS_LutHintUndo" xml:space="preserve"><value>调色副本落在图层正上方，整个调色只算一步撤销。</value></data>
+  <data name="CS_LutApplied" xml:space="preserve"><value>已按 {1}% 强度应用 {0}。</value></data>
+  <data name="CS_LutFailed" xml:space="preserve"><value>无法应用该电影 LUT。</value></data>
+  <data name="CS_LutNeedFile" xml:space="preserve"><value>请先选择 .cube 文件，或切回内置调色。</value></data>
+  <data name="CS_NeedProject" xml:space="preserve"><value>请先打开一个工程。</value></data>
+  <data name="CS_NeedLayer" xml:space="preserve"><value>请先选中未锁定、带像素的栅格图层。</value></data>
+  <data name="CS_Refused" xml:space="preserve"><value>当前无处安放该效果，请检查图层、画布与像素预算。</value></data>
+  <data name="CS_StreakApplied" xml:space="preserve"><value>已在第 {0}–{1} 帧加入变形镜头眩光。</value></data>
+  <data name="CS_LeakApplied" xml:space="preserve"><value>已在第 {0}–{1} 帧加入棱镜漏光。</value></data>
+  <data name="CS_NeedTimeline" xml:space="preserve"><value>该工程尚无时间轴，请先设置动画时长与帧率。</value></data>
+  <data name="CS_ContactSheetExporting" xml:space="preserve"><value>正在生成 {0} × {1} 分镜接触表…</value></data>
+  <data name="CS_ContactSheetExported" xml:space="preserve"><value>接触表已写入 {0}。</value></data>
+  <data name="CS_ContactSheetFailed" xml:space="preserve"><value>无法导出分镜接触表。</value></data>
+  <data name="SE_SectionStyleExpr" xml:space="preserve"><value>大片风格与表达式</value></data>
+  <data name="SE_StyleBundle" xml:space="preserve"><value>大片风格套装…</value></data>
+  <data name="SE_StyleBundleHint" xml:space="preserve"><value>五套一键大片风格：电影调色、光学光晕、35mm 颗粒、暗角与可选 2.39:1 黑边。</value></data>
+  <data name="SE_Expression" xml:space="preserve"><value>AE 表达式…</value></data>
+  <data name="SE_ExpressionHint" xml:space="preserve"><value>把抖动、弹跳下落、钟摆或 BPM 脉冲烘焙成选中图层的真实关键帧。</value></data>
+  <data name="SE_StyleTitle" xml:space="preserve"><value>大片风格套装</value></data>
+  <data name="SE_StyleIntro" xml:space="preserve"><value>用一套大片风格铺满整条时间轴。每一行仍可编辑，整套只占一步撤销。</value></data>
+  <data name="SE_StyleWindow" xml:space="preserve"><value>作用于第 {0}–{1} 帧。</value></data>
+  <data name="SE_StylePreset" xml:space="preserve"><value>风格套装</value></data>
+  <data name="SE_StyleLetterbox" xml:space="preserve"><value>添加 2.39:1 影院黑边</value></data>
+  <data name="SE_StyleBars" xml:space="preserve"><value>上下各 {0} 像素黑边，把画面收束到 2.39:1。</value></data>
+  <data name="SE_StyleNoBars" xml:space="preserve"><value>当前画布已是 2.39:1 或更宽，无需黑边。</value></data>
+  <data name="SE_StyleIntensity" xml:space="preserve"><value>强度</value></data>
+  <data name="SE_StyleHintUndo" xml:space="preserve"><value>套装落在所有图层之上，调色覆盖整幅画面，只产生一步撤销。</value></data>
+  <data name="SE_StyleApply" xml:space="preserve"><value>应用套装</value></data>
+  <data name="SE_StyleApplied" xml:space="preserve"><value>已在第 {2}–{3} 帧以 {1}% 强度应用 {0}。</value></data>
+  <data name="SE_StyleFailed" xml:space="preserve"><value>无法应用该风格套装。</value></data>
+  <data name="SE_NeedProject" xml:space="preserve"><value>请先打开工程。</value></data>
+  <data name="SE_Refused" xml:space="preserve"><value>该效果无法放入当前文档，请检查图层、画布、图层数量与像素预算。</value></data>
+  <data name="SE_ExprTitle" xml:space="preserve"><value>AE 表达式</value></data>
+  <data name="SE_ExprIntro" xml:space="preserve"><value>把 After Effects 表达式烘焙成选中图层的普通关键帧：工程随后无需任何表达式引擎即可播放、拖动、导出与撤销。</value></data>
+  <data name="SE_ExprTarget" xml:space="preserve"><value>图层：{0}</value></data>
+  <data name="SE_ExprKind" xml:space="preserve"><value>表达式</value></data>
+  <data name="SE_ExprWiggle" xml:space="preserve"><value>抖动</value></data>
+  <data name="SE_ExprWiggleHint" xml:space="preserve"><value>wiggle(频率, 幅度)：在位置 X、Y 上叠加带种子的手持抖动。</value></data>
+  <data name="SE_ExprBounce" xml:space="preserve"><value>弹跳下落</value></data>
+  <data name="SE_ExprBounceHint" xml:space="preserve"><value>带衰减回弹的重力下落，最终停在位置 Y。</value></data>
+  <data name="SE_ExprPendulum" xml:space="preserve"><value>钟摆</value></data>
+  <data name="SE_ExprPendulumHint" xml:space="preserve"><value>带阻尼的摆动，最后回到原旋转角度。</value></data>
+  <data name="SE_ExprPulse" xml:space="preserve"><value>BPM 脉冲</value></data>
+  <data name="SE_ExprPulseHint" xml:space="preserve"><value>按节拍在缩放 X、Y 上打出脉冲。</value></data>
+  <data name="SE_ExprFrequency" xml:space="preserve"><value>频率（Hz）</value></data>
+  <data name="SE_ExprAmplitude" xml:space="preserve"><value>幅度（像素）</value></data>
+  <data name="SE_ExprSpan" xml:space="preserve"><value>长度（帧）</value></data>
+  <data name="SE_ExprDropHeight" xml:space="preserve"><value>下落高度（像素）</value></data>
+  <data name="SE_ExprElasticity" xml:space="preserve"><value>弹性（%）</value></data>
+  <data name="SE_ExprAngle" xml:space="preserve"><value>角度（度）</value></data>
+  <data name="SE_ExprDamping" xml:space="preserve"><value>阻尼</value></data>
+  <data name="SE_ExprBpm" xml:space="preserve"><value>速度（BPM）</value></data>
+  <data name="SE_ExprPunch" xml:space="preserve"><value>冲击（%）</value></data>
+  <data name="SE_ExprRange" xml:space="preserve"><value>烘焙第 {0}–{1} 帧。</value></data>
+  <data name="SE_ExprHintUndo" xml:space="preserve"><value>逐帧写入关键帧，整次烘焙只占一步撤销。</value></data>
+  <data name="SE_ExprHintWiggle" xml:space="preserve"><value>逐帧写入关键帧；位置 X 与 Y 各占一步撤销。</value></data>
+  <data name="SE_ExprApply" xml:space="preserve"><value>烘焙表达式</value></data>
+  <data name="SE_ExprApplied" xml:space="preserve"><value>已在第 {1}–{2} 帧烘焙 {0}。</value></data>
+  <data name="SE_ExprNeedLayer" xml:space="preserve"><value>请先选中一个可绘制图层或文字图层。</value></data>
+  <data name="SE_ExprFailed" xml:space="preserve"><value>无法烘焙该表达式。</value></data>
+  <data name="SE_ExprPartial" xml:space="preserve"><value>位置 X 已烘焙，但位置 Y 被拒绝，通常是关键帧预算已满。</value></data>
+  <data name="SE_ExprRefused" xml:space="preserve"><value>该表达式在这个图层上被拒绝：文件夹与调整层无法承载它。</value></data>
+  <data name="RR_ReframeAspect" xml:space="preserve"><value>一键横竖屏重构图</value></data>
+  <data name="RR_ReframeAspectHint" xml:space="preserve"><value>一次撤销即可把整段剪辑重构成 9:16 竖屏、1:1 方形、16:9 或 2.39:1 画幅。</value></data>
+  <data name="RR_Retime" xml:space="preserve"><value>帧率转换 / 全局变速</value></data>
+  <data name="RR_RetimeHint" xml:space="preserve"><value>转换 24、30、60、120 fps，或以 0.5× 至 2× 缩放整条时间线，而不丢失时序。</value></data>
+  <data name="RR_ReframeTitle" xml:space="preserve"><value>一键横竖屏重构图</value></data>
+  <data name="RR_ReframeIntro" xml:space="preserve"><value>把整段剪辑移到另一种画幅。每个图层、放置的蒙版、参考线与位置关键帧都经过同一次统一画布变换，重构结果作为一次撤销步骤落地。</value></data>
+  <data name="RR_ReframeCurrent" xml:space="preserve"><value>当前画幅：{0} × {1} 像素。</value></data>
+  <data name="RR_FramePreset" xml:space="preserve"><value>目标画幅</value></data>
+  <data name="RR_PresetFormat" xml:space="preserve"><value>{0} {1} — {2} × {3}</value></data>
+  <data name="RR_PresetVertical" xml:space="preserve"><value>竖屏</value></data>
+  <data name="RR_PresetSquare" xml:space="preserve"><value>方形</value></data>
+  <data name="RR_PresetWidescreen" xml:space="preserve"><value>横屏</value></data>
+  <data name="RR_PresetCinema" xml:space="preserve"><value>宽银幕</value></data>
+  <data name="RR_PresetHint" xml:space="preserve"><value>9:16 是抖音、TikTok、Reels 与 Shorts 的竖屏短视频画幅；1:1 是方形信息流与专辑封面画幅；16:9 是通常的横屏剪辑画幅；2.39:1 是宽银幕。</value></data>
+  <data name="RR_FitMode" xml:space="preserve"><value>画面如何适配画幅</value></data>
+  <data name="RR_FitCover" xml:space="preserve"><value>填满并裁切：铺满画幅，裁掉溢出部分</value></data>
+  <data name="RR_FitBlur" xml:space="preserve"><value>完整适配并加模糊背景：保留整幅画面</value></data>
+  <data name="RR_FitHint" xml:space="preserve"><value>重构从不拉伸像素。填满会裁掉溢出部分；完整适配保留整幅画面，并在留白处铺一层柔化、压暗的合成副本。</value></data>
+  <data name="RR_ReframeTarget" xml:space="preserve"><value>新画幅：{0} × {1} 像素。</value></data>
+  <data name="RR_ReframeApply" xml:space="preserve"><value>重构</value></data>
+  <data name="RR_ReframeUnchanged" xml:space="preserve"><value>这个项目已经是 {0} × {1} 画幅，没有写入任何内容。</value></data>
+  <data name="RR_ReframeApplied" xml:space="preserve"><value>已从 {0} × {1} 重构为 {2} × {3}：移动了 {4} 个图层、{5} 个放置蒙版、{6} 条参考线与 {7} 个位置关键帧。</value></data>
+  <data name="RR_ReframeAppliedBackdrop" xml:space="preserve"><value>已从 {0} × {1} 重构为 {2} × {3}：移动了 {4} 个图层、{5} 个放置蒙版、{6} 条参考线与 {7} 个位置关键帧，并新增了模糊背景。</value></data>
+  <data name="RR_ReframeFailed" xml:space="preserve"><value>该重构被拒绝。</value></data>
+  <data name="RR_RetimeTitle" xml:space="preserve"><value>帧率转换 / 全局变速</value></data>
+  <data name="RR_RetimeIntro" xml:space="preserve"><value>更改项目帧率或全局播放速度。每个既有时间点都移到新的帧网格上，因此镜头的秒数长度保持不变，整次改写只占一次撤销步骤。</value></data>
+  <data name="RR_Operation" xml:space="preserve"><value>要更改什么</value></data>
+  <data name="RR_OperationRate" xml:space="preserve"><value>转换帧率</value></data>
+  <data name="RR_OperationSpeed" xml:space="preserve"><value>缩放播放速度</value></data>
+  <data name="RR_TargetFps" xml:space="preserve"><value>目标帧率</value></data>
+  <data name="RR_FpsOption" xml:space="preserve"><value>{0} fps</value></data>
+  <data name="RR_RateHint" xml:space="preserve"><value>秒数长度始终不变：从 30 fps 转到 60 fps 会把每个帧号翻倍，同一个姿态仍落在同一时刻。</value></data>
+  <data name="RR_SpeedHint" xml:space="preserve"><value>0.5× 是慢动作，2× 是快动作：每个片段保留原本内容，只是占用的时间不同。</value></data>
+  <data name="RR_SpeedValue" xml:space="preserve"><value>速度：{0:0.##}×</value></data>
+  <data name="RR_TimelineCurrent" xml:space="preserve"><value>时间线：{0} fps，{1} 帧（{2:0.###} 秒），{3} 条轨道。</value></data>
+  <data name="RR_TimelineNone" xml:space="preserve"><value>这个项目没有时间线，没有可转换的内容。</value></data>
+  <data name="RR_RetimeHintUndo" xml:space="preserve"><value>新的帧率与所有重映射的关键帧作为一次撤销步骤落地，播放头仍停在原来那一刻。</value></data>
+  <data name="RR_RetimeApply" xml:space="preserve"><value>转换</value></data>
+  <data name="RR_RetimeApplied" xml:space="preserve"><value>已从 {0} fps 转换到 {1} fps：{2} 帧变为 {3} 帧，保持 {4:0.###} 秒，重映射了 {5} 条轨道与 {6} 个关键帧。</value></data>
+  <data name="RR_RetimeSpeedApplied" xml:space="preserve"><value>速度已设为 {0:0.###}×，{1} fps：{2} 帧变为 {3} 帧（{4:0.###} 秒），一次撤销步骤。</value></data>
+  <data name="RR_RetimeUnchanged" xml:space="preserve"><value>时间线已经按要求播放，没有写入任何内容。</value></data>
+  <data name="RR_RetimeFailed" xml:space="preserve"><value>该转换被拒绝：新的帧网格放不进这个项目。</value></data>
+  <data name="FS_SectionFinish" xml:space="preserve"><value>收尾套件</value></data>
+  <data name="FS_Weather" xml:space="preserve"><value>天气粒子…</value></data>
+  <data name="FS_WeatherHint" xml:space="preserve"><value>暴雨、飘雪、余烬、樱花或电火花，一次生成一个可编辑的粒子图层。</value></data>
+  <data name="FS_NeonStroke" xml:space="preserve"><value>贴纸描边 / 霓虹外晕…</value></data>
+  <data name="FS_NeonStrokeHint" xml:space="preserve"><value>在选中抠图的外侧生长描边、外晕或漫画投影，而不是被图层边界裁掉。</value></data>
+  <data name="FS_ExportEdl" xml:space="preserve"><value>导出 EDL / 剪辑表…</value></data>
+  <data name="FS_ExportEdlHint" xml:space="preserve"><value>把这条时间线的剪点写成 CMX 3600 剪辑表或 CSV 剪辑表。</value></data>
+  <data name="FS_NeedProject" xml:space="preserve"><value>请先打开一个项目。</value></data>
+  <data name="FS_NeedTimeline" xml:space="preserve"><value>这个项目还没有时间线。请先设置动画时长与帧率。</value></data>
+  <data name="FS_NeedLayer" xml:space="preserve"><value>请选择一个未锁定、带像素的栅格图层来做收尾。</value></data>
+  <data name="FS_NeedCutout" xml:space="preserve"><value>选中的图层没有透明像素，外侧没有可以生长收尾的空区域。</value></data>
+  <data name="FS_WeatherTitle" xml:space="preserve"><value>天气粒子</value></data>
+  <data name="FS_WeatherIntro" xml:space="preserve"><value>一个预设就会在镜头上铺一层粒子，并闭合在播放头处的一段时间里。外观只由预设、画布高度和强度决定，同样的选择永远生成同样的粒子。</value></data>
+  <data name="FS_WeatherPreset" xml:space="preserve"><value>天气外观</value></data>
+  <data name="FS_WeatherRain" xml:space="preserve"><value>暴雨</value></data>
+  <data name="FS_WeatherRainHint" xml:space="preserve"><value>被风压斜的细雨条从画面顶部掠过，落下时越来越陡。</value></data>
+  <data name="FS_WeatherSnow" xml:space="preserve"><value>飘雪</value></data>
+  <data name="FS_WeatherSnowHint" xml:space="preserve"><value>柔和雪片在宽阔风锥里大幅摇摆，于是飘移而不是直落。</value></data>
+  <data name="FS_WeatherEmbers" xml:space="preserve"><value>余烬</value></data>
+  <data name="FS_WeatherEmbersHint" xml:space="preserve"><value>热炭从画面下方的火堆升起，在上升气流里闪烁摇曳。</value></data>
+  <data name="FS_WeatherSakura" xml:space="preserve"><value>樱花</value></data>
+  <data name="FS_WeatherSakuraHint" xml:space="preserve"><value>玫瑰色花瓣在微风里翻转飘落，寿命长、下落慢。</value></data>
+  <data name="FS_WeatherSparks" xml:space="preserve"><value>电火花</value></data>
+  <data name="FS_WeatherSparksHint" xml:space="preserve"><value>一束白热电火花从画面中心喷出，划过弧线后落回来。</value></data>
+  <data name="FS_WeatherIntensity" xml:space="preserve"><value>强度</value></data>
+  <data name="FS_WeatherWindow" xml:space="preserve"><value>片段：第 {0} 帧到第 {1} 帧（半开区间），{2} fps。</value></data>
+  <data name="FS_WeatherHintUndo" xml:space="preserve"><value>粒子只在这些帧上渲染，前后两帧保持原样。新图层、它的片段以及需要延长的时长属于同一次撤销步骤。</value></data>
+  <data name="FS_WeatherApply" xml:space="preserve"><value>添加天气</value></data>
+  <data name="FS_WeatherApplied" xml:space="preserve"><value>已在第 {1} 帧到第 {2} 帧加入{0}，强度 {3}%。</value></data>
+  <data name="FS_WeatherRefused" xml:space="preserve"><value>该天气图层被拒绝。请检查帧范围、图层堆栈和像素预算。</value></data>
+  <data name="FS_WeatherFailed" xml:space="preserve"><value>无法添加该天气图层。</value></data>
+  <data name="FS_StrokeTitle" xml:space="preserve"><value>贴纸描边 / 霓虹外晕</value></data>
+  <data name="FS_StrokeIntro" xml:space="preserve"><value>把收尾画在抠图外侧，而不是裁剪到图层自身的边界里，这样色带落在外面的那一半才有真实像素可以落脚。</value></data>
+  <data name="FS_StrokeEffect" xml:space="preserve"><value>收尾样式</value></data>
+  <data name="FS_StrokeSticker" xml:space="preserve"><value>贴纸描边</value></data>
+  <data name="FS_StrokeStickerHint" xml:space="preserve"><value>从轮廓向外生长的一圈干净钴蓝墨色，转角圆润，没有柔边。</value></data>
+  <data name="FS_StrokeGlow" xml:space="preserve"><value>霓虹外晕</value></data>
+  <data name="FS_StrokeGlowHint" xml:space="preserve"><value>从抠图边缘开始、到指定半径处恰好归零的平滑光晕：灯管的霓虹边。</value></data>
+  <data name="FS_StrokeShadow" xml:space="preserve"><value>漫画投影</value></data>
+  <data name="FS_StrokeShadowHint" xml:space="preserve"><value>把轮廓按一个偏移量平涂印出来的投影，没有模糊也没有衰减。</value></data>
+  <data name="FS_StrokeTarget" xml:space="preserve"><value>正在收尾：{0}</value></data>
+  <data name="FS_StrokeWidth" xml:space="preserve"><value>描边宽度（像素）</value></data>
+  <data name="FS_StrokeRadius" xml:space="preserve"><value>外晕半径（像素）</value></data>
+  <data name="FS_StrokeOffset" xml:space="preserve"><value>投影偏移（像素）</value></data>
+  <data name="FS_StrokeIntensity" xml:space="preserve"><value>外晕强度（%）</value></data>
+  <data name="FS_StrokeOpacity" xml:space="preserve"><value>投影不透明度（%）</value></data>
+  <data name="FS_StrokeHintUndo" xml:space="preserve"><value>收尾作为新图层落在抠图正下方，并继承它的片段与关键帧，因此和镜头同生同长、同步移动。一次撤销步骤。</value></data>
+  <data name="FS_StrokeApply" xml:space="preserve"><value>添加收尾</value></data>
+  <data name="FS_StrokeApplied" xml:space="preserve"><value>已在 {1} 下方加入{0}。</value></data>
+  <data name="FS_StrokeRefused" xml:space="preserve"><value>该收尾被拒绝。请检查图层、透明度与像素预算。</value></data>
+  <data name="FS_StrokeFailed" xml:space="preserve"><value>无法添加该收尾。</value></data>
+  <data name="FS_ExportTitle" xml:space="preserve"><value>导出 EDL / 剪辑表</value></data>
+  <data name="FS_ExportIntro" xml:space="preserve"><value>把这条时间线的剪点变成非编可直接导入的剪辑表，或电子表格可读取的 CSV 剪辑表。项目本身只被读取。</value></data>
+  <data name="FS_ExportFormat" xml:space="preserve"><value>格式</value></data>
+  <data name="FS_ExportFormatEdl" xml:space="preserve"><value>CMX 3600 剪辑表（.edl）</value></data>
+  <data name="FS_ExportFormatCsv" xml:space="preserve"><value>CSV 剪辑表（.csv）</value></data>
+  <data name="FS_ExportTitleField" xml:space="preserve"><value>剪辑标题（仅剪辑表使用）</value></data>
+  <data name="FS_ExportHint" xml:space="preserve"><value>时间线在每个画面片段边界处剪开，没有画面覆盖的一段会成为明确的 BL 黑场事件。纯音频图层与调整图层不会产生剪点，因此事件从第 0 帧连续排到时长末尾。</value></data>
+  <data name="FS_ExportApply" xml:space="preserve"><value>选择文件…</value></data>
+  <data name="FS_FileTypeEdl" xml:space="preserve"><value>CMX 3600 剪辑表</value></data>
+  <data name="FS_FileTypeCsv" xml:space="preserve"><value>CSV 剪辑表</value></data>
+  <data name="FS_ExportTimeline" xml:space="preserve"><value>时间线：{0} 帧，{1} fps。文件以不带字节序标记的 UTF-8 写出，同名文件会被替换。</value></data>
+  <data name="FS_EdlExported" xml:space="preserve"><value>已把 {0} 个事件写入 {1}。</value></data>
+  <data name="FS_CutSheetExported" xml:space="preserve"><value>已把 {0} 个镜头写入 {1}。</value></data>
+  <data name="FS_ExportedEmpty" xml:space="preserve"><value>这条时间线没有画面片段，因此 {0} 里只有格式表头。</value></data>
+  <data name="FS_ExportFailed" xml:space="preserve"><value>无法写入该剪辑表。</value></data>
+  <data name="LS_SplitScreen" xml:space="preserve"><value>分屏与画中画</value></data>
+  <data name="LS_SplitScreenHint" xml:space="preserve"><value>二分屏、2×2 四宫格或角位画中画，可调间距、角位与滑入。</value></data>
+  <data name="LS_MotionPath" xml:space="preserve"><value>曲线运动路径（弧线 / 椭圆 / 8 字）</value></data>
+  <data name="LS_MotionPathHint" xml:space="preserve"><value>把贝塞尔弧线、椭圆轨道或 8 字轨迹烘焙到选中图层，可选沿路径定向。</value></data>
+  <data name="LS_KineticTitleV2" xml:space="preserve"><value>动态标题 Wave 2</value></data>
+  <data name="LS_KineticTitleV2Hint" xml:space="preserve"><value>打字机、黑客解码、RGB 故障或弹性词组，生成为可编辑文字图层。</value></data>
+  <data name="LS_NeedProject" xml:space="preserve"><value>请先打开项目。</value></data>
+  <data name="LS_NeedLayer" xml:space="preserve"><value>请选择一个位置未锁定的普通图层。</value></data>
+  <data name="LS_SplitTitle" xml:space="preserve"><value>分屏与画中画</value></data>
+  <data name="LS_SplitIntro" xml:space="preserve"><value>把画面切成面板、铺出 2×2 四宫格，或把一张画面缩到角上。所有布局都写入普通的位置、片段与关键帧，之后仍可逐帧编辑。</value></data>
+  <data name="LS_SplitMode" xml:space="preserve"><value>布局</value></data>
+  <data name="LS_SplitModeTwoWay" xml:space="preserve"><value>二分屏</value></data>
+  <data name="LS_SplitModeQuadrant" xml:space="preserve"><value>2×2 四宫格</value></data>
+  <data name="LS_SplitModeInset" xml:space="preserve"><value>画中画</value></data>
+  <data name="LS_SplitModeTwoWayHint" xml:space="preserve"><value>两块面板中间留出间距；勾选滑入后，两块画面分别从相对的外侧边缘推入。</value></data>
+  <data name="LS_SplitModeQuadrantHint" xml:space="preserve"><value>四张画面各占一格，从所选图层开始按行优先顺序取用。</value></data>
+  <data name="LS_SplitModeInsetHint" xml:space="preserve"><value>一张画面按画布比例缩到所选角落，并带上圆角、描边与投影。</value></data>
+  <data name="LS_SplitFirstPanel" xml:space="preserve"><value>首个面板（左或上）</value></data>
+  <data name="LS_SplitFirstQuadrant" xml:space="preserve"><value>首格（左上）</value></data>
+  <data name="LS_SplitInsetLayer" xml:space="preserve"><value>画中画图层</value></data>
+  <data name="LS_SplitDivider" xml:space="preserve"><value>分割方向</value></data>
+  <data name="LS_SplitDividerVertical" xml:space="preserve"><value>左右（纵向分割）</value></data>
+  <data name="LS_SplitDividerHorizontal" xml:space="preserve"><value>上下（横向分割）</value></data>
+  <data name="LS_DirectionVertical" xml:space="preserve"><value>左右</value></data>
+  <data name="LS_DirectionHorizontal" xml:space="preserve"><value>上下</value></data>
+  <data name="LS_SplitSlideIn" xml:space="preserve"><value>每个面板从外侧边缘滑入</value></data>
+  <data name="LS_SplitGutter" xml:space="preserve"><value>间距（像素）</value></data>
+  <data name="LS_SplitCorner" xml:space="preserve"><value>角位</value></data>
+  <data name="LS_CornerTopLeft" xml:space="preserve"><value>左上</value></data>
+  <data name="LS_CornerTopRight" xml:space="preserve"><value>右上</value></data>
+  <data name="LS_CornerBottomLeft" xml:space="preserve"><value>左下</value></data>
+  <data name="LS_CornerBottomRight" xml:space="preserve"><value>右下</value></data>
+  <data name="LS_SplitInsetWidth" xml:space="preserve"><value>画中画宽度（画布百分比）</value></data>
+  <data name="LS_SplitShareHint" xml:space="preserve"><value>其余面板按图层堆栈顺序依次取用后续可绘制图层，因此只需选择第一个。</value></data>
+  <data name="LS_SplitWindow" xml:space="preserve"><value>面板从第 {0} 帧开始显示 {1} 帧（{2} fps）。</value></data>
+  <data name="LS_SplitHintUndo" xml:space="preserve"><value>位置锁定、文件夹、调整图层与视频片段会被直接拒绝而不是半途写入；整次布局只算一步撤销。</value></data>
+  <data name="LS_SplitApply" xml:space="preserve"><value>应用布局</value></data>
+  <data name="LS_SplitNeedPanels" xml:space="preserve"><value>该布局需要的可绘制图层比本项目现有的更多：二分屏需要两个，四宫格需要四个。</value></data>
+  <data name="LS_SplitRefused" xml:space="preserve"><value>该布局被拒绝。请检查面板图层、它们的位置与像素预算。</value></data>
+  <data name="LS_SplitFailed" xml:space="preserve"><value>无法完成该分屏布局。</value></data>
+  <data name="LS_SplitAppliedTwoWay" xml:space="preserve"><value>{0} 与 {1} 按{2}分割，从第 {3} 帧起，共 {4} 帧。</value></data>
+  <data name="LS_SplitAppliedQuadrant" xml:space="preserve"><value>四宫格已用 {0} 个图层铺好，从第 {1} 帧起，共 {2} 帧。</value></data>
+  <data name="LS_SplitAppliedInset" xml:space="preserve"><value>{0} 已缩到{1}角，从第 {2} 帧起，共 {3} 帧。</value></data>
+  <data name="LS_PathTitle" xml:space="preserve"><value>曲线运动路径</value></data>
+  <data name="LS_PathIntro" xml:space="preserve"><value>为 {0} 烘焙一段飞行轨迹。每一帧都会写入一个位置关键帧，因此曲线仍可在时间线上逐帧编辑。</value></data>
+  <data name="LS_PathCurve" xml:space="preserve"><value>曲线</value></data>
+  <data name="LS_PathArc" xml:space="preserve"><value>二次贝塞尔弧线</value></data>
+  <data name="LS_PathOrbit" xml:space="preserve"><value>椭圆轨道</value></data>
+  <data name="LS_PathEight" xml:space="preserve"><value>8 字轨迹</value></data>
+  <data name="LS_PathArcHint" xml:space="preserve"><value>从图层中心飞向画布中心对称点，并在弦线上方向外拱起。</value></data>
+  <data name="LS_PathOrbitHint" xml:space="preserve"><value>绕画布中心扫出椭圆，从右侧起点开始顺时针绕行。</value></data>
+  <data name="LS_PathEightHint" xml:space="preserve"><value>穿过画布中心并扫出两个叶片。该轨迹自身交叉，因此只烘焙位置，旋转留给时间线控制。</value></data>
+  <data name="LS_PathFrames" xml:space="preserve"><value>飞行长度（帧）</value></data>
+  <data name="LS_PathLoops" xml:space="preserve"><value>圈数</value></data>
+  <data name="LS_PathOrient" xml:space="preserve"><value>沿路径定向</value></data>
+  <data name="LS_PathWindow" xml:space="preserve"><value>关键帧写入第 {0} 到 {1} 帧，每帧一个。</value></data>
+  <data name="LS_PathHintUndo" xml:space="preserve"><value>整段飞行只算一步撤销。该图层从起始帧起已有的关键帧会被替换，因此落点姿态能稳定保持。</value></data>
+  <data name="LS_PathApply" xml:space="preserve"><value>烘焙路径</value></data>
+  <data name="LS_PathRefused" xml:space="preserve"><value>该路径被拒绝。请检查图层、帧范围与关键帧预算。</value></data>
+  <data name="LS_PathFailed" xml:space="preserve"><value>无法烘焙该路径。</value></data>
+  <data name="LS_PathApplied" xml:space="preserve"><value>{0}已烘焙到 {1}，第 {2} 到 {3} 帧。</value></data>
+  <data name="LS_KineticTitle" xml:space="preserve"><value>动态标题 Wave 2</value></data>
+  <data name="LS_KineticIntro" xml:space="preserve"><value>用普通文字图层生成标题：每一次揭示都是可单独编辑的图层，并精确裁剪到它出现的帧；整个标题只算一步撤销。</value></data>
+  <data name="LS_KineticText" xml:space="preserve"><value>标题文字</value></data>
+  <data name="LS_KineticDefault" xml:space="preserve"><value>炸场开场</value></data>
+  <data name="LS_KineticEffect" xml:space="preserve"><value>效果</value></data>
+  <data name="LS_KineticTypewriter" xml:space="preserve"><value>打字机</value></data>
+  <data name="LS_KineticScramble" xml:space="preserve"><value>黑客解码</value></data>
+  <data name="LS_KineticGlitch" xml:space="preserve"><value>RGB 故障</value></data>
+  <data name="LS_KineticWordPop" xml:space="preserve"><value>弹性词组</value></data>
+  <data name="LS_KineticTypewriterHint" xml:space="preserve"><value>在闪烁光标下逐字打出整行，然后保持到窗口结束。</value></data>
+  <data name="LS_KineticScrambleHint" xml:space="preserve"><value>把带种子的乱码逐步解码成真实文字，每帧多锁一个字，随后保持。</value></data>
+  <data name="LS_KineticGlitchHint" xml:space="preserve"><value>带红、青两个残影的标题，按阶梯节拍跳到新偏移，并偶尔轻微翻滚。</value></data>
+  <data name="LS_KineticWordPopHint" xml:space="preserve"><value>逐词堆出整句：每个词以过冲再回弹的方式弹入，最后一个词带上强调色。</value></data>
+  <data name="LS_KineticLengthHeader" xml:space="preserve"><value>标题长度（帧）</value></data>
+  <data name="LS_KineticDecodeHeader" xml:space="preserve"><value>解码帧数</value></data>
+  <data name="LS_KineticWordHeader" xml:space="preserve"><value>每词间隔（帧）</value></data>
+  <data name="LS_KineticCaret" xml:space="preserve"><value>闪烁光标</value></data>
+  <data name="LS_KineticJitter" xml:space="preserve"><value>RGB 分离（像素）</value></data>
+  <data name="LS_KineticWindow" xml:space="preserve"><value>从第 {0} 帧开始，持续 {1} 帧。</value></data>
+  <data name="LS_KineticDecodeWindow" xml:space="preserve"><value>从第 {0} 帧起用 {1} 帧完成解码，随后再保持同样长度。</value></data>
+  <data name="LS_KineticWordWindow" xml:space="preserve"><value>第一个词落在第 {0} 帧，之后每 {1} 帧再落一个词。</value></data>
+  <data name="LS_KineticHintUndo" xml:space="preserve"><value>文字较长时每步揭示多个字符，而不是无限增加图层；被拒绝时文档、时间线与历史都不会改动。</value></data>
+  <data name="LS_KineticApply" xml:space="preserve"><value>生成标题</value></data>
+  <data name="LS_KineticNeedText" xml:space="preserve"><value>请先输入标题文字；最多 200 个字符，会合并为一行。</value></data>
+  <data name="LS_KineticRefused" xml:space="preserve"><value>该标题被拒绝：文字为空或过长、窗口超出帧预算，或图层数量已达上限。</value></data>
+  <data name="LS_KineticFailed" xml:space="preserve"><value>无法生成该标题。</value></data>
+  <data name="LS_KineticApplied" xml:space="preserve"><value>{0}标题已生成，共 {1} 个图层，第 {2} 到 {3} 帧。</value></data>
+  <data name="TA_ProjectTemplate" xml:space="preserve"><value>一键开片模板</value></data>
+  <data name="TA_ProjectTemplateHint" xml:space="preserve"><value>YouTube 16:9、TikTok 9:16、Bilibili AMV 或方形推广：画布、帧率、时长、分段故事板、安全区参考线与标题一步到位。</value></data>
+  <data name="TA_ProceduralTexture" xml:space="preserve"><value>程序化纹理</value></data>
+  <data name="TA_ProceduralTextureHint" xml:space="preserve"><value>拉丝金属、复古纸张、美漫网点或工程蓝图，按画布尺寸生成，可调不透明度与随机种子。</value></data>
+  <data name="TA_ColorHistogram" xml:space="preserve"><value>画面直方图与曝光</value></data>
+  <data name="TA_ColorHistogramHint" xml:space="preserve"><value>读取播放头所在帧：平均亮度、死黑与过曝占比、动态范围，并支持一键自动曝光修复。</value></data>
+  <data name="TA_NeedProject" xml:space="preserve"><value>请先新建或打开一个工程，开片模板需要作用于一个文档。</value></data>
+  <data name="TA_TemplateTitle" xml:space="preserve"><value>一键开片模板</value></data>
+  <data name="TA_TemplateIntro" xml:space="preserve"><value>选择投放平台：模板自带画布、帧率、时长、分段故事板与安全区参考线。</value></data>
+  <data name="TA_TemplateChoice" xml:space="preserve"><value>模板</value></data>
+  <data name="TA_TemplateYouTube" xml:space="preserve"><value>YouTube 16:9 · 60 fps</value></data>
+  <data name="TA_TemplateYouTubeHint" xml:space="preserve"><value>长视频上传：1920×1080、60 fps、10 秒。画面切成 15% 开场钩子、70% 主体与 15% 片尾，参考线从四边各内缩 5%，正好避开播放器控件覆盖的位置。</value></data>
+  <data name="TA_TemplateTikTok" xml:space="preserve"><value>TikTok / 短视频 9:16 · 60 fps</value></data>
+  <data name="TA_TemplateTikTokHint" xml:space="preserve"><value>竖屏短视频：1080×1920、60 fps、15 秒。切成 10% 开场、80% 故事与 10% 行动号召。安全区是不对称的——字幕条压住底部 25%、侧栏压住右侧 15%、顶栏压住顶部 10%。</value></data>
+  <data name="TA_TemplateBilibili" xml:space="preserve"><value>Bilibili AMV 1080p · 60 fps</value></data>
+  <data name="TA_TemplateBilibiliHint" xml:space="preserve"><value>动画音乐视频：1920×1080、60 fps、30 秒。按音乐切成 8% 前奏、37% 主歌、35% 副歌与 20% 尾声，参考线四边各内缩 5%，让黑边和标题留在播放器画面之内。</value></data>
+  <data name="TA_TemplateSquare" xml:space="preserve"><value>方形推广 1:1 · 30 fps</value></data>
+  <data name="TA_TemplateSquareHint" xml:space="preserve"><value>信息流与赞助内容的方形推广：1080×1080、30 fps、15 秒。切成 20% 开场、55% 产品与 25% 行动号召，参考线四边各内缩 6%，保证信息落在信息流的圆角裁切之内。</value></data>
+  <data name="TA_TemplateFormat" xml:space="preserve"><value>{0} × {1} · {2} fps · {3} 秒</value></data>
+  <data name="TA_TemplateSegments" xml:space="preserve"><value>分段  {0}</value></data>
+  <data name="TA_TemplateSegment" xml:space="preserve"><value>{0} {1}–{2}</value></data>
+  <data name="TA_TemplateSafeArea" xml:space="preserve"><value>安全区  左 {0} · 上 {1} · 右 {2} · 下 {3}</value></data>
+  <data name="TA_TemplateTitleField" xml:space="preserve"><value>工程标题</value></data>
+  <data name="TA_TemplateTitlePlaceholder" xml:space="preserve"><value>标题占位层要显示的文字</value></data>
+  <data name="TA_TemplateBlankTitle" xml:space="preserve"><value>留空时回退为模板自身的名称。</value></data>
+  <data name="TA_TemplateHintUndo" xml:space="preserve"><value>现有画面会保留；画布、帧率与时长改为模板的规格，此前套用过的模板会被替换而不是叠加。整个动作一步撤销。</value></data>
+  <data name="TA_TemplateApply" xml:space="preserve"><value>套用模板</value></data>
+  <data name="TA_TemplateApplied" xml:space="preserve"><value>已套用{0}：{1} × {2} 画布，{3} 个分段标记，{4} 条安全区参考线。</value></data>
+  <data name="TA_TemplateRefused" xml:space="preserve"><value>该模板被拒绝：有图层被锁定、现有动画放不进更短的时间线，或该画布格式无法承载。未作任何改动。</value></data>
+  <data name="TA_TemplateFailed" xml:space="preserve"><value>无法套用该模板。</value></data>
+  <data name="TA_SegHook" xml:space="preserve"><value>开场钩子</value></data>
+  <data name="TA_SegBody" xml:space="preserve"><value>主体</value></data>
+  <data name="TA_SegEndCard" xml:space="preserve"><value>片尾卡</value></data>
+  <data name="TA_SegStory" xml:space="preserve"><value>故事</value></data>
+  <data name="TA_SegCallToAction" xml:space="preserve"><value>行动号召</value></data>
+  <data name="TA_SegIntro" xml:space="preserve"><value>前奏</value></data>
+  <data name="TA_SegVerse" xml:space="preserve"><value>主歌</value></data>
+  <data name="TA_SegChorus" xml:space="preserve"><value>副歌</value></data>
+  <data name="TA_SegOutro" xml:space="preserve"><value>尾声</value></data>
+  <data name="TA_TextureTitle" xml:space="preserve"><value>程序化纹理</value></data>
+  <data name="TA_TextureIntro" xml:space="preserve"><value>按画布尺寸在播放头处生成一段材质，落成一个普通可编辑图层。</value></data>
+  <data name="TA_TextureKind" xml:space="preserve"><value>材质</value></data>
+  <data name="TA_TextureMetal" xml:space="preserve"><value>拉丝金属</value></data>
+  <data name="TA_TextureMetalHint" xml:space="preserve"><value>拉制铝板：细密横向拉丝纹，压在一道窄高光和一道柔和的地面反光之上，另有几道抛光轮留下的发丝划痕。</value></data>
+  <data name="TA_TexturePaper" xml:space="preserve"><value>复古纸张</value></data>
+  <data name="TA_TexturePaperHint" xml:space="preserve"><value>偏暖泛黄的纸基，带纤维颗粒、霉斑与灰尘点，默认 85% 不透明度，下面的图层依然透得出来。</value></data>
+  <data name="TA_TextureHalftone" xml:space="preserve"><value>美漫网点</value></data>
+  <data name="TA_TextureHalftoneHint" xml:space="preserve"><value>45 度油墨网点，圆点沿对角色调渐变膨胀，默认 45% 不透明度，网点之下的内容仍然可见。</value></data>
+  <data name="TA_TextureBlueprint" xml:space="preserve"><value>工程蓝图</value></data>
+  <data name="TA_TextureBlueprintHint" xml:space="preserve"><value>普鲁士蓝制图纸：粗主网格、细密分格、图框边框与一道柔和的曝光渐变。</value></data>
+  <data name="TA_TextureOpacity" xml:space="preserve"><value>不透明度</value></data>
+  <data name="TA_TextureSeed" xml:space="preserve"><value>随机种子</value></data>
+  <data name="TA_TextureWindow" xml:space="preserve"><value>片段：第 {0} 帧到第 {1} 帧（半开区间），{2} fps。</value></data>
+  <data name="TA_TextureHintUndo" xml:space="preserve"><value>种子决定颗粒、拉丝与灰尘点的落点，同样的种子与不透明度永远生成同一块板。一步撤销即可移除。</value></data>
+  <data name="TA_TextureApply" xml:space="preserve"><value>添加纹理</value></data>
+  <data name="TA_TextureApplied" xml:space="preserve"><value>已添加{0}，覆盖第 {1} 到 {2} 帧，不透明度 {3}%。</value></data>
+  <data name="TA_TextureRefused" xml:space="preserve"><value>该纹理被拒绝：帧区间超出预算、板材超过文档像素预算，或该画布尺寸材质覆盖不了。未作任何改动。</value></data>
+  <data name="TA_TextureFailed" xml:space="preserve"><value>无法添加该纹理。</value></data>
+  <data name="TA_HistogramTitle" xml:space="preserve"><value>画面直方图与曝光</value></data>
+  <data name="TA_HistogramIntro" xml:space="preserve"><value>取播放头所在的这一帧，经合成器渲染，并按示波器的量法测量。</value></data>
+  <data name="TA_HistogramFrame" xml:space="preserve"><value>第 {0} 帧，画布 {1} × {2}，按 {3} × {4} 分析。</value></data>
+  <data name="TA_HistogramMean" xml:space="preserve"><value>平均亮度</value></data>
+  <data name="TA_HistogramCrushed" xml:space="preserve"><value>死黑占比</value></data>
+  <data name="TA_HistogramBlown" xml:space="preserve"><value>过曝占比</value></data>
+  <data name="TA_HistogramRange" xml:space="preserve"><value>动态范围</value></data>
+  <data name="TA_HistogramSaturation" xml:space="preserve"><value>平均饱和度</value></data>
+  <data name="TA_HistogramStops" xml:space="preserve"><value>{0} 挡</value></data>
+  <data name="TA_VerdictEmpty" xml:space="preserve"><value>没有可见像素</value></data>
+  <data name="TA_VerdictUnderexposed" xml:space="preserve"><value>曝光不足</value></data>
+  <data name="TA_VerdictOverexposed" xml:space="preserve"><value>曝光过度</value></data>
+  <data name="TA_VerdictClipped" xml:space="preserve"><value>两端均已裁切</value></data>
+  <data name="TA_VerdictBalanced" xml:space="preserve"><value>曝光均衡</value></data>
+  <data name="TA_HistogramAdvice" xml:space="preserve"><value>建议修正：曝光 {0} 挡，色调跨度 {1}，将落成原生调整图层。</value></data>
+  <data name="TA_HistogramAdvised" xml:space="preserve"><value>这一帧落在健康区间内，不建议修正。</value></data>
+  <data name="TA_HistogramFix" xml:space="preserve"><value>一键自动曝光修复</value></data>
+  <data name="TA_HistogramFixHint" xml:space="preserve"><value>在画面之上新增一个曝光图层；若色调跨度仍有扩展空间，再补一个色阶图层。整体一步撤销。</value></data>
+  <data name="TA_HistogramFixNone" xml:space="preserve"><value>这一帧没有需要修正的地方。</value></data>
+  <data name="TA_HistogramFixed" xml:space="preserve"><value>已在第 {0} 帧套用自动曝光修复。</value></data>
+  <data name="TA_HistogramNothingFixed" xml:space="preserve"><value>该帧的测量值仍在死区内，未添加任何调整图层。</value></data>
+  <data name="TA_HistogramFailed" xml:space="preserve"><value>无法分析或修正该帧。</value></data>
+  <data name="TA_HistogramClose" xml:space="preserve"><value>关闭</value></data>
+  <data name="PS_Watermark" xml:space="preserve"><value>品牌与水印</value></data>
+  <data name="PS_WatermarkHint" xml:space="preserve"><value>频道角标、斜向防泄密水印、社媒主页条与审片信息条。</value></data>
+  <data name="PS_SrtSubtitle" xml:space="preserve"><value>SRT/VTT 字幕</value></data>
+  <data name="PS_SrtSubtitleHint" xml:space="preserve"><value>粘贴 SRT 或 VTT 文本落成字幕轨，或导出工程中的文本图层。</value></data>
+  <data name="PS_AssetCleanup" xml:space="preserve"><value>工程资产体检</value></data>
+  <data name="PS_AssetCleanupHint" xml:space="preserve"><value>测量资产表，清理孤儿并合并重复像素。</value></data>
+  <data name="PS_WatermarkTitle" xml:space="preserve"><value>品牌与水印</value></data>
+  <data name="PS_WatermarkIntro" xml:space="preserve"><value>标志库的四枚标记：频道角标、斜向防泄密水印、创作者主页条与审片信息条。标记按下方时间窗一次性落成，可一步撤销。</value></data>
+  <data name="PS_WatermarkWindow" xml:space="preserve"><value>时间窗：第 {0} 帧至 {1} 帧（右端不含），{2} fps。</value></data>
+  <data name="PS_WatermarkMarkHeader" xml:space="preserve"><value>标记</value></data>
+  <data name="PS_WatermarkKindBug" xml:space="preserve"><value>频道角标</value></data>
+  <data name="PS_WatermarkKindDraft" xml:space="preserve"><value>斜向防泄密水印</value></data>
+  <data name="PS_WatermarkKindSocial" xml:space="preserve"><value>社媒主页条</value></data>
+  <data name="PS_WatermarkKindSlate" xml:space="preserve"><value>审片信息条</value></data>
+  <data name="PS_WatermarkKindBugHint" xml:space="preserve"><value>深色圆角底板载着频道名固定在某个角上，在时间窗内淡入淡出。</value></data>
+  <data name="PS_WatermarkKindDraftHint" xml:space="preserve"><value>同一枚浅淡标记按旋转网格铺满整幅画面，裁切任何一角都仍留有标记。</value></data>
+  <data name="PS_WatermarkKindSocialHint" xml:space="preserve"><value>深色横条贴着画面底角载着主页账号，前方可选平台标签。</value></data>
+  <data name="PS_WatermarkKindSlateHint" xml:space="preserve"><value>左上角半透明信息板：版本、分辨率、帧率与烧录时间码。</value></data>
+  <data name="PS_WatermarkBugCopy" xml:space="preserve"><value>频道名称</value></data>
+  <data name="PS_WatermarkBugCopyPlaceholder" xml:space="preserve"><value>频道一</value></data>
+  <data name="PS_WatermarkDraftCopy" xml:space="preserve"><value>水印文案</value></data>
+  <data name="PS_WatermarkDraftCopyPlaceholder" xml:space="preserve"><value>样片</value></data>
+  <data name="PS_WatermarkHandleCopy" xml:space="preserve"><value>主页账号</value></data>
+  <data name="PS_WatermarkHandleCopyPlaceholder" xml:space="preserve"><value>@你的频道</value></data>
+  <data name="PS_WatermarkPlatformCopy" xml:space="preserve"><value>平台标签（可选）</value></data>
+  <data name="PS_WatermarkPlatformCopyPlaceholder" xml:space="preserve"><value>@bilibili</value></data>
+  <data name="PS_WatermarkVersionCopy" xml:space="preserve"><value>版本戳</value></data>
+  <data name="PS_WatermarkVersionCopyPlaceholder" xml:space="preserve"><value>第 4 版</value></data>
+  <data name="PS_WatermarkNoteCopy" xml:space="preserve"><value>审片备注（可选）</value></data>
+  <data name="PS_WatermarkNoteCopyPlaceholder" xml:space="preserve"><value>混音前改掉最后一条字幕。</value></data>
+  <data name="PS_WatermarkCorner" xml:space="preserve"><value>位置</value></data>
+  <data name="PS_CornerTopLeft" xml:space="preserve"><value>左上</value></data>
+  <data name="PS_CornerTopRight" xml:space="preserve"><value>右上</value></data>
+  <data name="PS_CornerBottomLeft" xml:space="preserve"><value>左下</value></data>
+  <data name="PS_CornerBottomRight" xml:space="preserve"><value>右下</value></data>
+  <data name="PS_WatermarkOpacity" xml:space="preserve"><value>不透明度</value></data>
+  <data name="PS_WatermarkRows" xml:space="preserve"><value>行数</value></data>
+  <data name="PS_WatermarkColumns" xml:space="preserve"><value>列数</value></data>
+  <data name="PS_WatermarkFixedOpacity" xml:space="preserve"><value>主页条与信息板使用库内置不透明度，按叠加在画面上调校。</value></data>
+  <data name="PS_WatermarkApply" xml:space="preserve"><value>应用标记</value></data>
+  <data name="PS_WatermarkHintUndo" xml:space="preserve"><value>标记只占一步历史，时间窗之外的帧与原来完全一致；一步撤销即可移除。</value></data>
+  <data name="PS_WatermarkNeedProject" xml:space="preserve"><value>请先打开一个工程，再添加水印。</value></data>
+  <data name="PS_WatermarkNeedText" xml:space="preserve"><value>请先填写标记要显示的文案。</value></data>
+  <data name="PS_WatermarkRefused" xml:space="preserve"><value>该标记被拒绝：文案为空或过长、时间窗超出预算，或文档没有空间容纳这些图层。文档未作任何更改。</value></data>
+  <data name="PS_WatermarkFailed" xml:space="preserve"><value>无法添加该标记。</value></data>
+  <data name="PS_WatermarkApplied" xml:space="preserve"><value>已在第 {1} 帧到第 {2} 帧添加{0}，共 {3} 个图层。</value></data>
+  <data name="PS_SrtTitle" xml:space="preserve"><value>SRT/VTT 字幕</value></data>
+  <data name="PS_SrtIntro" xml:space="preserve"><value>粘贴 SubRip 或 WebVTT 文本，把每条字幕落成一个可编辑文本图层；也可把工程中可见的文本图层读回为规范 SRT 文本。</value></data>
+  <data name="PS_SrtTimeline" xml:space="preserve"><value>时间轴：{0} 个可见文本图层，{1} fps。</value></data>
+  <data name="PS_SrtSourceHeader" xml:space="preserve"><value>SRT 或 VTT 文本</value></data>
+  <data name="PS_SrtSourcePlaceholder" xml:space="preserve"><value>在此粘贴文件文本：带 WEBVTT 头部按 WebVTT 读取，其余按 SubRip 读取。</value></data>
+  <data name="PS_SrtImport" xml:space="preserve"><value>导入时间轴</value></data>
+  <data name="PS_SrtExport" xml:space="preserve"><value>导出 SRT 预览</value></data>
+  <data name="PS_SrtImportHint" xml:space="preserve"><value>每条字幕一个可编辑文本图层，按工程帧率精确裁到该字幕的帧区间。</value></data>
+  <data name="PS_SrtExportHint" xml:space="preserve"><value>可见文本图层按起始顺序读回，并写成规范的 SubRip 文本。</value></data>
+  <data name="PS_SrtParsed" xml:space="preserve"><value>已按{1}读取 {0} 条字幕。</value></data>
+  <data name="PS_SrtFormatSrt" xml:space="preserve"><value>SubRip</value></data>
+  <data name="PS_SrtFormatVtt" xml:space="preserve"><value>WebVTT</value></data>
+  <data name="PS_SrtNeedText" xml:space="preserve"><value>请先粘贴字幕文本。</value></data>
+  <data name="PS_SrtNothingParsed" xml:space="preserve"><value>没有读到可用的字幕：请检查每个字幕块是否都有起止时间码和至少一行文字。</value></data>
+  <data name="PS_SrtImportRefused" xml:space="preserve"><value>导入被拒绝：没有可用字幕、字幕条数超出单次上限，或文档预算放不下这些图层。文档未作任何更改。</value></data>
+  <data name="PS_SrtImportFailed" xml:space="preserve"><value>无法读取或导入这些字幕。</value></data>
+  <data name="PS_SrtImported" xml:space="preserve"><value>已把 {0} 条字幕落在第 {1} 帧到第 {2} 帧（{3} fps）。</value></data>
+  <data name="PS_SrtNothingExported" xml:space="preserve"><value>工程中没有可导出的可见文本图层。</value></data>
+  <data name="PS_SrtExportFailed" xml:space="preserve"><value>无法导出工程字幕。</value></data>
+  <data name="PS_SrtExported" xml:space="preserve"><value>已把 {0} 个文本图层写成 SRT。</value></data>
+  <data name="PS_SrtHintUndo" xml:space="preserve"><value>导入只占一步历史；读不出的单条字幕只损失它自己，不会影响整份文件。</value></data>
+  <data name="PS_SrtPreviewHeader" xml:space="preserve"><value>SRT 预览</value></data>
+  <data name="PS_SrtClose" xml:space="preserve"><value>关闭</value></data>
+  <data name="PS_SrtNeedProject" xml:space="preserve"><value>请先打开一个工程，再处理字幕。</value></data>
+  <data name="PS_AssetTitle" xml:space="preserve"><value>工程资产体检</value></data>
+  <data name="PS_AssetIntro" xml:space="preserve"><value>工程背后的解码光栅资产表：共有多少、什么没人引用、哪些条目像素完全相同。</value></data>
+  <data name="PS_AssetCanvas" xml:space="preserve"><value>{0} × {1} 画布 · {2} 个图层。</value></data>
+  <data name="PS_AssetTotal" xml:space="preserve"><value>资产总数</value></data>
+  <data name="PS_AssetMemory" xml:space="preserve"><value>估算内存</value></data>
+  <data name="PS_AssetOrphans" xml:space="preserve"><value>孤儿资产</value></data>
+  <data name="PS_AssetOrphanValue" xml:space="preserve"><value>{0} 个 · {1}</value></data>
+  <data name="PS_AssetDuplicates" xml:space="preserve"><value>重复资产组</value></data>
+  <data name="PS_AssetDuplicateValue" xml:space="preserve"><value>{0} 组 · {1} 个副本</value></data>
+  <data name="PS_AssetMissing" xml:space="preserve"><value>缺失光栅的图层</value></data>
+  <data name="PS_AssetSavings" xml:space="preserve"><value>可回收</value></data>
+  <data name="PS_AssetClean" xml:space="preserve"><value>没有可清理的内容：每个资产都有图层引用，且没有两个资产的像素完全相同。</value></data>
+  <data name="PS_AssetPrune" xml:space="preserve"><value>清理孤儿</value></data>
+  <data name="PS_AssetDedupe" xml:space="preserve"><value>一键去重</value></data>
+  <data name="PS_AssetPruneHint" xml:space="preserve"><value>删除没有图层引用的资产条目；清单不变，因此画面不会移动。</value></data>
+  <data name="PS_AssetDedupeHint" xml:space="preserve"><value>把不透明的纯堆叠副本合并进规范资产，并把所有引用重指过去。</value></data>
+  <data name="PS_AssetPruned" xml:space="preserve"><value>已清理 {0} 个孤儿资产，释放 {1}。</value></data>
+  <data name="PS_AssetDeduped" xml:space="preserve"><value>已把 {0} 个重复图层合并进规范资产，释放 {1}。</value></data>
+  <data name="PS_AssetNoChange" xml:space="preserve"><value>未作任何更改：体检没有找到该操作可处理的内容，或文档处于受保护状态。</value></data>
+  <data name="PS_AssetPruneFailed" xml:space="preserve"><value>无法清理孤儿资产。</value></data>
+  <data name="PS_AssetDedupeFailed" xml:space="preserve"><value>无法去重资产。</value></data>
+  <data name="PS_AssetAuditFailed" xml:space="preserve"><value>无法体检该工程的资产。</value></data>
+  <data name="PS_AssetClose" xml:space="preserve"><value>关闭</value></data>
+  <data name="PS_AssetNeedProject" xml:space="preserve"><value>请先打开一个工程，再体检其资产。</value></data>
+  <data name="SS_NeedProject" xml:space="preserve"><value>请先打开工程，再使用工作室套件。</value></data>
+  <data name="SS_Poster" xml:space="preserve"><value>封面海报排版</value></data>
+  <data name="SS_PosterHint" xml:space="preserve"><value>四套爆款封面：冲击大标题、对决 VS、杂志社论与霓虹警示边框。</value></data>
+  <data name="SS_PosterTitle" xml:space="preserve"><value>封面海报排版</value></data>
+  <data name="SS_PosterIntro" xml:space="preserve"><value>四套可直接用于封面、海报或视频帧的版式。版式按当前画布求解，整套封面作为一步撤销发布。</value></data>
+  <data name="SS_PosterKindHeader" xml:space="preserve"><value>封面版式</value></data>
+  <data name="SS_PosterImpact" xml:space="preserve"><value>冲击大标题</value></data>
+  <data name="SS_PosterImpactHint" xml:space="preserve"><value>超大标题压在强调色条上，上方可选一行引题，墨色描边让文字在任何画面上都清晰可读。</value></data>
+  <data name="SS_PosterShowdown" xml:space="preserve"><value>对决 VS</value></data>
+  <data name="SS_PosterShowdownHint" xml:space="preserve"><value>红蓝两侧色块夹住居中的 VS 圆盘，两侧各排一行标签——反应与对比视频常用的左右对立构图。</value></data>
+  <data name="SS_PosterEditorial" xml:space="preserve"><value>杂志社论</value></data>
+  <data name="SS_PosterEditorialHint" xml:space="preserve"><value>纸质横条承载宽字距刊名、发丝细线与期号，专题标题排在画面底部的纸质面板上。</value></data>
+  <data name="SS_PosterNeon" xml:space="preserve"><value>霓虹警示边框</value></data>
+  <data name="SS_PosterNeonHint" xml:space="preserve"><value>四条霓虹色条框住画面，顶条下方一枚徽章胶囊，标题以同色霓虹描边，警示先于画面被读到。</value></data>
+  <data name="SS_PosterWindow" xml:space="preserve"><value>覆盖第 {0} 帧至第 {1} 帧（{2} fps）。</value></data>
+  <data name="SS_PosterHintUndo" xml:space="preserve"><value>整套封面作为一步撤销发布：色块、面板、文字、描边及其关键帧同进同退。</value></data>
+  <data name="SS_PosterOptional" xml:space="preserve"><value>（可选）</value></data>
+  <data name="SS_PosterApply" xml:space="preserve"><value>应用封面</value></data>
+  <data name="SS_PosterNeedText" xml:space="preserve"><value>请先填好这套封面需要的每一行文字，再应用。</value></data>
+  <data name="SS_PosterFailed" xml:space="preserve"><value>无法生成封面。</value></data>
+  <data name="SS_PosterRefused" xml:space="preserve"><value>此画布排不下这套封面：文案或面板超出可用范围，或文档空间不足。</value></data>
+  <data name="SS_PosterApplied" xml:space="preserve"><value>已在第 {1} 帧到第 {2} 帧排入{0}，共 {3} 个图层、{4} 个关键帧。</value></data>
+  <data name="SS_PosterFieldHeadline" xml:space="preserve"><value>主标题</value></data>
+  <data name="SS_PosterFieldHeadlinePlaceholder" xml:space="preserve"><value>例：最后一战</value></data>
+  <data name="SS_PosterFieldKicker" xml:space="preserve"><value>引题</value></data>
+  <data name="SS_PosterFieldKickerPlaceholder" xml:space="preserve"><value>例：第二季终章</value></data>
+  <data name="SS_PosterFieldLeft" xml:space="preserve"><value>左侧标签</value></data>
+  <data name="SS_PosterFieldLeftPlaceholder" xml:space="preserve"><value>例：北方</value></data>
+  <data name="SS_PosterFieldRight" xml:space="preserve"><value>右侧标签</value></data>
+  <data name="SS_PosterFieldRightPlaceholder" xml:space="preserve"><value>例：南方</value></data>
+  <data name="SS_PosterFieldMasthead" xml:space="preserve"><value>刊名</value></data>
+  <data name="SS_PosterFieldMastheadPlaceholder" xml:space="preserve"><value>例：FRAME</value></data>
+  <data name="SS_PosterFieldIssue" xml:space="preserve"><value>期号行</value></data>
+  <data name="SS_PosterFieldIssuePlaceholder" xml:space="preserve"><value>例：第 12 期 · 2026 年秋</value></data>
+  <data name="SS_PosterFieldFeature" xml:space="preserve"><value>专题标题</value></data>
+  <data name="SS_PosterFieldFeaturePlaceholder" xml:space="preserve"><value>例：不夜之城</value></data>
+  <data name="SS_PosterFieldBadge" xml:space="preserve"><value>徽章文字</value></data>
+  <data name="SS_PosterFieldBadgePlaceholder" xml:space="preserve"><value>例：全新</value></data>
+  <data name="SS_PosterFieldTitle" xml:space="preserve"><value>标题</value></data>
+  <data name="SS_PosterFieldTitlePlaceholder" xml:space="preserve"><value>例：请看到最后</value></data>
+  <data name="SS_ChromaKey" xml:space="preserve"><value>色度抠像</value></data>
+  <data name="SS_ChromaKeyHint" xml:space="preserve"><value>对选中光栅图层做绿幕或蓝幕抠像，含羽化遮罩与溢色抑制。</value></data>
+  <data name="SS_ChromaKeyTitle" xml:space="preserve"><value>色度抠像</value></data>
+  <data name="SS_ChromaKeyIntro" xml:space="preserve"><value>从选中图层中抠掉一种幕布颜色，并把溢色拉回中性。遮罩以幕布自身色度为单位度量，因此同一组参数在绿幕与蓝幕上含义一致。</value></data>
+  <data name="SS_ChromaKeyTarget" xml:space="preserve"><value>图层“{0}” · {1} × {2} 像素。</value></data>
+  <data name="SS_ChromaKeyTargetShort" xml:space="preserve"><value>图层“{0}”。</value></data>
+  <data name="SS_ChromaKeyPresetHeader" xml:space="preserve"><value>幕布</value></data>
+  <data name="SS_ChromaKeyPresetGreen" xml:space="preserve"><value>绿幕</value></data>
+  <data name="SS_ChromaKeyPresetGreenHint" xml:space="preserve"><value>纯绿，按库默认容差抠像：宽到容得下布光不匀的绿幕，窄到不会碰偏紫的深色服装。</value></data>
+  <data name="SS_ChromaKeyPresetBlue" xml:space="preserve"><value>蓝幕</value></data>
+  <data name="SS_ChromaKeyPresetBlueHint" xml:space="preserve"><value>纯蓝，与绿幕同一容差。遮罩以幕布自身色度为单位度量，参数可原样沿用。</value></data>
+  <data name="SS_ChromaKeySimilarity" xml:space="preserve"><value>容差</value></data>
+  <data name="SS_ChromaKeySimilarityHint" xml:space="preserve"><value>幕布色周围多大范围被完全抠空。先调大到绿幕消失，再停在服装开始变薄之前。</value></data>
+  <data name="SS_ChromaKeySmoothness" xml:space="preserve"><value>羽化</value></data>
+  <data name="SS_ChromaKeySmoothnessHint" xml:space="preserve"><value>容差之外那圈渐变的宽度：得到发丝般边缘而非阶梯。0 表示硬边。</value></data>
+  <data name="SS_ChromaKeyDespill" xml:space="preserve"><value>溢色抑制</value></data>
+  <data name="SS_ChromaKeyDespillHint" xml:space="preserve"><value>把幕布色度从皮肤、头发与服装中拉回多少。100% 完全中和反射光，0 则原样保留。</value></data>
+  <data name="SS_ChromaKeyHintUndo" xml:space="preserve"><value>抠像会把图层自身像素改写为一步撤销。位置、蒙版、效果与关键帧保持不变，撤销即还原原像素。</value></data>
+  <data name="SS_ChromaKeyApply" xml:space="preserve"><value>应用抠像</value></data>
+  <data name="SS_ChromaKeyNeedLayer" xml:space="preserve"><value>请先选中一个光栅图层（图片，而非组、调整、文字、形状或网页场景），再进行抠像。</value></data>
+  <data name="SS_ChromaKeyFailed" xml:space="preserve"><value>无法抠像该图层。</value></data>
+  <data name="SS_ChromaKeyRefused" xml:space="preserve"><value>该图层无法抠像：没有已存储像素、另有编辑正在进行，或已锁定像素／透明度编辑。</value></data>
+  <data name="SS_ChromaKeyNoChange" xml:space="preserve"><value>无可抠内容：该图层不含这种幕布色，像素未被改写。</value></data>
+  <data name="SS_ChromaKeyApplied" xml:space="preserve"><value>已抠像{0}：{1} 作为幕布被抠掉，{2} 落在边缘羽化带，{3} 作为主体保留。</value></data>
+  <data name="SS_Chapters" xml:space="preserve"><value>视频章节目录</value></data>
+  <data name="SS_ChaptersHint" xml:space="preserve"><value>扫描时间轴，生成 YouTube / Bilibili 时间戳列表与 FFmpeg 章节元数据文档。</value></data>
+  <data name="SS_ChaptersTitle" xml:space="preserve"><value>视频章节目录</value></data>
+  <data name="SS_ChaptersIntro" xml:space="preserve"><value>读取时间轴自身的切点——每个从独立一帧开始的顶层可见画面图层——写出简介与封装器都能读的目录。本面板只读取：不会改动工程。</value></data>
+  <data name="SS_ChaptersMinimum" xml:space="preserve"><value>最短章节（秒）</value></data>
+  <data name="SS_ChaptersMinimumHint" xml:space="preserve"><value>起点相距小于该值的图层并入已开始的章节；末尾短于该值的章节也会并回上一章。</value></data>
+  <data name="SS_ChaptersTitleField" xml:space="preserve"><value>视频标题（可选）</value></data>
+  <data name="SS_ChaptersTitlePlaceholder" xml:space="preserve"><value>作为全局元数据写在第一个章节之前</value></data>
+  <data name="SS_ChaptersTimestampHeader" xml:space="preserve"><value>YouTube / Bilibili 时间戳</value></data>
+  <data name="SS_ChaptersFfmpegHeader" xml:space="preserve"><value>FFmpeg 章节元数据</value></data>
+  <data name="SS_ChaptersCopy" xml:space="preserve"><value>复制</value></data>
+  <data name="SS_ChaptersCopyTimestamps" xml:space="preserve"><value>复制时间戳列表</value></data>
+  <data name="SS_ChaptersCopyMetadata" xml:space="preserve"><value>复制章节元数据</value></data>
+  <data name="SS_ChaptersCopiedTimestamps" xml:space="preserve"><value>已把 {0} 个章节的时间戳列表复制到剪贴板。</value></data>
+  <data name="SS_ChaptersCopiedMetadata" xml:space="preserve"><value>已把 {0} 个章节的 FFmpeg 元数据文档复制到剪贴板。</value></data>
+  <data name="SS_ChaptersCopyFailed" xml:space="preserve"><value>无法写入系统剪贴板。</value></data>
+  <data name="SS_ChaptersTimeline" xml:space="preserve"><value>时间轴 {0} 帧 · {1} fps · 起点相距不足 {2} 帧的并入已开始的章节。</value></data>
+  <data name="SS_ChaptersNone" xml:space="preserve"><value>此时间轴没有章节起点：没有顶层可见画面图层从独立一帧切入。</value></data>
+  <data name="SS_ChaptersReady" xml:space="preserve"><value>{0} 个章节，最短 {1} 秒——两个平台都会显示这样的目录。</value></data>
+  <data name="SS_ChaptersShort" xml:space="preserve"><value>{0} 个章节，最短 {1} 秒。正式目录需要 {2} 个章节、每个至少 {3} 秒，因此目前只能作为简介预览。</value></data>
+  <data name="SS_ChaptersFailed" xml:space="preserve"><value>无法读取该工程的章节。</value></data>
+  <data name="SS_ChaptersClose" xml:space="preserve"><value>关闭</value></data>
+  <data name="SS_ChaptersHintReadOnly" xml:space="preserve"><value>本面板只读取时间轴：不会改动工程、历史或画布。</value></data>
+  <data name="EPS_SceneTransition" xml:space="preserve"><value>镜头转场</value></data>
+  <data name="EPS_SceneTransitionHint" xml:space="preserve"><value>在两段镜头之间做颜色浸入、甩镜推移、变焦冲击与交叉溶解，作为一次可撤销的操作写入。</value></data>
+  <data name="EPS_ColorMatch" xml:space="preserve"><value>电影色彩迁移</value></data>
+  <data name="EPS_ColorMatchHint" xml:space="preserve"><value>用 Reinhard 分布迁移把一个图层的色调搬到另一个图层，迁移强度可调。</value></data>
+  <data name="EPS_LayerAlign" xml:space="preserve"><value>对齐与网格</value></data>
+  <data name="EPS_LayerAlignHint" xml:space="preserve"><value>对选中图层做对齐、等距分布或 N 列网格排版，每次都是一次可撤销的操作。</value></data>
+  <data name="EPS_TransitionTitle" xml:space="preserve"><value>镜头转场</value></data>
+  <data name="EPS_TransitionIntro" xml:space="preserve"><value>用四种内置转场在两段镜头之间完成剪切。两侧都会写入关键帧、两段片段都覆盖该窗口，整段转场作为一次撤销步骤提交。</value></data>
+  <data name="EPS_TransitionOutgoing" xml:space="preserve"><value>出场层</value></data>
+  <data name="EPS_TransitionIncoming" xml:space="preserve"><value>入场层</value></data>
+  <data name="EPS_TransitionKindHeader" xml:space="preserve"><value>转场类型</value></data>
+  <data name="EPS_TransitionDip" xml:space="preserve"><value>颜色浸入</value></data>
+  <data name="EPS_TransitionDipHint" xml:space="preserve"><value>一张不透明色卡升起，两段镜头在色卡后面完成互换，色卡再退去——剪切本身始终不可见，闪光读起来是刻意的。</value></data>
+  <data name="EPS_TransitionWhip" xml:space="preserve"><value>甩镜推移</value></data>
+  <data name="EPS_TransitionWhipHint" xml:space="preserve"><value>出场画面被推离画框，入场画面沿同一条进度滑入，因此中间绝不可能露出空隙，接缝处再叠一层运动模糊。</value></data>
+  <data name="EPS_TransitionZoom" xml:space="preserve"><value>变焦冲击</value></data>
+  <data name="EPS_TransitionZoomHint" xml:space="preserve"><value>两层穿过同一个放大倍率，并在峰值那一帧互换，剪切因此藏进一次连续的变焦里，而不是夹在两个独立运动之间。</value></data>
+  <data name="EPS_TransitionDissolve" xml:space="preserve"><value>交叉溶解</value></data>
+  <data name="EPS_TransitionDissolveHint" xml:space="preserve"><value>短促的叠化：出场层失去的权重正好等于入场层得到的权重，混合过程中两层各自向外轻推几个百分点。</value></data>
+  <data name="EPS_TransitionDirectionHeader" xml:space="preserve"><value>方向</value></data>
+  <data name="EPS_TransitionDirectionLeft" xml:space="preserve"><value>向左</value></data>
+  <data name="EPS_TransitionDirectionRight" xml:space="preserve"><value>向右</value></data>
+  <data name="EPS_TransitionDirectionUp" xml:space="preserve"><value>向上</value></data>
+  <data name="EPS_TransitionDirectionDown" xml:space="preserve"><value>向下</value></data>
+  <data name="EPS_TransitionDirectionHint" xml:space="preserve"><value>画面运动的方向：出场层朝这一侧离开画框，入场层从相反的一侧进入。</value></data>
+  <data name="EPS_TransitionFrames" xml:space="preserve"><value>时长（帧）</value></data>
+  <data name="EPS_TransitionFramesHint" xml:space="preserve"><value>转场占用的窗口，3 至 240 帧。关键帧只写在这个窗口里，窗口之外的每一帧都保持原有的数值。</value></data>
+  <data name="EPS_TransitionWindow" xml:space="preserve"><value>关键帧将写在第 {0} 至 {1} 帧上（{2} fps）。</value></data>
+  <data name="EPS_TransitionHintUndo" xml:space="preserve"><value>一次撤销即可把两段镜头、它们的片段和全部关键帧一起还原。</value></data>
+  <data name="EPS_TransitionApply" xml:space="preserve"><value>应用转场</value></data>
+  <data name="EPS_TransitionNeedProject" xml:space="preserve"><value>请先打开工程，再应用镜头转场。</value></data>
+  <data name="EPS_TransitionNeedLayers" xml:space="preserve"><value>转场需要两个位置有效的不同光栅图层，而当前工程不足两个。</value></data>
+  <data name="EPS_TransitionRefused" xml:space="preserve"><value>转场被拒绝：某个镜头已锁定、属于分组或由媒体驱动，或该窗口超出时间轴范围。未做任何改动。</value></data>
+  <data name="EPS_TransitionFailed" xml:space="preserve"><value>无法应用该镜头转场。</value></data>
+  <data name="EPS_TransitionApplied" xml:space="preserve"><value>已应用{0}：{1} → {2}，时长 {3} 帧。</value></data>
+  <data name="EPS_ColorMatchTitle" xml:space="preserve"><value>电影色彩迁移</value></data>
+  <data name="EPS_ColorMatchIntro" xml:space="preserve"><value>把目标图层的色调对齐到参考图层。先分别测量两层的亮度、Cb 与 Cr 的均值与标准差，再把目标层移动到参考层的分布上。</value></data>
+  <data name="EPS_ColorMatchTarget" xml:space="preserve"><value>目标图层</value></data>
+  <data name="EPS_ColorMatchReference" xml:space="preserve"><value>参考图层</value></data>
+  <data name="EPS_ColorMatchStrength" xml:space="preserve"><value>迁移强度</value></data>
+  <data name="EPS_ColorMatchStrengthHint" xml:space="preserve"><value>0% 完全不动目标层，100% 复制参考层的整体分布；实际调色通常落在 70% 到 90% 之间。</value></data>
+  <data name="EPS_ColorMatchHintUndo" xml:space="preserve"><value>只移动目标图层的像素：位置、蒙版、效果与关键帧都保持原样，整次匹配为一次撤销步骤。</value></data>
+  <data name="EPS_ColorMatchApply" xml:space="preserve"><value>匹配色调</value></data>
+  <data name="EPS_ColorMatchNeedProject" xml:space="preserve"><value>请先打开工程，再在图层之间匹配色彩。</value></data>
+  <data name="EPS_ColorMatchNeedLayers" xml:space="preserve"><value>色彩匹配需要两个存有像素的光栅图层，且目标图层不得锁定像素或透明度的编辑。</value></data>
+  <data name="EPS_ColorMatchRefused" xml:space="preserve"><value>匹配被拒绝：某个图层已不再是可编辑或可读取的光栅图层。未做任何改动。</value></data>
+  <data name="EPS_ColorMatchNoChange" xml:space="preserve"><value>没有任何变化：所有可见像素都会原样返回，因此没有新增历史记录。</value></data>
+  <data name="EPS_ColorMatchFailed" xml:space="preserve"><value>无法完成该图层的色彩匹配。</value></data>
+  <data name="EPS_ColorMatchApplied" xml:space="preserve"><value>已按 {2} 强度把 {0} 匹配到 {1} 的色彩分布。</value></data>
+  <data name="EPS_AlignTitle" xml:space="preserve"><value>对齐与网格</value></data>
+  <data name="EPS_AlignIntro" xml:space="preserve"><value>在不改动任何像素的前提下移动下方勾选的图层。所有测量都基于图层实际绘制的范围（含旋转），整个操作是一次撤销步骤。</value></data>
+  <data name="EPS_AlignLayersHeader" xml:space="preserve"><value>图层</value></data>
+  <data name="EPS_AlignLayersHint" xml:space="preserve"><value>文件夹会带着内部的所有内容一起移动；同时勾选文件夹和它的子图层时，这一对只按一个分支计算。</value></data>
+  <data name="EPS_AlignSelectAll" xml:space="preserve"><value>全选</value></data>
+  <data name="EPS_AlignSelectNone" xml:space="preserve"><value>全不选</value></data>
+  <data name="EPS_AlignModeHeader" xml:space="preserve"><value>操作</value></data>
+  <data name="EPS_AlignModeAlign" xml:space="preserve"><value>对齐</value></data>
+  <data name="EPS_AlignModeAlignHint" xml:space="preserve"><value>每个勾选的图层都贴到画布的一条边，或贴到这些图层合并包围盒的一条边。</value></data>
+  <data name="EPS_AlignModeDistribute" xml:space="preserve"><value>等距分布</value></data>
+  <data name="EPS_AlignModeDistributeHint" xml:space="preserve"><value>首尾两个图层保持原位，中间的图层按精确等距重新写位。</value></data>
+  <data name="EPS_AlignModeGrid" xml:space="preserve"><value>网格排版</value></data>
+  <data name="EPS_AlignModeGridHint" xml:space="preserve"><value>勾选的图层按行优先、从左到右填进画布内边距之内的矩阵。</value></data>
+  <data name="EPS_AlignDirection" xml:space="preserve"><value>对齐方式</value></data>
+  <data name="EPS_AlignDirectionLeft" xml:space="preserve"><value>左边缘</value></data>
+  <data name="EPS_AlignDirectionCenterX" xml:space="preserve"><value>水平居中</value></data>
+  <data name="EPS_AlignDirectionRight" xml:space="preserve"><value>右边缘</value></data>
+  <data name="EPS_AlignDirectionTop" xml:space="preserve"><value>上边缘</value></data>
+  <data name="EPS_AlignDirectionCenterY" xml:space="preserve"><value>垂直居中</value></data>
+  <data name="EPS_AlignDirectionBottom" xml:space="preserve"><value>下边缘</value></data>
+  <data name="EPS_AlignDirectionCenter" xml:space="preserve"><value>双轴居中</value></data>
+  <data name="EPS_AlignRelativeToCanvas" xml:space="preserve"><value>相对画布对齐</value></data>
+  <data name="EPS_AlignRelativeHint" xml:space="preserve"><value>取消勾选后，图层改为相对它们自己的合并包围盒对齐：最外侧的保持不动，偏离的向内收拢。</value></data>
+  <data name="EPS_DistributeAxisHeader" xml:space="preserve"><value>轴向</value></data>
+  <data name="EPS_DistributeHorizontal" xml:space="preserve"><value>水平</value></data>
+  <data name="EPS_DistributeVertical" xml:space="preserve"><value>垂直</value></data>
+  <data name="EPS_DistributeHint" xml:space="preserve"><value>等距分布至少需要三个图层；等距按中心到中心测量，所以大小不同的图层不会被统一尺寸。</value></data>
+  <data name="EPS_GridColumns" xml:space="preserve"><value>列数</value></data>
+  <data name="EPS_GridColumnsHint" xml:space="preserve"><value>行数由图层数量决定。每个图层在自己的单元格内居中，32 像素内边距与 16 像素间距是库自身的默认值。</value></data>
+  <data name="EPS_GridScaleToFit" xml:space="preserve"><value>缩放每个图层以适配单元格</value></data>
+  <data name="EPS_AlignHintUndo" xml:space="preserve"><value>一次撤销即可把每个图层放回原来的位置。</value></data>
+  <data name="EPS_AlignApply" xml:space="preserve"><value>排版</value></data>
+  <data name="EPS_AlignNeedProject" xml:space="preserve"><value>请先打开工程，再排版图层。</value></data>
+  <data name="EPS_AlignNeedLayers" xml:space="preserve"><value>该工程的图层都锁定了位置，没有可以排版的图层。</value></data>
+  <data name="EPS_AlignNeedSelection" xml:space="preserve"><value>请至少勾选一个图层。</value></data>
+  <data name="EPS_DistributeNeedThree" xml:space="preserve"><value>等距分布至少需要勾选三个图层：两个锚点，以及夹在它们之间需要排布的图层。</value></data>
+  <data name="EPS_AlignRefused" xml:space="preserve"><value>排版被拒绝：某个图层锁定了位置，或结果会落在画布之外。未做任何改动。</value></data>
+  <data name="EPS_AlignFailed" xml:space="preserve"><value>无法排版这些图层。</value></data>
+  <data name="EPS_AlignApplied" xml:space="preserve"><value>已对 {1} 个图层应用{0}。</value></data>
+  <data name="DS_LayerProxy" xml:space="preserve"><value>代理与降采样</value></data>
+  <data name="DS_LayerProxyHint" xml:space="preserve"><value>把单个图层或所有超大图层就地降到 50% 或 25%，回收解码内存，画布上的任何东西都不移动。</value></data>
+  <data name="DS_ProxyTitle" xml:space="preserve"><value>生成轻量化代理</value></data>
+  <data name="DS_ProxyIntro" xml:space="preserve"><value>代理保留图层的摆放框、只裁掉它自己存储的像素，所以图层仍覆盖同一块方框，只是用更少的像素覆盖。</value></data>
+  <data name="DS_ProxyScaleHeader" xml:space="preserve"><value>缩放比例</value></data>
+  <data name="DS_ProxyScaleHalf" xml:space="preserve"><value>一半（50%）</value></data>
+  <data name="DS_ProxyScaleQuarter" xml:space="preserve"><value>四分之一（25%）</value></data>
+  <data name="DS_ProxyScaleHint" xml:space="preserve"><value>比例按逢五进一取整，且不会低于库里 64 像素的下限，所以本来就很小的光栅会被拒绝，而不是被重新压缩。</value></data>
+  <data name="DS_ProxyScopeHeader" xml:space="preserve"><value>处理范围</value></data>
+  <data name="DS_ProxyScopeSingle" xml:space="preserve"><value>指定图层</value></data>
+  <data name="DS_ProxyScopeBatch" xml:space="preserve"><value>全部超大图层</value></data>
+  <data name="DS_ProxyScopeHint" xml:space="preserve"><value>批量处理会把所有超过阈值的图层合成一步撤销；锁定像素或透明度编辑的图层会被跳过。</value></data>
+  <data name="DS_ProxyLayer" xml:space="preserve"><value>图层</value></data>
+  <data name="DS_ProxyLayerDetail" xml:space="preserve"><value>其光栅为 {0} × {1}；代理会变成 {2} × {3}，回收 {4}。</value></data>
+  <data name="DS_ProxyLayerNoChange" xml:space="preserve"><value>其 {0} × {1} 的光栅在该比例下不会缩小，没有可裁的部分。</value></data>
+  <data name="DS_ProxyStackStats" xml:space="preserve"><value>工程中有 {0} 个光栅图层，其中 {1} 个超过批量阈值 {2} 像素。</value></data>
+  <data name="DS_ProxyBatchStats" xml:space="preserve"><value>最长边超过 {0} 像素的图层：共测到 {1} 个，其中 {2} 个会缩小，合计回收 {3}。</value></data>
+  <data name="DS_ProxyHintUndo" xml:space="preserve"><value>一次撤销即可把这次替换的所有光栅还原；摆放、蒙版、效果与关键帧都不会被改动。</value></data>
+  <data name="DS_ProxyApply" xml:space="preserve"><value>生成代理</value></data>
+  <data name="DS_ProxyNeedProject" xml:space="preserve"><value>请先打开工程，再生成代理。</value></data>
+  <data name="DS_ProxyNeedRaster" xml:space="preserve"><value>该工程里没有可生成代理的光栅图层。</value></data>
+  <data name="DS_ProxyNeedLayer" xml:space="preserve"><value>请选择要生成代理的图层。</value></data>
+  <data name="DS_ProxyRefused" xml:space="preserve"><value>{0} 未能生成代理：它被锁定、已经触及像素下限，或本身不含光栅。未做任何改动。</value></data>
+  <data name="DS_ProxyRefusedBatch" xml:space="preserve"><value>没有超大图层能生成代理：它们要么锁定了像素编辑，要么已经足够小。未做任何改动。</value></data>
+  <data name="DS_ProxyFailed" xml:space="preserve"><value>无法生成这些代理。</value></data>
+  <data name="DS_ProxyApplied" xml:space="preserve"><value>已为 {0} 生成代理：{1} × {2} 变为 {3} × {4}，回收 {5}。</value></data>
+  <data name="DS_ProxyAppliedBatch" xml:space="preserve"><value>已为 {0} 个图层生成代理，回收 {1}，合成一步撤销。</value></data>
+  <data name="DS_MaskRefine" xml:space="preserve"><value>边缘精修</value></data>
+  <data name="DS_MaskRefineHint" xml:space="preserve"><value>对指定图层的覆盖度做腐蚀、扩张、羽化、硬化或反相，抠图留下的白边就是靠它削掉的。</value></data>
+  <data name="DS_MaskTitle" xml:space="preserve"><value>精修蒙版边缘</value></data>
+  <data name="DS_MaskIntro" xml:space="preserve"><value>只改写覆盖度：每个像素的颜色仍是进来时的颜色，图层保留 id、摆放、蒙版、效果与关键帧。</value></data>
+  <data name="DS_MaskLayer" xml:space="preserve"><value>图层</value></data>
+  <data name="DS_MaskOperationHeader" xml:space="preserve"><value>精修方式</value></data>
+  <data name="DS_MaskErode" xml:space="preserve"><value>腐蚀（去掉白边）</value></data>
+  <data name="DS_MaskErodeHint" xml:space="preserve"><value>在半径范围内取最小覆盖度，蒙版向内收缩相应像素，把选择器留下的那圈半覆盖毛边一起削掉。</value></data>
+  <data name="DS_MaskDilate" xml:space="preserve"><value>扩张</value></data>
+  <data name="DS_MaskDilateHint" xml:space="preserve"><value>在半径范围内取最大覆盖度，蒙版向外扩张相应像素，并补上主体内部的针孔。</value></data>
+  <data name="DS_MaskFeather" xml:space="preserve"><value>羽化</value></data>
+  <data name="DS_MaskFeatherHint" xml:space="preserve"><value>在半径范围内对覆盖度做平均，硬边因此变成宽 2 × 半径 + 1 像素的渐变，抠图不再像剪刀剪出来的。</value></data>
+  <data name="DS_MaskChoke" xml:space="preserve"><value>硬化（收紧）</value></data>
+  <data name="DS_MaskChokeHint" xml:space="preserve"><value>用库里 20% 与 80% 两个切点把覆盖度过一遍 smoothstep：低于低切点的全部去掉，高于高切点的变成实心，只有中间的过渡带保留渐变。</value></data>
+  <data name="DS_MaskInvert" xml:space="preserve"><value>反相</value></data>
+  <data name="DS_MaskInvertHint" xml:space="preserve"><value>把保留与剔除互换，为合成一侧制作的蒙版可以直接服务另一侧。</value></data>
+  <data name="DS_MaskRadius" xml:space="preserve"><value>半径</value></data>
+  <data name="DS_MaskRadiusReadout" xml:space="preserve"><value>{0} 像素</value></data>
+  <data name="DS_MaskRadiusHint" xml:space="preserve"><value>半径越大越深入主体；两个像素正好清掉蒙版选择器留下的毛边，又不会吃进主体。</value></data>
+  <data name="DS_MaskNoRadius" xml:space="preserve"><value>硬化与反相只在原处重排覆盖度，不使用半径。</value></data>
+  <data name="DS_MaskHintUndo" xml:space="preserve"><value>一次撤销即可把上一个资源放回来。</value></data>
+  <data name="DS_MaskApply" xml:space="preserve"><value>精修边缘</value></data>
+  <data name="DS_MaskNeedProject" xml:space="preserve"><value>请先打开工程，再精修蒙版边缘。</value></data>
+  <data name="DS_MaskNeedLayer" xml:space="preserve"><value>该工程没有可以做边缘精修的光栅图层：它们要么是文件夹、调整图层，要么锁定了像素编辑。</value></data>
+  <data name="DS_MaskNeedTarget" xml:space="preserve"><value>请选择要精修的图层。</value></data>
+  <data name="DS_MaskRefused" xml:space="preserve"><value>精修被拒绝：该图层已不再是可编辑的光栅。未写入任何内容。</value></data>
+  <data name="DS_MaskNoChange" xml:space="preserve"><value>每个 alpha 字节都会原样返回，说明蒙版的边缘已经是这个样子，未写入任何内容。</value></data>
+  <data name="DS_MaskFailed" xml:space="preserve"><value>无法精修这张蒙版。</value></data>
+  <data name="DS_MaskApplied" xml:space="preserve"><value>已用{1}精修 {0}：改写 {2} 个像素，{3} 的图层现在处于软边。</value></data>
+  <data name="DS_SocialExport" xml:space="preserve"><value>平台合规质检</value></data>
+  <data name="DS_SocialExportHint" xml:space="preserve"><value>按 YouTube、Bilibili、TikTok、Reels 或微信视频号的规格检查当前工程，并读出渲染该规格的 FFmpeg 参数。</value></data>
+  <data name="DS_SocialTitle" xml:space="preserve"><value>平台交付合规检查</value></data>
+  <data name="DS_SocialIntro" xml:space="preserve"><value>这里只读工程：检查会把画布、画面比例、时间线帧率与时长和规格逐项对照，不写入任何内容，也不上传。</value></data>
+  <data name="DS_SocialPreset" xml:space="preserve"><value>平台</value></data>
+  <data name="DS_SocialSpec" xml:space="preserve"><value>{0} × {1}（{2}）· {3} fps · 单条上传最长 {4} 分钟 · 视频 {5} kbps · 音频 {6} kbps</value></data>
+  <data name="DS_SocialMeasured" xml:space="preserve"><value>画布 {0} × {1}（{2}）</value></data>
+  <data name="DS_SocialTimeline" xml:space="preserve"><value>{0} fps · {1}</value></data>
+  <data name="DS_SocialNoTimeline" xml:space="preserve"><value>尚无时间线</value></data>
+  <data name="DS_SocialPass" xml:space="preserve"><value>该工程符合 {0} 规格。</value></data>
+  <data name="DS_SocialPassWarnings" xml:space="preserve"><value>该工程符合 {0} 规格，另有 {1} 条提示。</value></data>
+  <data name="DS_SocialBlocked" xml:space="preserve"><value>有 {1} 个阻断问题，使该工程无法按 {0} 规格交付。</value></data>
+  <data name="DS_SocialIssuesHeader" xml:space="preserve"><value>问题项（{0}）</value></data>
+  <data name="DS_SocialIssuesNone" xml:space="preserve"><value>没有发现问题：该规格下无需修改。</value></data>
+  <data name="DS_SocialError" xml:space="preserve"><value>错误</value></data>
+  <data name="DS_SocialWarning" xml:space="preserve"><value>警告</value></data>
+  <data name="DS_SocialAreaResolution" xml:space="preserve"><value>分辨率</value></data>
+  <data name="DS_SocialAreaAspectRatio" xml:space="preserve"><value>画面比例</value></data>
+  <data name="DS_SocialAreaFrameRate" xml:space="preserve"><value>帧率</value></data>
+  <data name="DS_SocialAreaDuration" xml:space="preserve"><value>时长</value></data>
+  <data name="DS_SocialAreaTimeline" xml:space="preserve"><value>时间线</value></data>
+  <data name="DS_SocialHardware" xml:space="preserve"><value>生成 NVENC 硬件编码器参数</value></data>
+  <data name="DS_SocialFfmpegHeader" xml:space="preserve"><value>推荐 FFmpeg 参数</value></data>
+  <data name="DS_SocialFfmpegHint" xml:space="preserve"><value>命令读取一串渲染好的帧，用缩放加填充把画面归一化到规格画布，再在旁边写出一个无音轨的 MP4；运行前请把这两个路径换成你自己的。</value></data>
+  <data name="DS_SocialHintReadOnly" xml:space="preserve"><value>面板不写入任何内容：它只检查当前工程、整理问题项并生成参数，不启动编码器，也不上传。</value></data>
+  <data name="DS_SocialClose" xml:space="preserve"><value>关闭</value></data>
+  <data name="DS_SocialNeedProject" xml:space="preserve"><value>请先打开工程，再检查交付规格。</value></data>
+  <data name="DS_SocialFailed" xml:space="preserve"><value>无法用该规格检查这个工程。</value></data>
+  <data name="RV_ColorAccess" xml:space="preserve"><value>色觉无障碍</value></data>
+  <data name="RV_ColorAccessHint" xml:space="preserve"><value>在图层上模拟红色盲、绿色盲、蓝色盲或全色盲，并逐条评分文字层的 WCAG 2.1 对比度。</value></data>
+  <data name="RV_ImageEnhance" xml:space="preserve"><value>锐化与降噪</value></data>
+  <data name="RV_ImageEnhanceHint" xml:space="preserve"><value>对同一图层自身的像素做 USM 锐化、3 × 3 中值降噪和局部清晰度增强，一次撤销即可还原。</value></data>
+  <data name="RV_TimelineNotes" xml:space="preserve"><value>导演审片批注</value></data>
+  <data name="RV_TimelineNotesHint" xml:space="preserve"><value>把审片意见、特效需求、声音提示和待办钉在时间轴的具体帧上，再导出 CSV 或 Markdown 审片单。</value></data>
+  <data name="RV_ColorTitle" xml:space="preserve"><value>色觉无障碍与 WCAG 对比度</value></data>
+  <data name="RV_ColorIntro" xml:space="preserve"><value>按画布真实呈现的画面评分：每个文字层都对照它字形下方真正压着的图层来测量（含逐字颜色），选中的图层还能用四种生理模拟之一预览。审计只读取工程，预览只新增一个图层。</value></data>
+  <data name="RV_ColorSimSection" xml:space="preserve"><value>色觉模拟预览</value></data>
+  <data name="RV_ColorLayer" xml:space="preserve"><value>源图层</value></data>
+  <data name="RV_ColorLayerHint" xml:space="preserve"><value>预览是新建的栅格图层，精确覆盖在源图层之上并复制它的位置；源图层本身不会被改动。</value></data>
+  <data name="RV_ColorModeHeader" xml:space="preserve"><value>缺陷类型</value></data>
+  <data name="RV_ModeProtanopia" xml:space="preserve"><value>红色盲</value></data>
+  <data name="RV_ModeProtanopiaHint" xml:space="preserve"><value>长波视锥缺失：红色向黑色压暗，深色底板上的红色标题可能直接消失。</value></data>
+  <data name="RV_ModeDeuteranopia" xml:space="preserve"><value>绿色盲</value></data>
+  <data name="RV_ModeDeuteranopiaHint" xml:space="preserve"><value>中波视锥缺失：红与绿难以区分，是最常见的色觉缺陷。</value></data>
+  <data name="RV_ModeTritanopia" xml:space="preserve"><value>蓝色盲</value></data>
+  <data name="RV_ModeTritanopiaHint" xml:space="preserve"><value>短波视锥缺失：蓝与绿彼此靠拢，红与青反而更容易分辨。</value></data>
+  <data name="RV_ModeAchromatopsia" xml:space="preserve"><value>全色盲</value></data>
+  <data name="RV_ModeAchromatopsiaHint" xml:space="preserve"><value>所有颜色都折算为 BT.709 相对亮度，元素之间只剩明暗差别。</value></data>
+  <data name="RV_ColorSeverity" xml:space="preserve"><value>强度</value></data>
+  <data name="RV_ColorSeverityReadout" xml:space="preserve"><value>{0}%</value></data>
+  <data name="RV_ColorSeverityHint" xml:space="preserve"><value>0% 时逐字节复制源图；100% 时套用公开矩阵。中间值在两者之间插值，轻度缺陷仍是一个矩阵，而不是第二套色彩模型。</value></data>
+  <data name="RV_ColorSimHintUndo" xml:space="preserve"><value>预览作为一次撤销步骤发布，图层名由所烘焙的缺陷与百分比组成。</value></data>
+  <data name="RV_AuditSection" xml:space="preserve"><value>WCAG 2.1 文字对比度</value></data>
+  <data name="RV_AuditSummary" xml:space="preserve"><value>{0} 个文字层 · {1} 达标 · {2} 不达标 · 最低 {3}:1</value></data>
+  <data name="RV_AuditNoText" xml:space="preserve"><value>这个工程没有可评分的文字层。</value></data>
+  <data name="RV_AuditContent" xml:space="preserve"><value>“{0}”</value></data>
+  <data name="RV_AuditSize" xml:space="preserve"><value>{0} pt</value></data>
+  <data name="RV_AuditBold" xml:space="preserve"><value>粗体</value></data>
+  <data name="RV_AuditLarge" xml:space="preserve"><value>大号文字</value></data>
+  <data name="RV_AuditHidden" xml:space="preserve"><value>已隐藏</value></data>
+  <data name="RV_AuditRatio" xml:space="preserve"><value>对比度 {0}:1</value></data>
+  <data name="RV_AuditBackdrop" xml:space="preserve"><value>实测背景</value></data>
+  <data name="RV_AuditFallback" xml:space="preserve"><value>回退底板</value></data>
+  <data name="RV_AuditColors" xml:space="preserve"><value>{0} 压在 {1} 上</value></data>
+  <data name="RV_LevelAAA" xml:space="preserve"><value>AAA</value></data>
+  <data name="RV_LevelAA" xml:space="preserve"><value>AA</value></data>
+  <data name="RV_LevelFail" xml:space="preserve"><value>不达标</value></data>
+  <data name="RV_AuditFallbackHint" xml:space="preserve"><value>无法实测背景、下方没有图层或没有可见字形像素的文字层，都按不透明白色（审计器默认底板）评分。</value></data>
+  <data name="RV_AuditHintReadOnly" xml:space="preserve"><value>对比度审计只读取工程：它按画布的方式合成每个文字层下方的图层，不新增任何历史步骤。</value></data>
+  <data name="RV_ColorApply" xml:space="preserve"><value>生成预览</value></data>
+  <data name="RV_ColorNeedProject" xml:space="preserve"><value>请先打开工程，再检查色觉无障碍。</value></data>
+  <data name="RV_ColorNeedLayer" xml:space="preserve"><value>这个工程里没有可模拟的图层：图层栈为空，或只有文件夹与调整层。</value></data>
+  <data name="RV_ColorNeedTarget" xml:space="preserve"><value>请选择要模拟的图层。</value></data>
+  <data name="RV_ColorRefused" xml:space="preserve"><value>模拟被拒绝：该图层是文件夹或调整层、没有已解码的像素，或工程已到图层数/像素预算上限。没有写入任何内容。</value></data>
+  <data name="RV_ColorFailed" xml:space="preserve"><value>无法模拟这个图层。</value></data>
+  <data name="RV_ColorApplied" xml:space="preserve"><value>已按 {1}、强度 {2}% 模拟 {0}，生成新图层 {3}。</value></data>
+  <data name="RV_EnhanceTitle" xml:space="preserve"><value>锐化、降噪与清晰度</value></data>
+  <data name="RV_EnhanceIntro" xml:space="preserve"><value>对同一图层自身的像素做三趟确定性处理：USM 锐化把边缘做陡而不放大颗粒；中值降噪去掉孤立的坏点而不移动真实边缘；清晰度打开皮肤、石材或植物上的纹理，而不是留下光晕。</value></data>
+  <data name="RV_EnhanceLayer" xml:space="preserve"><value>图层</value></data>
+  <data name="RV_EnhanceLayerHint" xml:space="preserve"><value>列表只提供可以重写像素的图层：未锁定像素与透明度编辑的普通栅格层。</value></data>
+  <data name="RV_EnhanceModeHeader" xml:space="preserve"><value>增强方式</value></data>
+  <data name="RV_EnhanceUnsharp" xml:space="preserve"><value>USM 锐化</value></data>
+  <data name="RV_EnhanceUnsharpHint" xml:space="preserve"><value>减去画面的模糊副本再把差值加回，按数量缩放、按阈值抑制，因此平坦区域和胶片颗粒不会被锐化。</value></data>
+  <data name="RV_EnhanceDenoise" xml:space="preserve"><value>中值降噪（3 × 3）</value></data>
+  <data name="RV_EnhanceDenoiseHint" xml:space="preserve"><value>每个像素取九宫格的中值：坏点或灰尘被多数票否决，而一条直边不会移动。</value></data>
+  <data name="RV_EnhanceClarity" xml:space="preserve"><value>局部清晰度</value></data>
+  <data name="RV_EnhanceClarityHint" xml:space="preserve"><value>把大半径模糊的差值按中间调加权加回，纹理被打开，高光与阴影里不会长出生硬光晕。</value></data>
+  <data name="RV_EnhanceAmount" xml:space="preserve"><value>数量</value></data>
+  <data name="RV_EnhanceStrength" xml:space="preserve"><value>强度</value></data>
+  <data name="RV_EnhanceAmountReadout" xml:space="preserve"><value>{0}×</value></data>
+  <data name="RV_EnhanceAmountHint" xml:space="preserve"><value>0 表示画面原样返回。上限随方式变化：USM 锐化为 5，清晰度为 3。</value></data>
+  <data name="RV_EnhanceRadius" xml:space="preserve"><value>半径</value></data>
+  <data name="RV_EnhanceRadiusReadout" xml:space="preserve"><value>{0} px</value></data>
+  <data name="RV_EnhanceRadiusHint" xml:space="preserve"><value>滤镜用于对比的方框模糊宽度，1 到 64 像素；半径越大，触及的细节越粗。</value></data>
+  <data name="RV_EnhanceThreshold" xml:space="preserve"><value>细节阈值</value></data>
+  <data name="RV_EnhanceThresholdReadout" xml:space="preserve"><value>{0} 级</value></data>
+  <data name="RV_EnhanceThresholdHint" xml:space="preserve"><value>8 位级别小于等于该值的差别保持不动，压缩噪点因此不会跟着边缘一起被锐化。</value></data>
+  <data name="RV_EnhanceNoDials" xml:space="preserve"><value>降噪是固定的 3 × 3 中值，不读取数量、半径或阈值。</value></data>
+  <data name="RV_EnhanceHintUndo" xml:space="preserve"><value>一次撤销即可放回原资产；图层的 ID、名称、位置、蒙版、效果与关键帧都保持不变。</value></data>
+  <data name="RV_EnhanceApply" xml:space="preserve"><value>执行增强</value></data>
+  <data name="RV_EnhanceNeedProject" xml:space="preserve"><value>请先打开工程，再增强图层。</value></data>
+  <data name="RV_EnhanceNeedLayer" xml:space="preserve"><value>这个工程里没有可增强的图层：它们是文件夹、调整层、活文字、形状、网页场景，或已锁定像素与透明度编辑。</value></data>
+  <data name="RV_EnhanceNeedTarget" xml:space="preserve"><value>请选择要增强的图层。</value></data>
+  <data name="RV_EnhanceRefused" xml:space="preserve"><value>增强被拒绝：该图层已不再是可编辑栅格，或像素已无法读取。没有写入任何内容。</value></data>
+  <data name="RV_EnhanceNoChange" xml:space="preserve"><value>每个字节都会原样返回，因此没有新增历史步骤。</value></data>
+  <data name="RV_EnhanceFailed" xml:space="preserve"><value>无法增强这个图层。</value></data>
+  <data name="RV_EnhanceApplied" xml:space="preserve"><value>已用 {1} 增强 {0}：{3} 个像素中改了 {2} 个（{4}）。</value></data>
+  <data name="RV_NotesTitle" xml:space="preserve"><value>导演审片批注</value></data>
+  <data name="RV_NotesIntro" xml:space="preserve"><value>把审片意见、特效需求、声音提示或待办钉在它对应的那一帧上。批注存在工程自带的隐藏标记图层里，随工程一起保存，且不在画布上渲染任何东西。</value></data>
+  <data name="RV_NotesSummary" xml:space="preserve"><value>{0} 条批注 · {1} 条未解决 · {2} 条已解决 · {3} fps</value></data>
+  <data name="RV_NotesEmpty" xml:space="preserve"><value>还没有审片批注。在下面添加第一条。</value></data>
+  <data name="RV_NotesStatusOpen" xml:space="preserve"><value>未解决</value></data>
+  <data name="RV_NotesStatusResolved" xml:space="preserve"><value>已解决</value></data>
+  <data name="RV_NotesTimecode" xml:space="preserve"><value>第 {0} 帧 · {1}</value></data>
+  <data name="RV_NotesOwnerLabel" xml:space="preserve"><value>负责人：{0}</value></data>
+  <data name="RV_NotesJump" xml:space="preserve"><value>跳到该帧</value></data>
+  <data name="RV_NotesResolve" xml:space="preserve"><value>标记已解决</value></data>
+  <data name="RV_NotesReopen" xml:space="preserve"><value>重新打开</value></data>
+  <data name="RV_CategoryReview" xml:space="preserve"><value>审片意见</value></data>
+  <data name="RV_CategoryVfx" xml:space="preserve"><value>特效</value></data>
+  <data name="RV_CategoryAudio" xml:space="preserve"><value>声音</value></data>
+  <data name="RV_CategoryTodo" xml:space="preserve"><value>待办</value></data>
+  <data name="RV_NotesFrame" xml:space="preserve"><value>帧</value></data>
+  <data name="RV_NotesFrameHint" xml:space="preserve"><value>批注挂在这一帧上。打开时默认停在播放头，可取时间轴格式允许的任意帧。</value></data>
+  <data name="RV_NotesCategory" xml:space="preserve"><value>分类</value></data>
+  <data name="RV_NotesTitleField" xml:space="preserve"><value>标题</value></data>
+  <data name="RV_NotesTitlePlaceholder" xml:space="preserve"><value>这条批注要求什么</value></data>
+  <data name="RV_NotesBody" xml:space="preserve"><value>详细说明</value></data>
+  <data name="RV_NotesBodyPlaceholder" xml:space="preserve"><value>更长的说明，可留空</value></data>
+  <data name="RV_NotesOwnerField" xml:space="preserve"><value>负责人</value></data>
+  <data name="RV_NotesOwnerPlaceholder" xml:space="preserve"><value>由谁处理，可留空</value></data>
+  <data name="RV_NotesAdd" xml:space="preserve"><value>添加批注</value></data>
+  <data name="RV_NotesHintUndo" xml:space="preserve"><value>添加批注与修改状态各算一次撤销步骤。标记图层由第一条批注创建，且从不绘制。</value></data>
+  <data name="RV_NotesExport" xml:space="preserve"><value>导出</value></data>
+  <data name="RV_NotesCsvName" xml:space="preserve"><value>CSV</value></data>
+  <data name="RV_NotesMarkdownName" xml:space="preserve"><value>Markdown</value></data>
+  <data name="RV_NotesCopyCsv" xml:space="preserve"><value>复制 CSV</value></data>
+  <data name="RV_NotesCopyMarkdown" xml:space="preserve"><value>复制 Markdown</value></data>
+  <data name="RV_NotesExportHint" xml:space="preserve"><value>CSV 可直接当表格打开，Markdown 可粘进审片工单；两者都带每条批注的帧、时间码、分类、状态、负责人、标题与正文。</value></data>
+  <data name="RV_NotesNewSection" xml:space="preserve"><value>新建批注</value></data>
+  <data name="RV_NotesClose" xml:space="preserve"><value>关闭</value></data>
+  <data name="RV_NotesNeedProject" xml:space="preserve"><value>请先打开工程，再做审片批注。</value></data>
+  <data name="RV_NotesNeedTitle" xml:space="preserve"><value>添加批注前需要先写标题。</value></data>
+  <data name="RV_NotesRefused" xml:space="preserve"><value>批注被拒绝：审片清单已满、标记图层被锁定，或正有文字草稿在编辑。没有写入任何内容。</value></data>
+  <data name="RV_NotesFailed" xml:space="preserve"><value>无法读取或写入这个工程的审片批注。</value></data>
+  <data name="RV_NotesAdded" xml:space="preserve"><value>已在第 {1} 帧添加批注“{0}”。</value></data>
+  <data name="RV_NotesResolved" xml:space="preserve"><value>批注“{0}”已标记为已解决。</value></data>
+  <data name="RV_NotesReopened" xml:space="preserve"><value>批注“{0}”已重新打开。</value></data>
+  <data name="RV_NotesNoTimeline" xml:space="preserve"><value>这个工程还没有时间轴，没有可跳转的帧。</value></data>
+  <data name="RV_NotesJumped" xml:space="preserve"><value>播放头已移到第 {0} 帧。</value></data>
+  <data name="RV_NotesCopied" xml:space="preserve"><value>已把 {0} 条批注以 {1} 写入剪贴板。</value></data>
+  <data name="RV_NotesCopyFailed" xml:space="preserve"><value>无法写入剪贴板：可能有其他程序正占用它。</value></data>
+  <data name="WF_SmartCrop" xml:space="preserve"><value>智能构图</value></data>
+  <data name="WF_SmartCropHint" xml:space="preserve"><value>把图层主体放到居中、三分法交点或黄金比例点上，并按你设定的画布高度占比缩放。</value></data>
+  <data name="WF_SubtitleStyle" xml:space="preserve"><value>字幕批量换肤</value></data>
+  <data name="WF_SubtitleStyleHint" xml:space="preserve"><value>用 Netflix、日漫黄字、TikTok 爆款、纪录片或赛博霓虹五套字幕皮肤，一键刷新全工程文字图层。</value></data>
+  <data name="WF_ProjectBackup" xml:space="preserve"><value>里程碑备份</value></data>
+  <data name="WF_ProjectBackupHint" xml:space="preserve"><value>为已保存工程打上标签做里程碑副本，并查看每份副本是否仍然可用。</value></data>
+  <data name="WF_CropTitle" xml:space="preserve"><value>智能构图</value></data>
+  <data name="WF_CropIntro" xml:space="preserve"><value>主体从图层自身的像素中测量：有透明通道时读取 alpha 遮罩，整层不透明时改用亮度显著性判断；随后整层等比缩放并平移，让主体正好落在所选构图点上。旋转、翻转和采样方式保持不变，链接的蒙版会跟着移动。</value></data>
+  <data name="WF_CropLayer" xml:space="preserve"><value>图层</value></data>
+  <data name="WF_CropLayerHint" xml:space="preserve"><value>只列出未锁定位置编辑、且位置轴对齐的普通光栅图层：文件夹、调整层、实时文字、形状、网页合成层、没有已解码像素的图层、已锁定的图层，以及位置带旋转或翻转的图层，都无法构图。</value></data>
+  <data name="WF_CropModeHeader" xml:space="preserve"><value>构图点</value></data>
+  <data name="WF_CropModeCenter" xml:space="preserve"><value>居中英雄位</value></data>
+  <data name="WF_CropModeCenterHint" xml:space="preserve"><value>主体重心落在画布正中。画面左右对称、两侧留白应当等量时，居中英雄位最稳。</value></data>
+  <data name="WF_CropModeThirdsLeft" xml:space="preserve"><value>三分法 · 左</value></data>
+  <data name="WF_CropModeThirdsLeftHint" xml:space="preserve"><value>主体重心落在左上三分法交点，视线会自然向右进入留白。</value></data>
+  <data name="WF_CropModeThirdsRight" xml:space="preserve"><value>三分法 · 右</value></data>
+  <data name="WF_CropModeThirdsRightHint" xml:space="preserve"><value>主体重心落在右上三分法交点，是朝向右侧的主体最常用的位置。</value></data>
+  <data name="WF_CropModeGoldenLeft" xml:space="preserve"><value>黄金比例 · 左</value></data>
+  <data name="WF_CropModeGoldenLeftHint" xml:space="preserve"><value>主体重心落在左上黄金比例视觉点：距左边和上边各约 38.2%。</value></data>
+  <data name="WF_CropModeGoldenRight" xml:space="preserve"><value>黄金比例 · 右</value></data>
+  <data name="WF_CropModeGoldenRightHint" xml:space="preserve"><value>主体重心落在右上黄金比例视觉点：横向约 61.8%，纵向约 38.2%。</value></data>
+  <data name="WF_CropAnchor" xml:space="preserve"><value>锚点：画布 {0} × {1}</value></data>
+  <data name="WF_CropTarget" xml:space="preserve"><value>主体高度</value></data>
+  <data name="WF_CropTargetReadout" xml:space="preserve"><value>{0}%</value></data>
+  <data name="WF_CropTargetHint" xml:space="preserve"><value>主体应占画布高度的比例，10% 到 100%。缩放会设上限，保证整个主体留在画面内：本来会溢出边缘的主体只会被缩小，不会被推离构图点。</value></data>
+  <data name="WF_CropHintUndo" xml:space="preserve"><value>一次撤销即可恢复图层原来的位置。只移动位置，图层的像素、蒙版、效果和关键帧都保持原样。</value></data>
+  <data name="WF_CropApply" xml:space="preserve"><value>对齐主体</value></data>
+  <data name="WF_CropNeedProject" xml:space="preserve"><value>请先打开工程，再为图层构图。</value></data>
+  <data name="WF_CropNeedLayer" xml:space="preserve"><value>这个工程没有可构图的图层：图层栈里只有文件夹、调整层、实时文字、形状、网页合成层、没有已解码像素的图层、位置被锁定的图层，或位置带旋转、翻转的光栅图层。</value></data>
+  <data name="WF_CropNeedTarget" xml:space="preserve"><value>请选择要构图的图层。</value></data>
+  <data name="WF_CropRefused" xml:space="preserve"><value>构图被拒绝：图层已不再是可编辑光栅、位置带旋转或翻转，或无法测量到主体。没有写入任何内容。</value></data>
+  <data name="WF_CropNoChange" xml:space="preserve"><value>主体已经在该构图点、该尺寸上，因此没有新增撤销步骤。</value></data>
+  <data name="WF_CropFailed" xml:space="preserve"><value>无法为这个图层构图。</value></data>
+  <data name="WF_CropApplied" xml:space="preserve"><value>已按「{1}」为 {0} 构图：主体现在占画布高度的 {2}。</value></data>
+  <data name="WF_CropAppliedClamped" xml:space="preserve"><value>已按「{1}」为 {0} 构图：为保证主体不出画，实际占画布高度的 {2}，而不是请求的 {3}。</value></data>
+  <data name="WF_StyleTitle" xml:space="preserve"><value>字幕批量换肤</value></data>
+  <data name="WF_StyleIntro" xml:space="preserve"><value>一键刷新全工程文字图层：文字样式中的字体、字号、字距和填充色，以及图层效果中的描边、阴影和外发光。文案、对齐、段落框和逐字排版保持原样。</value></data>
+  <data name="WF_StylePreset" xml:space="preserve"><value>预设</value></data>
+  <data name="WF_StyleSummary" xml:space="preserve"><value>这个工程共有 {0} 个文字图层。所选皮肤会写入文档允许的每个文字图层；已锁定的图层会被跳过。</value></data>
+  <data name="WF_StyleFace" xml:space="preserve"><value>字体：{0}</value></data>
+  <data name="WF_StyleSize" xml:space="preserve"><value>字号：画布高度的 {0}%</value></data>
+  <data name="WF_StyleTracking" xml:space="preserve"><value>字距：{0}</value></data>
+  <data name="WF_StyleEffects" xml:space="preserve"><value>效果：{0}</value></data>
+  <data name="WF_StyleEffectStroke" xml:space="preserve"><value>描边</value></data>
+  <data name="WF_StyleEffectShadow" xml:space="preserve"><value>阴影</value></data>
+  <data name="WF_StyleEffectGlow" xml:space="preserve"><value>发光</value></data>
+  <data name="WF_StyleEffectsNone" xml:space="preserve"><value>无描边、阴影或发光</value></data>
+  <data name="WF_StyleHintUndo" xml:space="preserve"><value>一次撤销即可恢复所有文字图层原有的样式和效果。不会烘焙进像素，刷新过的每一行文字都仍然可以继续编辑。</value></data>
+  <data name="WF_StyleApply" xml:space="preserve"><value>应用皮肤</value></data>
+  <data name="WF_StyleNeedProject" xml:space="preserve"><value>请先打开工程，再批量换肤字幕。</value></data>
+  <data name="WF_StyleNeedText" xml:space="preserve"><value>这个工程没有可换肤的文字图层。</value></data>
+  <data name="WF_StyleNoChange" xml:space="preserve"><value>没有变化：所有文字图层已经使用这套皮肤，或者它们都已被锁定。</value></data>
+  <data name="WF_StyleFailed" xml:space="preserve"><value>无法刷新这个工程的字幕样式。</value></data>
+  <data name="WF_StyleApplied" xml:space="preserve"><value>已用一个撤销步骤，将 {0} 个文字图层换成「{1}」皮肤。</value></data>
+  <data name="WF_StyleNetflix" xml:space="preserve"><value>Netflix 清晰</value></data>
+  <data name="WF_StyleNetflixDesc" xml:space="preserve"><value>平台常用的克制白字：轻量无衬线、不加描边、只留极淡的投影，让画面始终是主角。</value></data>
+  <data name="WF_StyleAnime" xml:space="preserve"><value>日漫黄字</value></data>
+  <data name="WF_StyleAnimeDesc" xml:space="preserve"><value>日式动画播出的经典配色：金黄字配厚重黑边和硬偏移，压在任何赛璐珞画面上都清晰。</value></data>
+  <data name="WF_StyleTikTok" xml:space="preserve"><value>TikTok 爆款</value></data>
+  <data name="WF_StyleTikTokDesc" xml:space="preserve"><value>信息流里的强冲击：窄体白色大写压在粗墨带上，再叠加平台的亮黄高光光晕。</value></data>
+  <data name="WF_StyleDocumentary" xml:space="preserve"><value>纪录片衬线</value></data>
+  <data name="WF_StyleDocumentaryDesc" xml:space="preserve"><value>书面叙事的沉稳感：象牙白衬线字配柔和的传统投影，安静地落在档案素材上。</value></data>
+  <data name="WF_StyleCyberpunk" xml:space="preserve"><value>赛博霓虹</value></data>
+  <data name="WF_StyleCyberpunkDesc" xml:space="preserve"><value>都市夜景招牌：电青色字嵌在洋红边里，大幅加宽字距，再晕成霓虹光。</value></data>
+  <data name="WF_StyleCatStreaming" xml:space="preserve"><value>流媒体</value></data>
+  <data name="WF_StyleCatAnime" xml:space="preserve"><value>动漫</value></data>
+  <data name="WF_StyleCatSocial" xml:space="preserve"><value>社交</value></data>
+  <data name="WF_StyleCatDocumentary" xml:space="preserve"><value>纪录片</value></data>
+  <data name="WF_StyleCatCyberpunk" xml:space="preserve"><value>赛博朋克</value></data>
+  <data name="WF_BackupTitle" xml:space="preserve"><value>工程里程碑</value></data>
+  <data name="WF_BackupIntro" xml:space="preserve"><value>里程碑是已保存工程包的完整副本：清单、每个图层的 PNG 和蒙版、媒体文件以及文件夹里的其他文件。副本会先加载校验再保留，因此刚好在写入中的工程会被拒绝，而不会存成坏档。</value></data>
+  <data name="WF_BackupCreateSection" xml:space="preserve"><value>新建里程碑</value></data>
+  <data name="WF_BackupLabel" xml:space="preserve"><value>里程碑标签</value></data>
+  <data name="WF_BackupLabelPlaceholder" xml:space="preserve"><value>例如：调色之前</value></data>
+  <data name="WF_BackupLabelHint" xml:space="preserve"><value>标签会原样写进副本，超过 {0} 个字符时会被截短。留空则记为 manual。</value></data>
+  <data name="WF_BackupSaveHint" xml:space="preserve"><value>有未保存修改时会先保存工程；里程碑就是磁盘上的工程包本身。</value></data>
+  <data name="WF_BackupCreate" xml:space="preserve"><value>立即备份</value></data>
+  <data name="WF_BackupRoot" xml:space="preserve"><value>里程碑文件夹：{0}</value></data>
+  <data name="WF_BackupListSection" xml:space="preserve"><value>历史里程碑</value></data>
+  <data name="WF_BackupSummary" xml:space="preserve"><value>{0} 个里程碑 · {1} 个有效</value></data>
+  <data name="WF_BackupEmpty" xml:space="preserve"><value>这个工程还没有任何里程碑。</value></data>
+  <data name="WF_BackupValid" xml:space="preserve"><value>有效</value></data>
+  <data name="WF_BackupDamaged" xml:space="preserve"><value>已损坏</value></data>
+  <data name="WF_BackupRowDetails" xml:space="preserve"><value>{0} · {1} · {2} 个图层</value></data>
+  <data name="WF_BackupCreated" xml:space="preserve"><value>已保存里程碑「{0}」（{1}，{2} 个图层）。</value></data>
+  <data name="WF_BackupRetention" xml:space="preserve"><value>这个文件夹也可能保存其他工程的里程碑：它们同样会列出，且永远不会被清理。当前工程保留最新的 {0} 份副本，每次新备份后会删除更旧的。</value></data>
+  <data name="WF_BackupManual" xml:space="preserve"><value>手动</value></data>
+  <data name="WF_BackupNeedProject" xml:space="preserve"><value>请先打开工程，再保存里程碑。</value></data>
+  <data name="WF_BackupNeedSaved" xml:space="preserve"><value>请先保存一次这个工程再备份：备份复制的是磁盘上的工程包。</value></data>
+  <data name="WF_BackupSaveFailed" xml:space="preserve"><value>没有生成里程碑：保存之后工程仍有未保存的修改。</value></data>
+  <data name="WF_BackupListFailed" xml:space="preserve"><value>无法列出这个工程的里程碑。</value></data>
+  <data name="WF_BackupCreateFailed" xml:space="preserve"><value>无法保存这个里程碑。</value></data>
+  <data name="CT_FilmFrame" xml:space="preserve"><value>电影画幅与取景框</value></data>
+  <data name="CT_FilmFrameHint" xml:space="preserve"><value>在一个帧窗口上铺开 2.39:1 宽银幕黑边、35mm 胶片框、拍立得相纸或录制取景框 HUD，作为可编辑图层，一次撤销即可回退。</value></data>
+  <data name="CT_AudioSpeed" xml:space="preserve"><value>音频变速、倒放与循环</value></data>
+  <data name="CT_AudioSpeedHint" xml:space="preserve"><value>把 WAV 提速或降速、倒放、拼成无缝循环，或裁掉首尾静音，结果写在源文件旁边。</value></data>
+  <data name="CT_MotionEcho" xml:space="preserve"><value>运动残影</value></data>
+  <data name="CT_MotionEchoHint" xml:space="preserve"><value>在图层后面叠加延迟的时间残影、红青双色散残影或向外扩散的缩放残影，一次撤销即可回退。</value></data>
+  <data name="CT_FrameTitle" xml:space="preserve"><value>电影画幅与取景框</value></data>
+  <data name="CT_FrameIntro" xml:space="preserve"><value>四种按画布求解（而不是固定像素）的电影画幅：2.39:1 宽银幕黑边、带齿孔的 35mm 胶片框、带手写下沿的拍立得相纸，以及带四角括号、中心十字和红色 REC 点的取景框 HUD。所有图层都裁切到下方指定的帧窗口，整套画幅算一次撤销步骤。</value></data>
+  <data name="CT_FrameCanvas" xml:space="preserve"><value>画布 {0} × {1} · {2}:1</value></data>
+  <data name="CT_FrameStyleSection" xml:space="preserve"><value>画幅样式</value></data>
+  <data name="CT_FrameStyleHeader" xml:space="preserve"><value>样式</value></data>
+  <data name="CT_FrameStyleCinema" xml:space="preserve"><value>宽银幕黑边（2.39:1）</value></data>
+  <data name="CT_FrameStyleCinemaHint" xml:space="preserve"><value>两条死黑边先完全闭合，再用若干帧打开到宽银幕窗口，镜头因此是揭开宽画幅，而不是直接切进去。</value></data>
+  <data name="CT_FrameStyleFilm" xml:space="preserve"><value>35mm 胶片框</value></data>
+  <data name="CT_FrameStyleFilmHint" xml:space="preserve"><value>用片基色给画面镶上一圈边框，并在两侧均匀打出一列齿孔，画面读起来像一格胶片，而不是带黑边的图片。</value></data>
+  <data name="CT_FrameStylePolaroid" xml:space="preserve"><value>拍立得相纸</value></data>
+  <data name="CT_FrameStylePolaroidHint" xml:space="preserve"><value>暖白相纸包住画面，底部留出拍立得特有的深下沿，说明文字就排在这条下沿里。</value></data>
+  <data name="CT_FrameStyleFinder" xml:space="preserve"><value>取景框 HUD</value></data>
+  <data name="CT_FrameStyleFinderHint" xml:space="preserve"><value>四个角括号、一个中心十字、一个红色 REC 点及其标签，以 92% 不透明度的白色绘制，画面仍能透过叠加层看清。</value></data>
+  <data name="CT_FrameWindowSection" xml:space="preserve"><value>帧窗口</value></data>
+  <data name="CT_FrameStart" xml:space="preserve"><value>起始帧</value></data>
+  <data name="CT_FrameEnd" xml:space="preserve"><value>结束帧（不含）</value></data>
+  <data name="CT_FrameWindowReadout" xml:space="preserve"><value>{0} 帧 · {1} · {2} fps</value></data>
+  <data name="CT_FrameWindowHint" xml:space="preserve"><value>帧窗口是左闭右开的：画幅从起始帧一直渲染到结束帧之前（不含结束帧），且至少跨两帧。</value></data>
+  <data name="CT_FrameNeedWindow" xml:space="preserve"><value>帧窗口至少要跨两帧：把结束帧调大，或把起始帧调小。</value></data>
+  <data name="CT_FrameParamsSection" xml:space="preserve"><value>画幅参数</value></data>
+  <data name="CT_FrameAspect" xml:space="preserve"><value>宽银幕比例</value></data>
+  <data name="CT_FrameAspectReadout" xml:space="preserve"><value>{0}:1</value></data>
+  <data name="CT_FrameAspectHint" xml:space="preserve"><value>黑边按这个比例求解，范围 1.00 到 4.00。画布本身已经这么宽或更宽时，根本不需要黑边。</value></data>
+  <data name="CT_FrameAnimate" xml:space="preserve"><value>在开头打开黑边</value></data>
+  <data name="CT_FrameAnimateHint" xml:space="preserve"><value>黑边先完全盖住画面，再打开到宽银幕窗口，这正是放映机片门的遮幅动作。</value></data>
+  <data name="CT_FrameOpenFrames" xml:space="preserve"><value>打开时长</value></data>
+  <data name="CT_FrameOpenFramesHint" xml:space="preserve"><value>打开过程占用的帧数，1 到 240；窗口很短时会直接一次打开。</value></data>
+  <data name="CT_FrameSprockets" xml:space="preserve"><value>每侧齿孔数</value></data>
+  <data name="CT_FrameSprocketsHint" xml:space="preserve"><value>每条边打多少齿孔，2 到 24；两列共用同一节距，因此读起来是同一条胶片。</value></data>
+  <data name="CT_FrameCaption" xml:space="preserve"><value>说明文字</value></data>
+  <data name="CT_FrameCaptionPlaceholder" xml:space="preserve"><value>写在相纸下沿的文字</value></data>
+  <data name="CT_FrameCaptionHint" xml:space="preserve"><value>可留空：留空只印相纸。超过 200 个字符，或用最小字号也放不下这条下沿时，会拒绝生成。</value></data>
+  <data name="CT_FrameBorder" xml:space="preserve"><value>相纸边框</value></data>
+  <data name="CT_FrameBorderReadout" xml:space="preserve"><value>{0}%</value></data>
+  <data name="CT_FrameBorderHint" xml:space="preserve"><value>侧边框占短边的比例，1% 到 25%；底部下沿按边框的 3.6 倍跟随。</value></data>
+  <data name="CT_FrameLabel" xml:space="preserve"><value>取景框标签</value></data>
+  <data name="CT_FrameLabelPlaceholder" xml:space="preserve"><value>取景框要宣告的文字</value></data>
+  <data name="CT_FrameLabelDefault" xml:space="preserve"><value>REC</value></data>
+  <data name="CT_FrameLabelHint" xml:space="preserve"><value>1 到 24 个字符。标签跟在 REC 点旁边，隐藏 REC 点时它会移到角括号的内缩位置。</value></data>
+  <data name="CT_FrameRecDot" xml:space="preserve"><value>绘制 REC 点</value></data>
+  <data name="CT_FrameRecDotHint" xml:space="preserve"><value>整套设计里唯一的红色标记；只要画出来，标签就贴在它旁边。</value></data>
+  <data name="CT_FrameNeedLabel" xml:space="preserve"><value>取景框需要一个 1 到 24 个字符的标签。</value></data>
+  <data name="CT_FrameHintUndo" xml:space="preserve"><value>整套画幅算一次撤销步骤：它新增的每个图层、裁切区间和关键帧会一起消失。</value></data>
+  <data name="CT_FrameApply" xml:space="preserve"><value>应用画幅</value></data>
+  <data name="CT_FrameNeedProject" xml:space="preserve"><value>请先打开工程，再铺电影画幅。</value></data>
+  <data name="CT_FrameRefused" xml:space="preserve"><value>画幅被拒绝：帧窗口不是合法区间、画布太小放不下这套设计、文字在最小字号下也放不进去，或工程已到图层/像素上限。没有写入任何内容。</value></data>
+  <data name="CT_FrameNoBand" xml:space="preserve"><value>这块画布已经是 {0}:1 或更宽，黑白边不会遮住任何东西，因此没有新增图层。</value></data>
+  <data name="CT_FrameFailed" xml:space="preserve"><value>无法铺这套电影画幅。</value></data>
+  <data name="CT_FrameApplied" xml:space="preserve"><value>已在第 {1} 到 {2} 帧铺上{0}：{3} 个新图层，一次撤销步骤。</value></data>
+  <data name="CT_FrameBarReadout" xml:space="preserve"><value>上下各 {0} px 黑边 · 画面高 {1} px</value></data>
+  <data name="CT_FrameBarNone" xml:space="preserve"><value>当前比例下这块画布不需要黑边。</value></data>
+  <data name="CT_FrameFilmReadout" xml:space="preserve"><value>{0} px 边框 · {1} × {2} px 画面窗口</value></data>
+  <data name="CT_FramePolaroidReadout" xml:space="preserve"><value>{0} px 侧边框 · {1} px 底部下沿</value></data>
+  <data name="CT_FrameFinderReadout" xml:space="preserve"><value>{0} px 内缩 · {1} px 角括号臂长</value></data>
+  <data name="CT_FrameTooSmall" xml:space="preserve"><value>这块画布太小，放不下这套画幅。</value></data>
+  <data name="CT_AudioTitle" xml:space="preserve"><value>音频变速、倒放与循环</value></data>
+  <data name="CT_AudioIntro" xml:space="preserve"><value>对一条 WAV 素材做四种确定性的时间处理，全部沿用文件本身的声道数与采样率：改变播放速率（素材更快更短，或更慢更长）、逐帧精确倒放、每个接缝都用短交叉淡化拼成的无缝循环，以及裁掉首尾静音的剪切。不上传任何内容，源文件也不会被修改。</value></data>
+  <data name="CT_AudioFileSection" xml:space="preserve"><value>源素材</value></data>
+  <data name="CT_AudioNoFile" xml:space="preserve"><value>还没有选择 WAV。</value></data>
+  <data name="CT_AudioBrowse" xml:space="preserve"><value>浏览…</value></data>
+  <data name="CT_AudioFileHint" xml:space="preserve"><value>本引擎能读取的任意 PCM 或 IEEE 浮点 WAV：8、16、24 或 32 位 PCM，或 32 位浮点，单声道或立体声。</value></data>
+  <data name="CT_AudioMoveSection" xml:space="preserve"><value>处理方式</value></data>
+  <data name="CT_AudioMoveHeader" xml:space="preserve"><value>方式</value></data>
+  <data name="CT_AudioMoveSpeed" xml:space="preserve"><value>改变播放速率</value></data>
+  <data name="CT_AudioMoveSpeedHint" xml:space="preserve"><value>大于 1 播放更快、时长更短；小于 1 更慢、更长。所有声道都读取同一位置，因此立体声素材的对齐和声场宽度都保持不变。</value></data>
+  <data name="CT_AudioMoveReverse" xml:space="preserve"><value>倒放</value></data>
+  <data name="CT_AudioMoveReverseHint" xml:space="preserve"><value>结果的第 i 帧是源的第 n − 1 − i 帧，各声道仍在自己的轨道上：反向镲片、吸气声，或落在剪辑点上的重击。</value></data>
+  <data name="CT_AudioMoveLoop" xml:space="preserve"><value>拼成无缝循环</value></data>
+  <data name="CT_AudioMoveLoopHint" xml:space="preserve"><value>素材首尾相接复制，每个接缝都用等增益短交叉淡化重叠，因此相关性强的循环能保住音量，而不会在接缝处起伏。</value></data>
+  <data name="CT_AudioMoveTrim" xml:space="preserve"><value>裁掉首尾静音</value></data>
+  <data name="CT_AudioMoveTrimHint" xml:space="preserve"><value>保留第一个到最后一个峰值高于阈值的帧；中间的静音完全不动。</value></data>
+  <data name="CT_AudioRatio" xml:space="preserve"><value>播放速率</value></data>
+  <data name="CT_AudioRatioHint" xml:space="preserve"><value>0.25 到 4.00：0.5 让时长翻倍，2 让时长减半。默认使用三次卷积核，持续音更平滑。</value></data>
+  <data name="CT_AudioRepeat" xml:space="preserve"><value>复制次数</value></data>
+  <data name="CT_AudioRepeatHint" xml:space="preserve"><value>素材重复拼接的次数，1 到 1000；第一次之后的每个接缝都会少掉一段重叠。</value></data>
+  <data name="CT_AudioCrossfade" xml:space="preserve"><value>接缝交叉淡化</value></data>
+  <data name="CT_AudioCrossfadeHint" xml:space="preserve"><value>每个接缝的重叠时长，0 到 10 秒；填 0 就是直接拼接，不做混合。</value></data>
+  <data name="CT_AudioThreshold" xml:space="preserve"><value>静音阈值</value></data>
+  <data name="CT_AudioThresholdReadout" xml:space="preserve"><value>{0}%</value></data>
+  <data name="CT_AudioThresholdHint" xml:space="preserve"><value>峰值不超过满量程这个比例的帧算作静音；0.5% 约等于 −46 dBFS，是库本身的默认值。</value></data>
+  <data name="CT_AudioOutputSection" xml:space="preserve"><value>结果</value></data>
+  <data name="CT_AudioNoOutput" xml:space="preserve"><value>选好素材后，结果会写在源文件旁边。</value></data>
+  <data name="CT_AudioOutputHint" xml:space="preserve"><value>结果落在源文件旁边，文件名会说明是哪一种处理产生的，因此源文件永远不会被替换，同一处理再跑一次也只替换它自己上一次的结果。</value></data>
+  <data name="CT_AudioHintReadOnly" xml:space="preserve"><value>这次处理只重写磁盘上的 WAV，完全不碰打开的工程：不改图层、不改资产，也不新增撤销步骤。</value></data>
+  <data name="CT_AudioApply" xml:space="preserve"><value>渲染 WAV</value></data>
+  <data name="CT_AudioNeedFile" xml:space="preserve"><value>请选择要处理的 WAV 素材。</value></data>
+  <data name="CT_AudioPickerFailed" xml:space="preserve"><value>无法打开这个 WAV（{0}）。</value></data>
+  <data name="CT_AudioFailed" xml:space="preserve"><value>无法处理这条素材。</value></data>
+  <data name="CT_AudioApplied" xml:space="preserve"><value>已写出 {0} —— 由 {2} 变为 {1}，峰值 {3} dBFS。</value></data>
+  <data name="CT_EchoTitle" xml:space="preserve"><value>运动残影</value></data>
+  <data name="CT_EchoIntro" xml:space="preserve"><value>通过复制所选图层搭出三种残影叠层：延迟的时间残影（重放它稍早的运动）、红青双色散残影（让快速剪辑边缘泛色），以及向外扩散的缩放残影。源图层完全不动：它的裁切、关键帧、位置和像素都保持原样。</value></data>
+  <data name="CT_EchoLayer" xml:space="preserve"><value>源图层</value></data>
+  <data name="CT_EchoLayerHint" xml:space="preserve"><value>选择器只列出库能复制的图层：有存储像素的普通位图图层，且未被结构锁或位置锁保护。</value></data>
+  <data name="CT_EchoTypeSection" xml:space="preserve"><value>残影叠层</value></data>
+  <data name="CT_EchoTypeHeader" xml:space="preserve"><value>叠层</value></data>
+  <data name="CT_EchoTime" xml:space="preserve"><value>时间残影</value></data>
+  <data name="CT_EchoTimeHint" xml:space="preserve"><value>每个残影再延迟一步、再暗一点，关键帧也随延迟一起平移，因此整叠会重放图层稍早的运动。</value></data>
+  <data name="CT_EchoChromatic" xml:space="preserve"><value>色散残影（红青）</value></data>
+  <data name="CT_EchoChromaticHint" xml:space="preserve"><value>红色分离层晚一个延迟，青色分离层晚两个延迟：红色残影只保留红通道，青色残影保留绿和蓝，因此泛色正好出现在图层移动过的地方。</value></data>
+  <data name="CT_EchoBurst" xml:space="preserve"><value>缩放残影</value></data>
+  <data name="CT_EchoBurstHint" xml:space="preserve"><value>同一图层的一圈圈副本，一圈比一圈大、一圈比一圈暗，全部以同一点为中心并共用源图层的裁切：像从主体炸开的冲击波。</value></data>
+  <data name="CT_EchoCountEchoes" xml:space="preserve"><value>残影数量</value></data>
+  <data name="CT_EchoCountRings" xml:space="preserve"><value>圈数</value></data>
+  <data name="CT_EchoCountHint" xml:space="preserve"><value>1 到 24 份副本。每份副本都是一个新图层、一张新图像和一组新关键帧。</value></data>
+  <data name="CT_EchoDelay" xml:space="preserve"><value>步长</value></data>
+  <data name="CT_EchoDelayHint" xml:space="preserve"><value>两个残影之间的帧数，1 到 60；如果延迟会把某个残影推出时间线末尾，整叠都会被拒绝。</value></data>
+  <data name="CT_EchoDecay" xml:space="preserve"><value>衰减</value></data>
+  <data name="CT_EchoDecayReadout" xml:space="preserve"><value>{0}</value></data>
+  <data name="CT_EchoDecayHint" xml:space="preserve"><value>每个残影保留的不透明度比例，0.05 到 1；越小残影越短、消失越快。</value></data>
+  <data name="CT_EchoOpacity" xml:space="preserve"><value>残影不透明度</value></data>
+  <data name="CT_EchoOpacityReadout" xml:space="preserve"><value>{0}</value></data>
+  <data name="CT_EchoOpacityHint" xml:space="preserve"><value>每个着色残影的不透明度，0.01 到 1；两份副本共用同一值，泛色因此保持对称。</value></data>
+  <data name="CT_EchoScale" xml:space="preserve"><value>每圈放大</value></data>
+  <data name="CT_EchoScaleReadout" xml:space="preserve"><value>{0}%</value></data>
+  <data name="CT_EchoScaleHint" xml:space="preserve"><value>每一圈比前一圈大多少，1% 到 200% 的图层尺寸。</value></data>
+  <data name="CT_EchoStartOpacity" xml:space="preserve"><value>最内圈不透明度</value></data>
+  <data name="CT_EchoStartOpacityReadout" xml:space="preserve"><value>{0}</value></data>
+  <data name="CT_EchoStartOpacityHint" xml:space="preserve"><value>第一圈的不透明度，0.01 到 1；之后每一圈都按前一圈的 82% 递减。</value></data>
+  <data name="CT_EchoHintUndo" xml:space="preserve"><value>整叠算一次撤销步骤，源图层保留自己的 ID、名称、裁切、关键帧和像素。</value></data>
+  <data name="CT_EchoApply" xml:space="preserve"><value>生成残影</value></data>
+  <data name="CT_EchoNeedProject" xml:space="preserve"><value>请先打开工程，再生成运动残影。</value></data>
+  <data name="CT_EchoNeedLayer" xml:space="preserve"><value>这个工程里没有可以生成残影的图层：它们是文件夹、调整层、实时文字、形状、网页场景、被锁定的图层，或没有存储像素。</value></data>
+  <data name="CT_EchoNeedTarget" xml:space="preserve"><value>请选择要生成残影的图层。</value></data>
+  <data name="CT_EchoRefused" xml:space="preserve"><value>残影被拒绝：图层不再是可绘制的位图、延迟的残影会落到时间线末尾之外，或工程已到图层/关键帧/像素上限。没有写入任何内容。</value></data>
+  <data name="CT_EchoFailed" xml:space="preserve"><value>无法生成这叠残影。</value></data>
+  <data name="CT_EchoTimeApplied" xml:space="preserve"><value>已为 {1} 添加 {0} 个时间残影，间隔 {2} 帧，一次撤销步骤。</value></data>
+  <data name="CT_EchoChromaticApplied" xml:space="preserve"><value>已为 {0} 添加红、青两个色散残影，间隔 {1} 帧，一次撤销步骤。</value></data>
+  <data name="CT_EchoBurstApplied" xml:space="preserve"><value>已围绕 {1} 添加 {0} 圈缩放残影，每圈大 {2}，一次撤销步骤。</value></data>
+  <data name="PythonImport.Text" xml:space="preserve"><value>导入 Python 动画…</value></data>
+  <data name="MotionTrack.Text" xml:space="preserve"><value>运动跟踪…</value></data>
+  <data name="MT_Title" xml:space="preserve"><value>运动跟踪</value></data>
+  <data name="MT_Roi" xml:space="preserve"><value>拖框选择纹理清晰的目标。</value></data>
+  <data name="MT_Run" xml:space="preserve"><value>开始跟踪</value></data>
+  <data name="MT_Start" xml:space="preserve"><value>素材起始帧</value></data>
+  <data name="MT_Count" xml:space="preserve"><value>跟踪帧数</value></data>
+  <data name="MT_Replace" xml:space="preserve"><value>覆盖区间内已有的位置关键帧</value></data>
+  <data name="MT_Next" xml:space="preserve"><value>下一个丢失帧</value></data>
+  <data name="MT_Info" xml:space="preserve"><value>第 {0} 帧   /   丢失 {1}   /   关键帧 {2}     点击画面修正中心。</value></data>
+  <data name="MT_Select" xml:space="preserve"><value>请选中图层，并为跟踪保留至少两帧时间轴。</value></data>
+  <data name="MT_Conflict" xml:space="preserve"><value>请检查片段范围、图层锁和已有的位置关键帧。</value></data>
+  <data name="MT_Reset" xml:space="preserve"><value>重新框选</value></data>
+  <data name="MT_Load" xml:space="preserve"><value>载入帧</value></data>
+  <data name="MT_Offset" xml:space="preserve"><value>保留图层初始偏移</value></data>
+  <data name="MT_Busy" xml:space="preserve"><value>正在跟踪…</value></data>
 </root>

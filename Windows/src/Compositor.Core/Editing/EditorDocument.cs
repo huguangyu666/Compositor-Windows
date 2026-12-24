@@ -21,6 +21,7 @@ public sealed partial class EditorDocument
 
     public EditorDocument(ProjectSnapshot snapshot)
     {
+        foreach (var pair in snapshot.MediaFiles) mediaFiles[pair.Key] = pair.Value;
         Snapshot = snapshot;
     }
 
@@ -59,7 +60,13 @@ public sealed partial class EditorDocument
         });
     }
 
-    public ProjectSnapshot Snapshot { get; private set; }
+    private ProjectSnapshot snapshot = null!;
+    public ProjectSnapshot Snapshot
+    {
+        get => snapshot;
+        private set => snapshot = mediaFiles.Count == 0 || ReferenceEquals(value.MediaFiles, mediaFiles) ? value
+            : new() { Manifest = value.Manifest, Images = value.Images, Masks = value.Masks, MediaFiles = mediaFiles };
+    }
 
     /// <summary>Raised after any change that should re-render the canvas or layer list.</summary>
     public event Action? Changed;
@@ -240,7 +247,7 @@ public sealed partial class EditorDocument
                 if (keepAlive.Add(coverage)) pinned += coverage.Pixels.LongLength;
             foreach (var (_, surface) in step.Images)
             {
-                if (keepAlive.Add(surface)) pinned += (long)surface.Stride * surface.Height;
+                if (keepAlive.Add(surface)) pinned += surface.Python?.Bytes ?? (long)surface.Stride * surface.Height;
             }
             foreach (var (_, mask) in step.Masks)
             {
@@ -479,6 +486,7 @@ public sealed partial class EditorDocument
     /// </summary>
     public ClipboardPixels? CutSelection(Guid layerId)
     {
+        if (Find(layerId)?.WebScene is not null) return null;
         if (ActiveSelection is null) return null;
         if (CopySelection(layerId) is not { } copied) return null;
         if (SelectionCopyRegion() is not { } region) return copied;
@@ -2881,6 +2889,8 @@ public sealed partial class EditorDocument
     {
         BeginChange();
         var manifest = Snapshot.Manifest;
+        if (LayerAdjustment.RequiresVersion(kind) is int reqVersion && reqVersion > 7)
+            manifest.Version = Math.Max(manifest.Version, reqVersion);
         var layer = new ProjectLayerRecord
         {
             Id = Guid.NewGuid(),
@@ -3848,7 +3858,7 @@ public sealed partial class EditorDocument
         foreach (var (id, surface) in state.Images)
         {
             if (!Snapshot.Images.TryGetValue(id, out var current)) return false;
-            if (!ReferenceEquals(current, surface) && !current.Pixels.AsSpan().SequenceEqual(surface.Pixels)) return false;
+            if (!ReferenceEquals(current, surface) && (current.Python != surface.Python || !current.Pixels.AsSpan().SequenceEqual(surface.Pixels))) return false;
         }
         foreach (var (id, mask) in state.Masks)
         {

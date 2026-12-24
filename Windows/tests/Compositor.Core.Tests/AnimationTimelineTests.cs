@@ -16,6 +16,27 @@ public sealed class AnimationTimelineTests
         => items.ToDictionary(item => item.Property, item => item.Value);
 
     [Fact]
+    public void TrackedPositionIsAtomicAndPreservesOtherProperties()
+    {
+        var scene = Scene();
+        var id = Layer(scene);
+        Assert.True(scene.SetAnimationKeys(id, 11, Values((AnimationProperty.Opacity, 0.5), (AnimationProperty.PositionY, 42))));
+        Assert.True(scene.SetAnimationKeys(id, 18, Values((AnimationProperty.PositionX, 9))));
+        var before = ManifestJson.Serialize(scene.Snapshot.Manifest);
+        (double X, double Y)[] points = [(1, 2), (2, 3), (3, 4), (6, 4)];
+        Assert.False(scene.ApplyMotionPath(id, 10, points, 0.1, false));
+        Assert.False(scene.ApplyMotionPath(id, 118, points, 0.1, true));
+        Assert.Equal(before, ManifestJson.Serialize(scene.Snapshot.Manifest));
+        Assert.True(scene.ApplyMotionPath(id, 10, points, 0.1, true));
+        var track = Assert.Single(scene.Snapshot.Manifest.Timeline!.Tracks);
+        Assert.Equal(new[] { 10, 12, 13, 18 }, track.PositionX.Select(k => k.Frame));
+        Assert.Equal(3, AnimationEvaluator.Sample(track.PositionY, 11, 0));
+        Assert.Single(track.Opacity);
+        Assert.True(scene.Undo());
+        Assert.Equal(before, ManifestJson.Serialize(scene.Snapshot.Manifest));
+    }
+
+    [Fact]
     public void StaticProjectsKeepTheCrossPlatformVersionUntilAnimationIsCreated()
     {
         var scene = EditorDocument.Create(32, 24);
@@ -245,6 +266,38 @@ public sealed class AnimationTimelineTests
         Assert.True(scene.DeleteLayer(id));
         Assert.Equal(duplicate.Id, Assert.Single(scene.Snapshot.Manifest.Timeline.Tracks).LayerId);
         Assert.True(scene.Undo()); Assert.Equal(2, scene.Snapshot.Manifest.Timeline!.Tracks.Count);
+        ProjectValidator.Validate(scene.Snapshot.Manifest);
+    }
+
+    [Fact]
+    public void Perspective3DRotateXAndRotateYForeshortenSingleLayerWithoutMutatingSource()
+    {
+        var scene = EditorDocument.Create(200, 200);
+        var card = new Surface(100, 100);
+        Array.Fill(card.Pixels, (byte)255);
+        var layer = scene.ImportImage(card, "TitleCard");
+        layer.Transform.Origin = new(50, 50);
+        layer.Transform.Size = new(100, 100);
+        scene.SetAnimationSettings(30, 30, false);
+        Assert.True(scene.SetAnimationKeys(layer.Id, 0, Values(
+            (AnimationProperty.RotateX, 0),
+            (AnimationProperty.RotateY, 0),
+            (AnimationProperty.Perspective, 600))));
+        Assert.True(scene.SetAnimationKeys(layer.Id, 20, Values(
+            (AnimationProperty.RotateX, 60),
+            (AnimationProperty.RotateY, -15),
+            (AnimationProperty.Perspective, 600))));
+
+        var cornersAt20 = AnimationEvaluator.Project3DCorners(layer.Transform, 60, 0, 600);
+        double topWidth = cornersAt20[1].X - cornersAt20[0].X;
+        double bottomWidth = cornersAt20[2].X - cornersAt20[3].X;
+        Assert.True(topWidth < 100 && bottomWidth > 100, $"Expected 3D pitch foreshortening (topWidth={topWidth}, bottomWidth={bottomWidth})");
+
+        var eval0 = AnimationEvaluator.Evaluate(scene.Snapshot, 0);
+        var eval20 = AnimationEvaluator.Evaluate(scene.Snapshot, 20);
+        Assert.Same(scene.Snapshot.Images[layer.Id], eval0.Images[layer.Id]);
+        Assert.NotSame(scene.Snapshot.Images[layer.Id], eval20.Images[layer.Id]);
+        Assert.Equal(100, scene.Snapshot.Images[layer.Id].Width);
         ProjectValidator.Validate(scene.Snapshot.Manifest);
     }
 }

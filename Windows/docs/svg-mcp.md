@@ -32,12 +32,18 @@ paths, rectangles, circles/ellipses, lines, polygons/polylines, groups, linear/r
 clipping and local `#id` reuse. Include a finite positive `viewBox`. Inline presentation styles
 are supported. The renderer follows [Direct2D's SVG subset](https://learn.microsoft.com/windows/win32/direct2d/svg-support).
 
+Local repeating patterns such as ink dots use the existing WebView2 renderer in its isolated
+image context. Define a pattern tile with an ID and user-space units, then reference it as
+the fill. The patterned output retains transparency and uses the same trim, placement and
+Undo as ordinary SVG import. The WebView2 path supports up to 4096 pixels per side and
+8,847,360 output pixels.
+
 Unsupported elements/attributes return an error, including text, filters, CSS stylesheets, image
 elements, scripts and foreignObject. External references, DTDs/entities, missing IDs, recursive
 or excessive reuse are refused. SVG loading does not fetch network content or other local files.
 
 Input is capped at 128 KiB UTF-8 and 4096 elements. Output dimensions are 1–8192 per side, with
-at most 16,777,216 pixels and within the document's remaining image/mask pixel budget. Rendering
+at most 16,777,216 pixels and within the document's remaining image/mask pixel budget. Win2D rendering
 runs on a worker and can use Win2D software rendering when hardware fails. Target identity and
 revision are rechecked after rendering and again before publication; stale or timed-out work
 does not add a layer. The local pipe admits up to 1 MiB of JSON to carry escaped SVG input.
@@ -47,7 +53,7 @@ does not add a layer. The local pipe admits up to 1 MiB of JSON to carry escaped
 After building Debug, run the isolated SVG app probe:
 
 ```powershell
-pwsh -NoProfile -File Windows/tools/run-app-probe.ps1 -AppPath Windows/src/Compositor.App/bin/x64/Debug/net9.0-windows10.0.19041.0/win-x64/Compositor.App.exe -LogDirectory Windows/artifacts/svg-check -EvidencePrefix svg-check -Argument --svg-import-probe -ReportFile svg-import-probe.json -ExpectedGroups 7
+pwsh -NoProfile -File Windows/tools/run-app-probe.ps1 -AppPath Windows/src/Compositor.App/bin/x64/Debug/net9.0-windows10.0.19041.0/win-x64/Compositor.App.exe -LogDirectory Windows/artifacts/svg-check -EvidencePrefix svg-check -Argument --svg-import-probe -ReportFile svg-import-probe.json -ExpectedGroups 8
 ```
 
 Parser tests are in `Compositor.App.Infrastructure.Tests/SvgImportTests.cs`; prepared placement

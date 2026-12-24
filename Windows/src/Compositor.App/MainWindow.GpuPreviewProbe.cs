@@ -247,6 +247,7 @@ public sealed partial class MainWindow
         report["gpuFixturePixels"] = "passed";
         VerifyGpuBudget(report);
         VerifyGpuIncrementalUploads(report);
+        VerifyGpuTextureReuse(report);
 
         void Check(string name, ProjectSnapshot snapshot)
         {
@@ -315,6 +316,27 @@ public sealed partial class MainWindow
         padded.Pixels[4 * stride + 5 * 4] = 0; padded.MarkModified(new(5, 4, 1, 1));
         Require(CompareGpuFrame(paddedScene, paddedRenderer.Render(paddedPlan)).Differences == 0, "Padded incremental upload changed pixels.");
         report["gpuPaddedUpload"] = "passed";
+    }
+
+    private static void VerifyGpuTextureReuse(Dictionary<string, object> report)
+    {
+        // Playback layers hand over a new Surface of the same size every frame, so the raster
+        // cache must refill its existing texture instead of reallocating and stay pixel exact.
+        var snapshot = GpuFixture(true); var layer = snapshot.Manifest.Layers[1];
+        var first = snapshot.Images[layer.Id];
+        using var renderer = new GpuCanvasRenderer(CanvasDevice.GetSharedDevice(), 61, 37);
+        var plan = GpuPreviewScene.TryCreate(snapshot)!;
+        Require(CompareGpuFrame(snapshot, renderer.Render(plan)).Differences == 0, "Initial GPU fixture failed before reuse test.");
+        long retainedBefore = renderer.RetainedTextureBytes;
+        int uploadsBefore = renderer.AssetUploads;
+        var next = new Surface(first.Width, first.Height);
+        for (int p = 0; p < next.Pixels.Length; p += 4) { next.Pixels[p] = 20; next.Pixels[p + 1] = 140; next.Pixels[p + 2] = 210; next.Pixels[p + 3] = 210; }
+        ((Dictionary<Guid, Surface>)snapshot.Images)[layer.Id] = next;
+        var nextPlan = GpuPreviewScene.TryCreate(snapshot)!;
+        Require(CompareGpuFrame(snapshot, renderer.Render(nextPlan)).Differences == 0, "Reused GPU raster output differed from CPU composite.");
+        Require(renderer.RetainedTextureBytes == retainedBefore, $"Texture reuse altered retained bytes: {retainedBefore} -> {renderer.RetainedTextureBytes}.");
+        Require(renderer.AssetUploads == uploadsBefore + 1, $"Expected exactly 1 reuse upload increment, got {renderer.AssetUploads - uploadsBefore}.");
+        report["gpuTextureReuse"] = new { retainedBytes = renderer.RetainedTextureBytes, reuseUploads = renderer.AssetUploads - uploadsBefore };
     }
 
     private static ProjectSnapshot GpuFixture(bool alpha)

@@ -53,6 +53,10 @@ public sealed class ProjectLayerRecord : IEquatable<ProjectLayerRecord>
     public JsonElement? Effects { get; set; }
 
     public LayerTextStyle? Text { get; set; }
+    public WebSceneSource? WebScene { get; set; }
+
+    /// <summary>Render-only echo identity; never written to a project or exposed as an editable layer.</summary>
+    [JsonIgnore] public Guid? AnimationSourceId { get; internal set; }
 
     [JsonIgnore]
     public double OpacityOrOne => Opacity ?? 1;
@@ -70,7 +74,7 @@ public sealed class ProjectLayerRecord : IEquatable<ProjectLayerRecord>
         && (MaskPlacement?.Equals(other.MaskPlacement) ?? other.MaskPlacement is null)
         && MaskLinked == other.MaskLinked
         && JsonElementEquals(Shape, other.Shape) && JsonElementEquals(Effects, other.Effects)
-        && (Text?.Equals(other.Text) ?? other.Text is null);
+        && (Text?.Equals(other.Text) ?? other.Text is null) && WebScene == other.WebScene;
 
     private static bool JsonElementEquals(JsonElement? left, JsonElement? right)
     {
@@ -111,14 +115,19 @@ public sealed class CanvasGuide : IEquatable<CanvasGuide>
 
 /// <summary>
 /// The manifest.json of a .comp package. Versions 1 through <see cref="CurrentVersion"/> load; new
-/// static documents use version 11; animation upgrades them to 12. Layers run bottom to top.
+/// static documents use 11; transform animation 12, mesh 13, media 14, detached audio 15,
+/// web scenes 16, creative effects 17 and character puppets 18. Extended creative effects and the
+/// 2D SDF shadow morph use 23, the Wave 2 manga/AMV effects 24, and the Wave 3 native creative
+/// effects (<c>InkOutline</c>, <c>FilmBurn</c>, <c>PixelSort</c>, <c>SplitScreen</c>) 25, and the
+/// complex particle system (<c>ParticleSystem</c>) 26. Layer constraints use 27.
+/// Layers run bottom to top.
 /// </summary>
 public sealed class ProjectManifest
 {
     public const string FormatIdentifier = "com.compositor.project";
 
     /// <summary>The newest supported format version.</summary>
-    public const int CurrentVersion = 12;
+    public const int CurrentVersion = 27;
 
     [JsonRequired]
     public string Format { get; set; } = FormatIdentifier;
@@ -150,4 +159,5 @@ public sealed class ProjectManifest
     public List<CanvasGuide>? Guides { get; set; }
 
     public ProjectTimeline? Timeline { get; set; }
+    public List<ProjectMediaAsset>? Media { get; set; }
 }

@@ -19,10 +19,10 @@ public sealed partial class MainWindow
     {
         var surface = new Grid(); surface.Children.Add(timelineCanvas);
         var overlay = new Canvas { IsHitTestVisible = false, Clip = timelinePlayheadClip };
-        var ink = new SolidColorBrush(Color(85, 195, 255));
+        var ink = Tokens.Brush(Tokens.Accent);
         timelinePlayhead = new Grid { Width = 8, Height = 160, RenderTransform = timelinePlayheadShift, UseLayoutRounding = false };
         timelinePlayhead.Children.Add(new Border { Width = 1.5, HorizontalAlignment = HorizontalAlignment.Center, Background = ink });
-        timelinePlayhead.Children.Add(new Border { Width = 8, Height = 7, VerticalAlignment = VerticalAlignment.Top, Background = ink });
+        timelinePlayhead.Children.Add(new Border { Width = 8, Height = 10, CornerRadius = new(1, 1, Tokens.RadiusCard, Tokens.RadiusCard), VerticalAlignment = VerticalAlignment.Top, Background = ink });
         overlay.Children.Add(timelinePlayhead); surface.Children.Add(overlay);
         return surface;
     }
@@ -70,7 +70,7 @@ public sealed partial class MainWindow
         Storyboard.SetTarget(motion, timelinePlayheadShift); Storyboard.SetTargetProperty(motion, "X");
         timelinePlayheadAnimation = new Storyboard(); timelinePlayheadAnimation.Children.Add(motion);
         timelinePlayheadAnimation.Begin();
-        double position = timelineStartFrame + timelineClock.Elapsed.TotalSeconds * timeline.FramesPerSecond;
+        double position = TimelinePlaybackPosition(timeline.FramesPerSecond);
         position = timeline.Loop ? position % timeline.DurationFrames : Math.Min(position, timeline.DurationFrames);
         timelinePlayheadAnimation.SeekAlignedToLastTick(TimeSpan.FromSeconds(position / timeline.FramesPerSecond));
     }

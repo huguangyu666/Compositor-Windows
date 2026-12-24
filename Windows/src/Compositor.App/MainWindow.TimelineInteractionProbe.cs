@@ -70,15 +70,24 @@ public sealed partial class MainWindow
 
     private async Task VerifyIdleTimelineInputAsync(Dictionary<string, object> report)
     {
-        SeekTimeline(24); await WaitForFramesAsync(); await Task.Delay(120);
+        SeekTimeline(24); await WaitForFramesAsync(); RootGrid.UpdateLayout();
+        // Thumbnail publication is asynchronous and legitimately invalidates the tracks.
+        // Measure idle input only after the visible thumbnails and their draw have landed.
+        var expected = VisibleTimelineThumbnailRequests().Select(request => request.Key).ToArray();
+        ScheduleTimelineThumbnails();
+        Require(await WaitUntilAsync(() => expected.All(timelineThumbnails.ContainsKey), 4000),
+            "The idle-input fixture did not finish loading its visible thumbnails.");
         int redraws = 0; timelineDrawProbe = (_, _) => redraws++;
         try
         {
+            timelineCanvas.Invalidate();
+            Require(await WaitUntilAsync(() => redraws > 0, 2000), "The idle-input fixture did not finish its initial draw.");
+            redraws = 0;
             for (int i = 0; i < 12; i++)
             {
                 SeekTimeline(24, stop: false); await Task.Delay(8);
             }
-            report["sameFramePointerInput"] = new { requests = 12, redraws };
+            report["sameFramePointerInput"] = new { requests = 12, readyThumbnails = expected.Length, redraws };
             Require(redraws == 0, "Pointer movement within the current frame repainted the unchanged timeline.");
             report["sameFrameInputDoesNotRepaint"] = "passed";
         }

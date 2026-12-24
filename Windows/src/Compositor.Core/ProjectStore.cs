@@ -1,4 +1,5 @@
 using System.Security.Cryptography;
+using System.Text.Json;
 
 namespace Compositor.Core;
 
@@ -10,6 +11,7 @@ public sealed class ProjectSnapshot
     public required IReadOnlyDictionary<Guid, Surface> Images { get; init; }
 
     public required IReadOnlyDictionary<Guid, MaskSurface> Masks { get; init; }
+    public IReadOnlyDictionary<Guid, string> MediaFiles { get; init; } = new Dictionary<Guid, string>();
 }
 
 /// <summary>
@@ -52,7 +54,7 @@ public static class ProjectStore
 
         var images = new Dictionary<Guid, Surface>();
         var masks = new Dictionary<Guid, MaskSurface>();
-        long imagePixels = 0, maskPixels = 0;
+        long imagePixels = 0, maskPixels = 0, pythonBudget = PythonLayer.MaxBytes;
         foreach (var layer in manifest.Layers)
         {
             if (layer.ImageFile is { } imageFile)
@@ -61,7 +63,13 @@ public static class ProjectStore
                 if (!PngHeader.TryRead(bytes, out var header) || header.BitDepth > 8)
                     throw new ProjectFormatException(ProjectErrorKind.MissingImage);
                 CheckSize(header.Width, header.Height, ref imagePixels);
-                images[layer.Id] = await DecodeAsync(() => WicImaging.DecodeSurfaceAsync(bytes, cancellation));
+                images[layer.Id] = await DecodeAsync(async () =>
+                {
+                    var image = await WicImaging.DecodeSurfaceAsync(bytes, cancellation);
+                    if (bytes.AsSpan().IndexOf("vpYL"u8) >= 0)
+                        pythonBudget -= await Task.Run(() => PythonLayer.Restore(bytes, image, pythonBudget, cancellation), cancellation);
+                    return image;
+                });
             }
             if (layer.MaskFile is { } maskFile)
             {
@@ -74,7 +82,14 @@ public static class ProjectStore
                 masks[layer.Id] = await DecodeAsync(() => WicImaging.DecodeMaskAsync(bytes, cancellation));
             }
         }
-        return new ProjectSnapshot { Manifest = manifest, Images = images, Masks = masks };
+        var media = new Dictionary<Guid, string>();
+        foreach (var asset in manifest.Media ?? [])
+        {
+            string file = Path.Combine(path, "media", asset.FileName);
+            if (!RegularMediaFile(file)) throw new ProjectFormatException(ProjectErrorKind.MissingImage);
+            media[asset.Id] = Path.GetFullPath(file);
+        }
+        return new ProjectSnapshot { Manifest = manifest, Images = images, Masks = masks, MediaFiles = media };
     }
 
     /// <summary>
@@ -93,6 +108,8 @@ public static class ProjectStore
         CancellationToken cancellation = default, byte[]? expectedDiskDigest = null)
     {
         ProjectValidator.Validate(snapshot.Manifest);
+        if (snapshot.Images.Values.Sum(image => image.Python?.Bytes ?? 0) > PythonLayer.MaxBytes)
+            throw new ProjectFormatException(ProjectErrorKind.TooLarge);
         if (expectedDiskDigest is not null && Directory.Exists(path) && File.Exists(Path.Combine(path, ManifestFileName)))
         {
             var disk = ComputeDigest(path);
@@ -106,6 +123,20 @@ public static class ProjectStore
         var staged = new List<(string Temporary, string Target)>();
         try
         {
+            foreach (var asset in snapshot.Manifest.Media ?? [])
+            {
+                string mediaPath = Path.Combine(path, "media");
+                if (!snapshot.MediaFiles.TryGetValue(asset.Id, out var source) || !RegularMediaFile(source))
+                    throw new ProjectFormatException(ProjectErrorKind.MissingImage);
+                Directory.CreateDirectory(mediaPath);
+                string target = Path.GetFullPath(Path.Combine(mediaPath, asset.FileName));
+                if (string.Equals(Path.GetFullPath(source), target, StringComparison.OrdinalIgnoreCase)) continue;
+                string temporary = Path.Combine(mediaPath, $".{asset.FileName}.{Guid.NewGuid():N}.tmp");
+                staged.Add((temporary, target));
+                await using var input = new FileStream(source, FileMode.Open, FileAccess.Read, FileShare.Read, 131072, FileOptions.Asynchronous | FileOptions.SequentialScan);
+                await using var output = new FileStream(temporary, FileMode.CreateNew, FileAccess.Write, FileShare.None, 131072, FileOptions.Asynchronous);
+                await input.CopyToAsync(output, cancellation);
+            }
             foreach (var layer in snapshot.Manifest.Layers)
             {
                 if (layer.ImageFile is { } imageFile)
@@ -115,8 +146,11 @@ public static class ProjectStore
                     CheckSize(image.Width, image.Height, ref imagePixels);
                     if (assetsCurrentOnDisk?.Contains(imageFile) != true)
                     {
+                        byte[] png = await EncodeAsync(() => WicImaging.EncodePngAsync(image, cancellation));
+                        if (image.Python is { } python)
+                            png = await Task.Run(() => python.Embed(png, cancellation), cancellation);
                         await StageAssetAsync(imagesPath, imageFile,
-                            await EncodeAsync(() => WicImaging.EncodePngAsync(image, cancellation)), staged, cancellation);
+                            png, staged, cancellation);
                     }
                 }
                 if (layer.MaskFile is { } maskFile)
@@ -133,6 +167,8 @@ public static class ProjectStore
             }
 
             byte[] manifestBytes = ManifestJson.SerializeToUtf8(snapshot.Manifest);
+            if (manifestBytes.Length > Limits.ManifestMaxBytes)
+                manifestBytes = JsonSerializer.SerializeToUtf8Bytes(snapshot.Manifest, ManifestJson.CompactOptions);
             if (manifestBytes.Length > Limits.ManifestMaxBytes) throw new ProjectFormatException(ProjectErrorKind.TooLarge);
 
             // Every staged PNG moves into place before the manifest names them: readers see
@@ -225,7 +261,26 @@ public static class ProjectStore
                 hasher.AppendData(BitConverter.GetBytes(unchecked((ulong)info.Length)));
             }
         }
+        string mediaPath = Path.Combine(path, "media");
+        if (Directory.Exists(mediaPath))
+            foreach (var file in Directory.EnumerateFiles(mediaPath).Where(file => !Path.GetFileName(file).StartsWith('.')).Order(StringComparer.Ordinal))
+            {
+                var info = new FileInfo(file);
+                if (!info.Attributes.HasFlag(FileAttributes.ReparsePoint))
+                {
+                    hasher.AppendData(System.Text.Encoding.UTF8.GetBytes("media/" + info.Name));
+                    hasher.AppendData(BitConverter.GetBytes(unchecked((ulong)info.Length)));
+                    hasher.AppendData(BitConverter.GetBytes(info.LastWriteTimeUtc.Ticks));
+                }
+            }
         return hasher.GetHashAndReset();
+    }
+
+    private static bool RegularMediaFile(string path)
+    {
+        var info = new FileInfo(path);
+        return info.Exists && info.Length > 0 && (info.Attributes & (FileAttributes.Directory | FileAttributes.ReparsePoint)) == 0
+            && info.Directory is { } directory && !directory.Attributes.HasFlag(FileAttributes.ReparsePoint);
     }
 
     private static async Task<byte[]> ReadAssetAsync(string imagesPath, string fileName, CancellationToken cancellation)

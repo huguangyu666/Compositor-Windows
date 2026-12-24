@@ -4,7 +4,7 @@ namespace Compositor.Renderer;
 
 /// <summary>Ports CanvasViewport.swift: zoom is physical pixels per document pixel;
 /// view coordinates are logical points, with unrestricted pan and anchored zoom.</summary>
-public sealed class CanvasViewport(double documentWidth, double documentHeight)
+public sealed class CanvasViewport(double documentWidth, double documentHeight, double fitInset = 48)
 {
     public double DocumentWidth { get; private set; } = documentWidth;
     public double DocumentHeight { get; private set; } = documentHeight;
@@ -39,8 +39,8 @@ public sealed class CanvasViewport(double documentWidth, double documentHeight)
     public void Fit()
     {
         if (Width <= 0 || Height <= 0) { FollowsFit = true; return; }
-        Zoom = Math.Clamp(Math.Min(Math.Max(1, Width - 96) / DocumentWidth,
-            Math.Max(1, Height - 96) / DocumentHeight) * BackingScale, .001, 32);
+        Zoom = Math.Clamp(Math.Min(Math.Max(1, Width - fitInset * 2) / DocumentWidth,
+            Math.Max(1, Height - fitInset * 2) / DocumentHeight) * BackingScale, .001, 32);
         PanX = PanY = 0; FollowsFit = true;
     }
 

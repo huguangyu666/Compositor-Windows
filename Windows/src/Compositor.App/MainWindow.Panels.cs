@@ -1444,7 +1444,7 @@ public sealed partial class MainWindow
         panel.Children.Add(cameraRawPreview);
         cameraRawNotice = new TextBlock
         {
-            Foreground = new SolidColorBrush(Microsoft.UI.Colors.OrangeRed),
+            Foreground = Tokens.Brush(Tokens.Danger),
             Visibility = Visibility.Collapsed,
             TextWrapping = Microsoft.UI.Xaml.TextWrapping.Wrap,
         };
@@ -1715,7 +1715,7 @@ public sealed partial class MainWindow
             var diagonal = new Microsoft.UI.Xaml.Shapes.Line
             {
                 X1 = 0, Y1 = Size, X2 = Size, Y2 = 0,
-                Stroke = new SolidColorBrush(Microsoft.UI.Colors.DimGray),
+                Stroke = Tokens.Brush(Tokens.BorderStrong),
                 StrokeDashArray = new DoubleCollection { 4, 3 },
             };
             Children.Add(diagonal);
@@ -1967,7 +1967,7 @@ public sealed partial class MainWindow
             var diagonal = new Microsoft.UI.Xaml.Shapes.Line
             {
                 X1 = 0, Y1 = Size, X2 = Size, Y2 = 0,
-                Stroke = new SolidColorBrush(Microsoft.UI.Colors.DimGray),
+                Stroke = Tokens.Brush(Tokens.BorderStrong),
                 StrokeDashArray = new DoubleCollection { 4, 3 },
             };
             Children.Add(diagonal);
@@ -2079,6 +2079,26 @@ public sealed partial class MainWindow
 
         switch (adjustment.Kind)
         {
+            case AdjustmentKind.Bloom:
+            case AdjustmentKind.ChromaticAberration:
+            case AdjustmentKind.CameraShake:
+            case AdjustmentKind.GlitchSlash:
+            case AdjustmentKind.MangaShutter:
+            case AdjustmentKind.RadialErupt:
+            case AdjustmentKind.CrossFlash:
+            case AdjustmentKind.ClothWave:
+            case AdjustmentKind.ComicFrame:
+            case AdjustmentKind.SpeedLines:
+            case AdjustmentKind.Halftone:
+            case AdjustmentKind.VhsCrt:
+            case AdjustmentKind.RadialZoomBlur:
+            case AdjustmentKind.InkOutline:
+            case AdjustmentKind.FilmBurn:
+            case AdjustmentKind.PixelSort:
+            case AdjustmentKind.SplitScreen:
+            case AdjustmentKind.ParticleSystem:
+                AdjustmentPanel.Children.Add(CreativeEffectRows(doc, layerId, adjustment));
+                break;
             case AdjustmentKind.Levels:
                 if (levelsPanelViews.TryGetValue(layerId, out var cached) && ReferenceEquals(cached.Settings, adjustment))
                 {
@@ -2353,7 +2373,7 @@ public sealed partial class MainWindow
             Width = 36,
             Height = 18,
             Fill = new SolidColorBrush(initial),
-            Stroke = new SolidColorBrush(Microsoft.UI.Colors.Gray),
+            Stroke = Tokens.Brush(Tokens.BorderStrong),
         };
         var chip = new Button { Content = fill, Padding = new Thickness(2) };
         // Same as the slider rows: the word is drawn beside the control, but a reader only gets what the
@@ -2595,14 +2615,14 @@ public sealed partial class MainWindow
             var diagonal = new Microsoft.UI.Xaml.Shapes.Line
             {
                 X1 = 0, Y1 = size, X2 = size, Y2 = 0,
-                Stroke = new SolidColorBrush(Microsoft.UI.Colors.DimGray),
+                Stroke = Tokens.Brush(Tokens.BorderStrong),
                 StrokeDashArray = new DoubleCollection { 4, 3 },
             };
             canvas.Children.Add(diagonal);
             // 0/255 ticks at the corners (output values run bottom-up).
             foreach (var (label, x, y) in new[] { ("0", 2.0, size - 14.0), ("255", size - 26.0, 2.0) })
             {
-                var tick = new TextBlock { Text = label, FontSize = 9, Foreground = new SolidColorBrush(Microsoft.UI.Colors.DimGray) };
+                var tick = new TextBlock { Text = label, FontSize = Tokens.TypeCaption, Foreground = Tokens.Brush(Tokens.TextTertiary) };
                 Canvas.SetLeft(tick, x);
                 Canvas.SetTop(tick, y);
                 canvas.Children.Add(tick);

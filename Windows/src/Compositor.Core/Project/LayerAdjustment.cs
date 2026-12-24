@@ -738,6 +738,102 @@ public sealed class LayerAdjustment : IEquatable<LayerAdjustment>
     public bool? NoiseMonochromatic { get; set; }
 
     public uint? NoiseSeed { get; set; }
+    public BloomSettings? BloomSettings { get; set; }
+    public ChromaticAberrationSettings? ChromaticAberrationSettings { get; set; }
+    public CameraShakeSettings? CameraShakeSettings { get; set; }
+    public GlitchSlashSettings? GlitchSlashSettings { get; set; }
+    public MangaShutterSettings? MangaShutterSettings { get; set; }
+    public RadialEruptSettings? RadialEruptSettings { get; set; }
+    public CrossFlashSettings? CrossFlashSettings { get; set; }
+    public ClothWaveSettings? ClothWaveSettings { get; set; }
+    public ComicFrameSettings? ComicFrameSettings { get; set; }
+    public SpeedLinesSettings? SpeedLinesSettings { get; set; }
+    public HalftoneSettings? HalftoneSettings { get; set; }
+    public VhsCrtSettings? VhsCrtSettings { get; set; }
+    public RadialZoomBlurSettings? RadialZoomBlurSettings { get; set; }
+    public InkOutlineSettings? InkOutlineSettings { get; set; }
+    public FilmBurnSettings? FilmBurnSettings { get; set; }
+    public PixelSortSettings? PixelSortSettings { get; set; }
+    public SplitScreenSettings? SplitScreenSettings { get; set; }
+    public ParticleSystemSettings? ParticleSystemSettings { get; set; }
+
+    [JsonIgnore] public bool IsCreativeEffect => Kind is AdjustmentKind.Bloom or AdjustmentKind.ChromaticAberration
+        or AdjustmentKind.CameraShake or AdjustmentKind.GlitchSlash or AdjustmentKind.MangaShutter
+        or AdjustmentKind.RadialErupt or AdjustmentKind.CrossFlash or AdjustmentKind.ClothWave
+        or AdjustmentKind.ComicFrame or AdjustmentKind.SpeedLines or AdjustmentKind.Halftone
+        or AdjustmentKind.VhsCrt or AdjustmentKind.RadialZoomBlur or AdjustmentKind.InkOutline
+        or AdjustmentKind.FilmBurn or AdjustmentKind.PixelSort or AdjustmentKind.SplitScreen
+        or AdjustmentKind.ParticleSystem;
+    [JsonIgnore] public bool IsExtendedCreativeEffect => Kind is AdjustmentKind.GlitchSlash or AdjustmentKind.MangaShutter
+        or AdjustmentKind.RadialErupt or AdjustmentKind.CrossFlash or AdjustmentKind.ClothWave
+        or AdjustmentKind.ComicFrame or AdjustmentKind.SpeedLines or AdjustmentKind.Halftone
+        or AdjustmentKind.VhsCrt or AdjustmentKind.RadialZoomBlur or AdjustmentKind.InkOutline
+        or AdjustmentKind.FilmBurn or AdjustmentKind.PixelSort or AdjustmentKind.SplitScreen
+        or AdjustmentKind.ParticleSystem;
+
+    internal static int RequiresVersion(AdjustmentKind kind) => kind switch
+    {
+        AdjustmentKind.GaussianBlur or AdjustmentKind.MotionBlur or AdjustmentKind.AddNoise => 9,
+        AdjustmentKind.Bloom or AdjustmentKind.ChromaticAberration or AdjustmentKind.CameraShake => 17,
+        AdjustmentKind.GlitchSlash or AdjustmentKind.MangaShutter or AdjustmentKind.RadialErupt
+            or AdjustmentKind.CrossFlash or AdjustmentKind.ClothWave or AdjustmentKind.ComicFrame => 23,
+        AdjustmentKind.SpeedLines or AdjustmentKind.Halftone or AdjustmentKind.VhsCrt
+            or AdjustmentKind.RadialZoomBlur => 24,
+        AdjustmentKind.InkOutline or AdjustmentKind.FilmBurn or AdjustmentKind.PixelSort
+            or AdjustmentKind.SplitScreen => 25,
+        AdjustmentKind.ParticleSystem => 26,
+        _ => 7,
+    };
+    [JsonIgnore] public double EffectTime { get; private set; }
+    [JsonIgnore] public double EffectAmount => Kind switch
+    {
+        AdjustmentKind.Bloom => (BloomSettings ?? new()).Strength,
+        AdjustmentKind.ChromaticAberration => (ChromaticAberrationSettings ?? new()).Amount,
+        AdjustmentKind.CameraShake => (CameraShakeSettings ?? new()).Amount,
+        AdjustmentKind.GlitchSlash => (GlitchSlashSettings ?? new()).Amount,
+        AdjustmentKind.MangaShutter => (MangaShutterSettings ?? new()).Progress,
+        AdjustmentKind.RadialErupt => (RadialEruptSettings ?? new()).Progress,
+        AdjustmentKind.CrossFlash => (CrossFlashSettings ?? new()).Strength,
+        AdjustmentKind.ClothWave => (ClothWaveSettings ?? new()).Amplitude,
+        AdjustmentKind.ComicFrame => (ComicFrameSettings ?? new()).Thickness,
+        AdjustmentKind.SpeedLines => (SpeedLinesSettings ?? new()).Strength,
+        AdjustmentKind.Halftone => (HalftoneSettings ?? new()).Strength,
+        AdjustmentKind.VhsCrt => (VhsCrtSettings ?? new()).Strength,
+        AdjustmentKind.RadialZoomBlur => (RadialZoomBlurSettings ?? new()).Strength,
+        AdjustmentKind.InkOutline => (InkOutlineSettings ?? new()).Thickness,
+        AdjustmentKind.FilmBurn => (FilmBurnSettings ?? new()).Strength,
+        AdjustmentKind.PixelSort => (PixelSortSettings ?? new()).Strength,
+        AdjustmentKind.SplitScreen => (SplitScreenSettings ?? new()).Thickness,
+        AdjustmentKind.ParticleSystem => (ParticleSystemSettings ?? new()).Strength,
+        _ => 0,
+    };
+
+    internal LayerAdjustment AtEffectFrame(double amount, double time)
+    {
+        var copy = (LayerAdjustment)MemberwiseClone(); copy.EffectTime = time;
+        switch (Kind)
+        {
+            case AdjustmentKind.Bloom: copy.BloomSettings = (BloomSettings ?? new()) with { Strength = amount }; break;
+            case AdjustmentKind.ChromaticAberration: copy.ChromaticAberrationSettings = (ChromaticAberrationSettings ?? new()) with { Amount = amount }; break;
+            case AdjustmentKind.CameraShake: copy.CameraShakeSettings = (CameraShakeSettings ?? new()) with { Amount = amount }; break;
+            case AdjustmentKind.GlitchSlash: copy.GlitchSlashSettings = (GlitchSlashSettings ?? new()) with { Amount = amount }; break;
+            case AdjustmentKind.MangaShutter: copy.MangaShutterSettings = (MangaShutterSettings ?? new()) with { Progress = amount }; break;
+            case AdjustmentKind.RadialErupt: copy.RadialEruptSettings = (RadialEruptSettings ?? new()) with { Progress = amount }; break;
+            case AdjustmentKind.CrossFlash: copy.CrossFlashSettings = (CrossFlashSettings ?? new()) with { Strength = amount }; break;
+            case AdjustmentKind.ClothWave: copy.ClothWaveSettings = (ClothWaveSettings ?? new()) with { Amplitude = amount }; break;
+            case AdjustmentKind.ComicFrame: copy.ComicFrameSettings = (ComicFrameSettings ?? new()) with { Thickness = amount }; break;
+            case AdjustmentKind.SpeedLines: copy.SpeedLinesSettings = (SpeedLinesSettings ?? new()) with { Strength = amount }; break;
+            case AdjustmentKind.Halftone: copy.HalftoneSettings = (HalftoneSettings ?? new()) with { Strength = amount }; break;
+            case AdjustmentKind.VhsCrt: copy.VhsCrtSettings = (VhsCrtSettings ?? new()) with { Strength = amount }; break;
+            case AdjustmentKind.RadialZoomBlur: copy.RadialZoomBlurSettings = (RadialZoomBlurSettings ?? new()) with { Strength = amount }; break;
+            case AdjustmentKind.InkOutline: copy.InkOutlineSettings = (InkOutlineSettings ?? new()) with { Thickness = amount }; break;
+            case AdjustmentKind.FilmBurn: copy.FilmBurnSettings = (FilmBurnSettings ?? new()) with { Strength = amount }; break;
+            case AdjustmentKind.PixelSort: copy.PixelSortSettings = (PixelSortSettings ?? new()) with { Strength = amount }; break;
+            case AdjustmentKind.SplitScreen: copy.SplitScreenSettings = (SplitScreenSettings ?? new()) with { Thickness = amount }; break;
+            case AdjustmentKind.ParticleSystem: copy.ParticleSystemSettings = (ParticleSystemSettings ?? new()) with { Strength = amount }; break;
+        }
+        return copy;
+    }
 
     [JsonIgnore]
     public HueSaturationSettings ResolvedHsv =>
@@ -774,6 +870,14 @@ public sealed class LayerAdjustment : IEquatable<LayerAdjustment>
             if (!(GrainSettings ?? new GrainSettings()).IsValid) return false;
             if (!(BlackWhiteSettings ?? new BlackWhiteSettings()).IsValid) return false;
             if (!(ColorBalanceSettings ?? new ColorBalanceSettings()).IsValid) return false;
+            if (!(BloomSettings ?? new()).IsValid || !(ChromaticAberrationSettings ?? new()).IsValid || !(CameraShakeSettings ?? new()).IsValid
+                || !(GlitchSlashSettings ?? new()).IsValid || !(MangaShutterSettings ?? new()).IsValid || !(RadialEruptSettings ?? new()).IsValid
+                || !(CrossFlashSettings ?? new()).IsValid || !(ClothWaveSettings ?? new()).IsValid || !(ComicFrameSettings ?? new()).IsValid
+                || !(SpeedLinesSettings ?? new()).IsValid || !(HalftoneSettings ?? new()).IsValid
+                || !(VhsCrtSettings ?? new()).IsValid || !(RadialZoomBlurSettings ?? new()).IsValid
+                || !(InkOutlineSettings ?? new()).IsValid || !(FilmBurnSettings ?? new()).IsValid
+                || !(PixelSortSettings ?? new()).IsValid || !(SplitScreenSettings ?? new()).IsValid
+                || !(ParticleSystemSettings ?? new()).IsValid) return false;
             if (!(double.IsFinite(GaussianRadius) && GaussianRadius >= 0.1 && GaussianRadius <= 250)) return false;
             if (!(double.IsFinite(ResolvedMotionAngle) && ResolvedMotionAngle >= -90 && ResolvedMotionAngle <= 90)) return false;
             if (!(double.IsFinite(ResolvedMotionDistance) && ResolvedMotionDistance >= 1 && ResolvedMotionDistance <= 2000)) return false;
@@ -793,7 +897,17 @@ public sealed class LayerAdjustment : IEquatable<LayerAdjustment>
         return BlurRadius == other.BlurRadius && MotionAngle == other.MotionAngle
             && MotionDistance == other.MotionDistance && NoiseAmount == other.NoiseAmount
             && NoiseGaussian == other.NoiseGaussian && NoiseMonochromatic == other.NoiseMonochromatic
-            && NoiseSeed == other.NoiseSeed;
+            && NoiseSeed == other.NoiseSeed && BloomSettings == other.BloomSettings && ChromaticAberrationSettings == other.ChromaticAberrationSettings
+            && CameraShakeSettings == other.CameraShakeSettings && GlitchSlashSettings == other.GlitchSlashSettings
+            && MangaShutterSettings == other.MangaShutterSettings && RadialEruptSettings == other.RadialEruptSettings
+            && CrossFlashSettings == other.CrossFlashSettings && ClothWaveSettings == other.ClothWaveSettings
+            && ComicFrameSettings == other.ComicFrameSettings && SpeedLinesSettings == other.SpeedLinesSettings
+            && HalftoneSettings == other.HalftoneSettings && VhsCrtSettings == other.VhsCrtSettings
+            && RadialZoomBlurSettings == other.RadialZoomBlurSettings
+            && InkOutlineSettings == other.InkOutlineSettings && FilmBurnSettings == other.FilmBurnSettings
+            && PixelSortSettings == other.PixelSortSettings && SplitScreenSettings == other.SplitScreenSettings
+            && ParticleSystemSettings == other.ParticleSystemSettings
+            && EffectTime == other.EffectTime;
     }
 
     private static bool Same<T>(T? left, T? right) where T : class, IEquatable<T> =>

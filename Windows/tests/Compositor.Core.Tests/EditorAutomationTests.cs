@@ -105,6 +105,133 @@ public sealed class EditorAutomationTests
     }
 
     [Fact]
+    public void BatchTimelineSettingsClipAndKeyframesAreOneUndo()
+    {
+        var doc = EditorDocument.Create(24, 16);
+        string before = ManifestJson.Serialize(doc.Snapshot.Manifest);
+
+        var aliases = EditorAutomation.ApplyBatch(doc, new JsonArray(
+            new JsonObject
+            {
+                ["tool"] = "editor_timeline",
+                ["arguments"] = new JsonObject
+                {
+                    ["operation"] = "settings",
+                    ["durationFrames"] = 60,
+                    ["framesPerSecond"] = 30,
+                    ["loop"] = false,
+                },
+            },
+            new JsonObject
+            {
+                ["tool"] = "editor_text",
+                ["arguments"] = new JsonObject
+                {
+                    ["content"] = "Animated title",
+                    ["fontName"] = "Arial",
+                    ["fontSize"] = 18,
+                    ["x"] = 2,
+                    ["y"] = 3,
+                },
+                ["as"] = "title",
+            },
+            new JsonObject
+            {
+                ["tool"] = "editor_timeline",
+                ["arguments"] = new JsonObject
+                {
+                    ["operation"] = "clip",
+                    ["layerId"] = "$title",
+                    ["inFrame"] = 12,
+                    ["outFrame"] = 48,
+                },
+            },
+            new JsonObject
+            {
+                ["tool"] = "editor_timeline",
+                ["arguments"] = new JsonObject
+                {
+                    ["operation"] = "keyframe",
+                    ["layerId"] = "$title",
+                    ["frame"] = 12,
+                    ["values"] = new JsonObject { ["opacity"] = 0, ["scaleX"] = 1 },
+                    ["interpolation"] = "smooth",
+                },
+            },
+            new JsonObject
+            {
+                ["tool"] = "editor_timeline",
+                ["arguments"] = new JsonObject
+                {
+                    ["operation"] = "keyframe",
+                    ["layerId"] = "$title",
+                    ["frame"] = 36,
+                    ["values"] = new JsonObject { ["opacity"] = 1, ["scaleX"] = 2 },
+                },
+            }));
+
+        var timeline = doc.Snapshot.Manifest.Timeline!;
+        var track = Assert.Single(timeline.Tracks);
+        Assert.Equal(aliases["title"], track.LayerId);
+        Assert.Equal((60, 30, false), (timeline.DurationFrames, timeline.FramesPerSecond, timeline.Loop));
+        Assert.Equal((12, 48), (track.InFrame, track.OutFrame));
+        Assert.Equal(2, track.Opacity.Count);
+        Assert.Equal("smooth", track.Opacity[0].Interpolation);
+        Assert.Equal(2, track.ScaleX[1].Value);
+
+        Assert.True(doc.Undo());
+        Assert.False(doc.CanUndo);
+        Assert.Equal(before, ManifestJson.Serialize(doc.Snapshot.Manifest));
+    }
+
+    [Fact]
+    public void FailedTimelineBatchRollsBackEveryCommand()
+    {
+        var doc = EditorDocument.Create(24, 16);
+        string before = ManifestJson.Serialize(doc.Snapshot.Manifest);
+
+        Assert.ThrowsAny<Exception>(() => EditorAutomation.ApplyBatch(doc, new JsonArray(
+            new JsonObject
+            {
+                ["tool"] = "editor_timeline",
+                ["arguments"] = new JsonObject
+                {
+                    ["operation"] = "settings",
+                    ["durationFrames"] = 60,
+                    ["framesPerSecond"] = 30,
+                    ["loop"] = true,
+                },
+            },
+            new JsonObject
+            {
+                ["tool"] = "editor_text",
+                ["arguments"] = new JsonObject
+                {
+                    ["content"] = "Partial",
+                    ["fontName"] = "Arial",
+                    ["fontSize"] = 18,
+                },
+                ["as"] = "partial",
+            },
+            new JsonObject
+            {
+                ["tool"] = "editor_timeline",
+                ["arguments"] = new JsonObject
+                {
+                    ["operation"] = "clip",
+                    ["layerId"] = "$partial",
+                    ["inFrame"] = 0,
+                    ["outFrame"] = 61,
+                },
+            })));
+
+        Assert.Equal(before, ManifestJson.Serialize(doc.Snapshot.Manifest));
+        Assert.Equal(1, doc.LayerCount);
+        Assert.False(doc.CanUndo);
+        Assert.False(doc.IsDirty);
+    }
+
+    [Fact]
     public void FailedBatchPreservesDocumentHistoryAndRedo()
     {
         var doc = EditorDocument.Create(8, 6); var id = doc.Snapshot.Manifest.ActiveLayerId!.Value;

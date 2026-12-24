@@ -134,6 +134,11 @@ public sealed partial class MainWindow
         Require(scene.LayerCount == 2 && !scene.CanUndo && !scene.IsDirty
             && scene.Snapshot.Manifest.Layers.Single(layer => layer.Id == consumer.Id).MaskSourceId == source,
             "Deleting a live source silently removed a dependency or created history.");
+
+        bool nestedMcpInput = false;
+        QueueCanvasInput(scene, () => QueueCanvasInput(scene, () => nestedMcpInput = true));
+        Require(await WaitUntilAsync(() => nestedMcpInput && !renderInputs.HasPending, 3000),
+            "A follow-up canvas input queued by an MCP operation was left pending without pixels being marked dirty.");
     }
 }
 #endif

@@ -22,7 +22,10 @@ public sealed class ProjectFormatException : Exception
     public int? Version { get; }
 
     public ProjectFormatException(ProjectErrorKind kind, int? version = null, Exception? innerException = null)
-        : base(Describe(kind, version), innerException)
+        : this(kind, Describe(kind, version), version, innerException) { }
+
+    internal ProjectFormatException(ProjectErrorKind kind, string description, int? version = null, Exception? innerException = null)
+        : base(description, innerException)
     {
         Kind = kind;
         Version = version;

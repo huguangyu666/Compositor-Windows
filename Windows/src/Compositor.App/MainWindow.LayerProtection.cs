@@ -22,7 +22,7 @@ public sealed partial class MainWindow
             (LayerLocks.Pixels, "LP_Pixels", "\uE790"), (LayerLocks.Position, "LP_Position", "\uE759"), (LayerLocks.All, "LP_All", "\uE72E") })
         {
             var button = NameQuickControl(new ToggleButton { Width = 32, Height = 30, MinWidth = 0, Padding = new(0),
-                Content = new FontIcon { Glyph = glyph, FontSize = 14 } }, "LayerLock" + flag, key);
+                Content = new FontIcon { Glyph = glyph, FontSize = Tokens.IconDefault } }, "LayerLock" + flag, key);
             button.Checked += (_, _) => ChangeLayerLock(flag, true);
             button.Unchecked += (_, _) => ChangeLayerLock(flag, false);
             layerLockButtons[flag] = button; bar.Children.Add(button);

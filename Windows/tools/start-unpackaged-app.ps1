@@ -1,6 +1,6 @@
 param(
     [Parameter(Mandatory)][string]$FilePath,
-    [ValidateSet('', '--effects-perf', '--panel-perf', '--workspace-probe', '--navigation-probe', '--transform-probe', '--logging-probe', '--lifetime-probe', '--watcher-probe', '--mcp-interop-probe', '--recovery-probe', '--stress-matrix', '--retention-probe', '--paint-perf', '--direct-outline-probe', '--project-open-probe', '--project-save-probe', '--draft-exit-probe', '--ai-image-probe', '--localization-probe', '--timeline-probe', '--layer-drag-perf', '--svg-import-probe', '--object-selection-probe')][string]$Argument = '',
+    [ValidateSet('', '--effects-perf', '--panel-perf', '--workspace-probe', '--navigation-probe', '--transform-probe', '--logging-probe', '--lifetime-probe', '--watcher-probe', '--mcp-interop-probe', '--recovery-probe', '--stress-matrix', '--retention-probe', '--paint-perf', '--direct-outline-probe', '--project-open-probe', '--project-save-probe', '--draft-exit-probe', '--ai-image-probe', '--localization-probe', '--timeline-probe', '--layer-drag-perf', '--svg-import-probe', '--object-selection-probe', '--cloth-animation-probe', '--media-probe', '--agent-media-probe', '--health-check', '--web-scene-probe', '--creative-effects-probe', '--motion-effects-probe', '--workspace-modes-probe', '--composition-library-probe', '--puppet-animation-probe', '--puppet-pins-probe')][string]$Argument = '',
     [switch]$Visible
 )
 $ErrorActionPreference = 'Stop'
@@ -52,7 +52,7 @@ public static class CompositorToolLauncher {
             try {
                 var process=Process.GetProcessById(native.pid);
                 // Acquire a managed handle while alive so ExitCode remains available after exit.
-                _=process.Handle;
+                GC.KeepAlive(process.Handle);
                 return process;
             } finally { CloseHandle(native.thread); CloseHandle(native.process); }
         } finally { if (initialized) DeleteProcThreadAttributeList(list); Marshal.FreeHGlobal(list); Marshal.FreeHGlobal(value); }

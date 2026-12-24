@@ -65,7 +65,7 @@ internal sealed partial class GpuCanvasRenderer : IDisposable
         internal GpuTexture? MaskImage;
         internal long TableBytes;
         internal GpuEffect? FirstPass;
-        public override void Dispose() { FirstPass?.Dispose(); Effect.Dispose(); Table.Dispose(); MaskImage?.Dispose(); }
+        public override void Dispose() { FirstPass?.Dispose(); Effect.Dispose(); if (!Source.IsCreativeEffect) Table.Dispose(); MaskImage?.Dispose(); }
     }
 
     internal GpuCanvasRenderer(CanvasDevice device, int width, int height, long byteBudget = 0)
@@ -179,6 +179,18 @@ internal sealed partial class GpuCanvasRenderer : IDisposable
             }
             return cached;
         }
+        // Playback layers (video, puppet mesh, web scene) hand over a new Surface of the same size
+        // every frame; replacing only its pixels keeps the texture and sampling tables alive.
+        if (cached is not null && ReferenceEquals(cached.SampleImage, cached.Image)
+            && cached.Image.Width == source.Width && cached.Image.Height == source.Height)
+        {
+            cached.Image.SetPixels(source.Pixels, source.Stride, new RectI(0, 0, source.Width, source.Height));
+            cached.Source = source; cached.Revision = source.Revision; cached.LastUse = ++cacheClock;
+#if DEBUG
+            AssetUploads++;
+#endif
+            return cached;
+        }
         if (cached is not null) Retire(cached);
         long bytes = (long)source.Width * source.Height * 4 + (long)(width + height) * 32;
         Reserve(bytes);
@@ -241,6 +253,7 @@ internal sealed partial class GpuCanvasRenderer : IDisposable
 
     private Grade GradeFor(Guid id, LayerAdjustment adjustment)
     {
+        if (adjustment.IsCreativeEffect) return CreativeGrade(id, adjustment);
         if (grades.TryGetValue(id, out var cached) && ReferenceEquals(cached.Source, adjustment) && cached.Revision == adjustment.Revision)
         { cached.LastUse = ++cacheClock; return cached; }
         if (cached is not null) Retire(cached);
@@ -328,6 +341,7 @@ internal sealed partial class GpuCanvasRenderer : IDisposable
         if (IsDisposed) return;
         IsDisposed = true;
         DisposeGeneral();
+        DisposeBloom();
         foreach (var raster in rasters.Values) raster.Dispose();
         foreach (var grade in grades.Values) grade.Dispose();
         foreach (var plate in effectsPlates.Values) plate.Dispose();

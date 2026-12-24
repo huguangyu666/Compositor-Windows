@@ -70,9 +70,20 @@ public sealed partial class EditorDocument
             ? activeCopy : rootCopies.Values.First();
         if (manifest.Timeline is { } timeline)
             timeline.Tracks.AddRange(source.Manifest.Timeline!.Tracks.Where(track => mapping.ContainsKey(track.LayerId))
-                .Select(track => track.Clone(mapping[track.LayerId])));
+                .Select(track =>
+                {
+                    var copy = track.Clone(mapping[track.LayerId]);
+                    if (copy.PinAttachment is { } attachment && mapping.TryGetValue(attachment.TargetLayerId, out var target))
+                        copy.PinAttachment = attachment with { TargetLayerId = target };
+                    if (copy.Constraint is { TargetLayerId: { } parent } link && mapping.TryGetValue(parent, out var newParent))
+                        copy.Constraint = link with { TargetLayerId = newParent };
+                    return copy;
+                }));
+        if (images.Values.Sum(image => image.Python?.Bytes ?? 0) > PythonLayer.MaxBytes) return null;
         try { ProjectValidator.Validate(manifest); }
         catch (ProjectFormatException) { return null; }
+        if (JsonSerializer.SerializeToUtf8Bytes(manifest, ManifestJson.CompactOptions).Length > Limits.ManifestMaxBytes)
+            return null;
         return new(new() { Manifest = manifest, Images = images, Masks = masks }, Array.AsReadOnly(rootCopies.Values.ToArray()),
             new System.Collections.ObjectModel.ReadOnlyDictionary<Guid, Guid>(mapping));
 

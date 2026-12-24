@@ -315,7 +315,7 @@ public sealed partial class MainWindow
         if (!objectSelectionExclude && dx > 0 && dy > 0)
         {
             var rectangle = new Rectangle { Width = dx, Height = dy, StrokeThickness = unit,
-                Stroke = new SolidColorBrush(Microsoft.UI.Colors.Cyan), StrokeDashArray = new DoubleCollection { 4, 3 } };
+                Stroke = Tokens.Brush(Tokens.Accent), StrokeDashArray = new DoubleCollection { 4, 3 } };
             Canvas.SetLeft(rectangle, Math.Min(start.X, objectSelectionPointer.X)); Canvas.SetTop(rectangle, Math.Min(start.Y, objectSelectionPointer.Y));
             objectSelectionOverlay.Children.Add(rectangle);
         }

@@ -41,7 +41,7 @@ public class ValidationTests
 
     [Theory]
     [InlineData(0)]
-    [InlineData(13)]
+    [InlineData(ProjectManifest.CurrentVersion + 1)]
     [InlineData(-1)]
     public void RejectsUnsupportedVersions(int version)
     {

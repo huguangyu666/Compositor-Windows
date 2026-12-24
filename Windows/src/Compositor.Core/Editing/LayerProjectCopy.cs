@@ -25,7 +25,7 @@ public sealed partial class EditorDocument
     /// validate. Returns the old-to-new id map, empty-or-null meaning nothing happened.
     /// </summary>
     public IReadOnlyDictionary<Guid, Guid>? ImportLayersFrom(EditorDocument source, IReadOnlyList<Guid> ids,
-        PointD? dropCenter = null)
+        PointD? dropCenter = null, bool preservePlacement = false)
     {
         if (ReferenceEquals(source, this)) return null;
         // The Mac's guard reads ids.first (ProjectWorkspace.swift:214): a selection whose head the
@@ -52,7 +52,7 @@ public sealed partial class EditorDocument
             ? (bySourceId.TryGetValue(wanted[0], out var lone) ? lone.Transform.Center : PointD.Zero)
             : UnionCenter(pictured);
         var center = dropCenter ?? new PointD(Snapshot.Manifest.Width / 2.0, Snapshot.Manifest.Height / 2.0);
-        var shift = new PointD(center.X - anchor.X, center.Y - anchor.Y);
+        var shift = preservePlacement ? PointD.Zero : new PointD(center.X - anchor.X, center.Y - anchor.Y);
 
         // Budget before any change (Mac :226-228). Bakes keep the same grid sizes, so counting the
         // source surfaces here counts what lands.
@@ -104,6 +104,11 @@ public sealed partial class EditorDocument
                 };
             var image = baked.TryGetValue(layer.Id, out var seen) ? seen
                 : source.Snapshot.Images.GetValueOrDefault(layer.Id);
+            if (copy.WebScene is not null)
+            {
+                if (baked.ContainsKey(layer.Id)) copy.WebScene = null;
+                else manifest.Version = Math.Max(16, manifest.Version);
+            }
             if (layer.ImageFile is not null && image is { } pixels) images[copy.Id] = pixels;
             if (layer.MaskFile is not null && source.Snapshot.Masks.TryGetValue(layer.Id, out var mask))
                 masks[copy.Id] = mask;

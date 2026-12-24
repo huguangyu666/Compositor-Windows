@@ -1,0 +1,5 @@
+[
+  {"id":"alloy","title":"Alloy","tags":["sculpture","metal","dark","kinetic","music"],"palette":["101119","F1F1E9","D2FF38"],"source":"alloy.py","preview":"alloy.jpg","font":"Arial Black","use":"Rotate a stack of reflective disks on a spatial knot. Crop tightly for transitions. Keep type clear of highlights."},
+  {"id":"tidal","title":"Tidal","tags":["waves","line","quiet","editorial"],"palette":["2026BD","F5F4E2","10101F"],"source":"tidal.py","preview":"tidal.jpg","font":"Georgia","use":"Use the wave as a full-width divider. Leave a clear band above or below for copy."},
+  {"id":"fold","title":"Fold","tags":["print","poster","warm","kinetic"],"palette":["F4E8CD","341633","FA4821"],"source":"fold.py","preview":"fold.jpg","font":"Barlow Condensed Black","use":"Use broad color fields and a short headline. Let the rotating sheets supply the rhythm."}
+]

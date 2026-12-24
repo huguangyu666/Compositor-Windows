@@ -18,7 +18,8 @@ public sealed partial class MainWindow
     internal async Task RunMcpInteropProbeAsync()
     {
         var report = new Dictionary<string, object>();
-        var root = Path.Combine(Path.GetTempPath(), $"compositor-mcp-interop-{Guid.NewGuid():N}");
+        var root = Path.Combine(Environment.GetEnvironmentVariable("COMPOSITOR_PREFERENCES_DIRECTORY") ?? Path.GetTempPath(),
+            $"compositor-mcp-interop-{Guid.NewGuid():N}");
         Process? server = null;
         StreamWriter? toServer = null;
         StreamReader? fromServer = null;
@@ -125,6 +126,48 @@ public sealed partial class MainWindow
             };
             var tookTheRetry = await WaitUntilAsync(() => document?.Snapshot.Manifest.Layers.Any(record => record.Name == "Added by agent again") == true, 10_000);
             Require(tookTheRetry, "the editor never took the agent's retried write into its document.");
+            var materialTransform = document!.Snapshot.Manifest.Layers.Single(layer => layer.Id == layerId).Transform;
+            var texture = new Surface(13, 11);
+            for (int offset = 0; offset < texture.Pixels.Length; offset += 4)
+            {
+                texture.Pixels[offset] = 80;
+                texture.Pixels[offset + 2] = 212;
+                texture.Pixels[offset + 3] = 255;
+            }
+            string texturePath = Path.Combine(root, "replacement.png");
+            await File.WriteAllBytesAsync(texturePath, await WicImaging.EncodePngAsync(texture));
+            var replacement = await Call("replace_layer_image", new() { ["layerId"] = layerId.ToString(), ["pngPath"] = texturePath });
+            Require(replacement["error"] is null, "Material replacement failed: " + replacement.ToJsonString());
+            var replaced = await WaitUntilAsync(() => document?.Snapshot.Images.GetValueOrDefault(layerId)?.Width == texture.Width, 10_000);
+            Require(replaced && !document!.IsDirty
+                && document.Snapshot.Manifest.Layers.Single(layer => layer.Id == layerId).Transform.Equals(materialTransform),
+                "Reloaded material changed the layer display transform.");
+            report["replaceMaterialPreservesTransformAfterReload"] = "passed";
+
+            var stamp = EditorState();
+            string sourcePath = Path.Combine(root, "source-pixels.png");
+            string canvasPath = Path.Combine(root, "isolated-canvas.png");
+            JsonObject ExportArgs(string path, bool sourcePixels) => new()
+            {
+                ["appPid"] = Environment.ProcessId, ["documentToken"] = stamp["documentToken"]!.DeepClone(),
+                ["revision"] = stamp["revision"]!.DeepClone(), ["layerId"] = layerId.ToString(),
+                ["path"] = path, ["sourcePixels"] = sourcePixels,
+            };
+            var exported = await Call("editor_export", ExportArgs(sourcePath, true));
+            Require(exported["error"] is null && exported["result"]?["isError"]?.GetValue<bool>() != true,
+                "Source export refused: " + exported.ToJsonString());
+            var sourcePixels = await WicImaging.DecodeSurfaceAsync(await File.ReadAllBytesAsync(sourcePath));
+            Require(sourcePixels.Width == texture.Width && sourcePixels.Height == texture.Height
+                && sourcePixels.Pixels.SequenceEqual(texture.Pixels), "Source export clipped or applied the display transform.");
+            var isolated = await Call("editor_export", ExportArgs(canvasPath, false));
+            Require(isolated["error"] is null && isolated["result"]?["isError"]?.GetValue<bool>() != true,
+                "Isolated canvas export refused: " + isolated.ToJsonString());
+            var canvasPixels = await WicImaging.DecodeSurfaceAsync(await File.ReadAllBytesAsync(canvasPath));
+            Require(canvasPixels.Width == 8 && canvasPixels.Height == 6
+                && JsonNode.DeepEquals(stamp["revision"], EditorState()["revision"]) && !document!.IsDirty,
+                "Isolated canvas export changed dimensions or export changed document history.");
+            report["exportSourcePixelsAndIsolatedCanvas"] = "passed";
+
             document!.RenameLayer(layerId, "Mine, unsaved");
             Require(document.IsDirty, "the dirty fixture left nothing to defend.");
             // A preview folder planted while the document is dirty: the only writer that can run now is the agent,

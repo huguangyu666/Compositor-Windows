@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vetra · 运动验收</title>
+<style>
+*{box-sizing:border-box}body{background:#141517;color:#e9eaeb;font:14px/1.6 'Segoe UI','Microsoft YaHei',sans-serif;margin:0;font-variant-numeric:tabular-nums}
+main{max-width:1460px;padding:26px 3vw;margin:auto}header,.line{display:flex;align-items:center;gap:14px;flex-wrap:wrap}header{border-bottom:1px solid #404246;padding-bottom:15px}
+h1,h2,p{margin:0}h1{font-size:21px}h2{font-size:16px}small,.muted{color:#a1a6af}b{color:#f4f5f6}header small{margin-left:auto}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:18px 0 10px}
+video{aspect-ratio:16/9;background:black;width:100%;display:block;margin-top:7px}button,select{color:#eee;background:#27292d;border:1px solid #44474d;padding:6px 10px;font:inherit;border-radius:4px;cursor:pointer}button:hover,select:hover{background:#383b40}
+input{accent-color:#efb376;flex:1;min-width:120px}output{font:15px Consolas,monospace;color:#efb376}section{border-top:1px solid #393b40;margin-top:20px;padding-top:16px}
+svg{width:100%;display:block;background:#191b1e;margin:12px 0;cursor:crosshair}
+table{border-collapse:collapse;width:100%;text-align:left}td,th{padding:7px 10px;border-bottom:1px solid #34373c}th{color:#a6abb2;font-weight:400}
+tr[data-i]{cursor:pointer}tr[data-i]:hover,tr.selected{background:#2a3034}.key{border-left:3px solid;padding-left:9px}.warn{color:#f6bc83}.notes{line-height:1.9;color:#babdc2;margin-top:10px}
+@media(max-width:750px){.grid{grid-template-columns:1fr}td,th{padding:4px;font-size:12px}main{padding:14px}}
+</style>
+<main>
+<header><h1>VETRA　/　运动验收</h1><span class="muted" id="meta"></span><small>参考时间轴 · 从第 0 帧计数</small></header>
+<div class="grid" id="clips"></div>
+<div class="line"><select id="shot"></select><button id="prev">←</button><button id="next">→</button><input id="seek" type="range" min="0" step="1"><output id="position"></output></div>
+<section><div class="line"><h2>相邻帧的亮度变化</h2><small>点击曲线定位，方向键逐帧查看</small></div><div id="plot"></div><p id="detail" class="notes"></p></section>
+<section id="flight"><h2>月亮飞行　/　前景遮挡与相对位移</h2><div class="notes" id="checks"></div><p class="notes" id="flightNote"></p>
+<div class="line" id="anchors"></div><div id="coverage"></div>
+<table><thead><tr><th>画面</th><th>暗部覆盖率</th><th>月亮中心 X</th><th>人物暗色区域中心 X</th><th>人物与月亮的水平间距</th></tr></thead><tbody id="tracking"></tbody></table>
+<p class="notes">位置按 640 × 360 分析画幅计算，单位为像素。月亮用亮圆边缘拟合，人物用固定区域内的暗色连通块估算。遮挡、闪白或轮廓变化会影响测量，缺测显示 —。暗部面积包含其他阴影。</p></section>
+<section><h2>全片筛查　/　点击镜头复核</h2><p class="notes" id="summary"></p><table id="results"></table></section>
+<section class="notes">按参考帧时间取最近的候选帧。画面缩至 320 × 180，取第 10 至 149 行，计算相邻帧灰度绝对差的均值。每个镜头首帧不参与统计。原片变化 ≥ 2、候选变化 &lt; 0.5 记为疑似漏动。原片活跃时段候选变化量不足一半记为偏弱。原片峰值 ≥ 8 时，在前后 4 帧找候选峰，低于原峰 25% 或低于 2 记为缺峰。峰值偏移只作复核提示。亮度变化也受闪光、剪切、清晰度影响，不能直接当成人物速度。只分析画面，不评价声音。<br>预览直接读取本地视频，需保留原始目录。逐帧原始数据见 <a href="audit.json" style="color:#96c4eb">audit.json</a>。</section>
+</main>
+<script>
+const data=__AUDIT__,paths=__PATHS__,labels=__LABELS__,colors=['#e4e7eb','#f1a260','#68c4bd','#ad9aee'];
+const el=id=>document.getElementById(id), shots=data.shots, clips=data.clips, fps=data.fps;
+for(const s of shots){const span=document.createElement('span');span.textContent=s.name;s.name=span.innerHTML}
+const key=i=>'<span class="key" style="border-color:'+colors[i%4]+'">'+labels[i]+'</span>';
+const interval=(a,b)=>'F'+a+' – '+(b-1);
+el('meta').textContent=shots.length+' 镜头　'+data.count+' 帧　'+fps+' fps';
+el('clips').innerHTML=paths.map((_,i)=>'<div>'+key(i)+'　<small id="n'+i+'"></small><video muted playsinline preload="auto"></video></div>').join('');
+const videos=[...document.querySelectorAll('video')];
+let current=0;
+videos.forEach((v,i)=>{v.src=paths[i]; v.onloadedmetadata=()=>sync(v,i);v.onerror=()=>el('n'+i).textContent='文件不可用'});
+function sync(v,i){if(v.readyState>=1){let rate=clips[i].at(-1).native*fps/(data.count-1);v.currentTime=(clips[i][current].native+.1)/rate}}
+el('shot').innerHTML=shots.map((s,i)=>'<option value="'+i+'">'+s.name+'　'+interval(s.start,s.end)+'</option>').join('');
+const names={freeze:'漏动',weak:'偏弱',missing_peak:'缺峰',peak_offset:'峰值错位'};
+const count=k=>shots.reduce((n,s)=>n+(s.results[k].frozen||0),0);
+el('summary').textContent='原片共有 '+shots.reduce((n,s)=>n+(s.results[0].active||0),0)+' 次镜头内活跃变化。'+labels.slice(1).map((l,i)=>l+' 疑似漏动 '+count(i)+' 次').join('，')+'。';
+el('results').innerHTML='<tr><th>镜头</th><th>参考帧</th><th>原片活跃变化</th>'+labels.slice(1).map(l=>'<th>'+l+' · 漏动次数及提示</th>').join('')+'</tr>'+shots.map((s,i)=>'<tr data-i="'+i+'"><td>'+s.name+'</td><td>'+interval(s.start,s.end)+'</td><td>'+(s.results[0].active||0)+'</td>'+s.results.map(r=>'<td>'+(r.frozen||0)+'　'+(r.flags||[]).map(f=>names[f]).join(' · ')+'</td>').join('')+'</tr>').join('');
+function chart(id,first,last,field){
+ const w=1200,h=120,x=i=>(i-first)*w/Math.max(1,last-first-1);
+ const values=clips.map(c=>c.slice(first,last).map(r=>r[field]));
+ const max=Math.max(1,...values.flat());
+ const paths=values.map((v,j)=>'<polyline fill="none" stroke="'+colors[j%4]+'" stroke-width="2" points="'+v.map((n,i)=>x(first+i)+','+(h-7-n/max*105)).join(' ')+'"/>').join('');
+ el(id).innerHTML='<svg viewBox="0 0 1200 120" preserveAspectRatio="none">'+paths+'<path stroke="#f9c376" d="M'+x(current)+' 0v120"/></svg>';
+ el(id).onclick=e=>{const b=el(id).getBoundingClientRect();go(first+Math.round((e.clientX-b.left)/b.width*(last-first-1)))};
+}
+function go(n){
+ current=Math.max(0,Math.min(data.count-1,n));
+ const i=shots.findIndex(s=>s.end>current),s=shots[i];
+ el('seek').value=current;el('shot').value=i;el('position').textContent='F'+current+'　'+(current/fps).toFixed(3)+' s';
+ videos.forEach((v,j)=>{sync(v,j);if(!v.error)el('n'+j).textContent='F'+clips[j][current].native+'　Δ '+clips[j][current].delta.toFixed(2)});
+ chart('plot',s.start+1,s.end,'delta');
+ el('detail').textContent=s.results.map((r,j)=>labels[j+1]+'　'+(r.ref_peak!=null?'原峰 F'+r.ref_peak+'　附近峰 '+(r.nearby_peak==null?'未匹配':'F'+r.nearby_peak)+'　峰值比 '+r.peak_ratio:'无强峰')+'　疑似漏动 '+((r.freeze_ranges||[]).map(([a,b])=>'F'+a+(b>a?'–'+b:'')).join('、')||'无')).join('　 /　 ');
+ document.querySelectorAll('tr[data-i]').forEach(row=>row.classList.toggle('selected',+row.dataset.i===i));
+ if(data.flight){
+ const [a,b]=data.flight, f=Math.max(a,Math.min(b-1,current));
+ chart('coverage',a,b,'dark_pct');
+ el('flightNote').textContent='暗部覆盖率随时间的变化　·　下表为 F'+f+' 的测量值';
+ el('tracking').innerHTML=clips.map((c,j)=>{const r=c[f];return '<tr><td>'+key(j)+'</td><td>'+r.dark_pct+'%</td><td>'+(r.moon?.[0]??'—')+'</td><td>'+(r.figure?.[0]??'—')+'</td><td>'+(r.moon&&r.figure?(r.figure[0]-r.moon[0]).toFixed(1):'—')+'</td></tr>'}).join('');
+ }}
+el('seek').max=data.count-1;el('seek').oninput=e=>go(+e.target.value);el('shot').onchange=e=>go(shots[+e.target.value].start);
+el('prev').onclick=()=>go(current-1);el('next').onclick=()=>go(current+1);
+document.onkeydown=e=>{if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();go(current+(e.key==='ArrowLeft'?-1:1))}};
+document.querySelectorAll('tr[data-i]').forEach(row=>row.onclick=()=>{let s=shots[+row.dataset.i];go(s.results[0].ref_peak??s.start);window.scrollTo(0,0)});
+el('flight').hidden=!data.flight;
+if(data.flight_check){
+ const check=data.flight_check,keys={dark_pp:'暗部占比',moon_dx:'月亮横移',figure_dx:'人物暗区横移'},verdict={weak:'变化不足',excess:'变化过大',opposite:'方向相反',unobserved:'无法判断'};
+ el('checks').innerHTML='<b>F'+check.start+' → F'+check.end+'</b>　向右为正，暗部占比按百分点计算。'+check.shifts.map((row,i)=>'<div>'+key(i)+'　'+Object.keys(keys).map(k=>{let flag=check.findings[i-1]?.[k];return keys[k]+' '+(row[k]??'—')+(k==='dark_pp'?' pp':' px')+(flag?' <span class="warn">'+verdict[flag]+'</span>':'')}).join('　　 ')+'</div>').join('');
+}
+if(data.flight)for(const f of [4,11,19,26,35].map(n=>data.flight[0]+n).filter(n=>n<data.flight[1])){const b=document.createElement('button');b.textContent='F'+f;b.onclick=()=>go(f);el('anchors').append(b)}
+go(data.flight?Math.min(data.flight[0]+4,data.flight[1]-1):0);
+</script></html>

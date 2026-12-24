@@ -310,8 +310,8 @@ public sealed partial class MainWindow
         drawing.DrawCircle(58, 58, 46, sampleOriginal, 16);
         using (drawing.CreateLayer(1, new Rect(58, 0, 58, 116)))
             drawing.DrawCircle(58, 58, 46, EyedropperTargetCombo.SelectedIndex == 1 && tool == CanvasTool.Eyedropper ? backgroundColor : foregroundColor, 16);
-        drawing.DrawCircle(58, 58, 54, Microsoft.UI.Colors.White, 1);
-        drawing.DrawCircle(58, 58, 38, Microsoft.UI.Colors.White, 1);
+        drawing.DrawCircle(58, 58, 54, Tokens.TextSecondary, 1);
+        drawing.DrawCircle(58, 58, 38, Tokens.TextSecondary, 1);
     }
 
     private void OnShowRulers(object sender, RoutedEventArgs args)
@@ -339,8 +339,8 @@ public sealed partial class MainWindow
     {
         double origin = horizontal ? viewport.Origin.X : viewport.Origin.Y;
         float hairline = (float)(1 / viewport.BackingScale);
-        var tickColor = Microsoft.UI.ColorHelper.FromArgb(255, 158, 158, 158);
-        using var format = new CanvasTextFormat { FontFamily = "Segoe UI", FontSize = 8 };
+        var tickColor = Tokens.TextTertiary;
+        using var format = new CanvasTextFormat { FontFamily = "Segoe UI", FontSize = (float)Tokens.TypeCaption };
         foreach (var tick in CanvasRuler.Ticks(origin, length, viewport.PointsPerPixel))
         {
             float position = (float)tick.Position;
@@ -348,20 +348,20 @@ public sealed partial class MainWindow
             else drawing.FillRectangle(18 - tick.Length, position - hairline / 2, tick.Length, hairline, tickColor);
             if (tick.Length != 8) continue;
             string label = Math.Round(tick.Value).ToString("0", CultureInfo.InvariantCulture);
-            if (horizontal) drawing.DrawText(label, position + 2, 0, Microsoft.UI.Colors.LightGray, format);
+            if (horizontal) drawing.DrawText(label, position + 2, 0, Tokens.TextSecondary, format);
             else
             {
                 drawing.Transform = Matrix3x2.CreateRotation(MathF.PI / 2) * Matrix3x2.CreateTranslation(11, position + 2);
-                drawing.DrawText(label, 0, 0, Microsoft.UI.Colors.LightGray, format); drawing.Transform = Matrix3x2.Identity;
+                drawing.DrawText(label, 0, 0, Tokens.TextSecondary, format); drawing.Transform = Matrix3x2.Identity;
             }
         }
         if (rulerPointer is { } pointer)
         {
             float position = (float)(horizontal ? pointer.X : pointer.Y);
-            if (horizontal) drawing.DrawLine(position, 0, position, 18, Microsoft.UI.Colors.DeepSkyBlue, hairline);
-            else drawing.DrawLine(0, position, 18, position, Microsoft.UI.Colors.DeepSkyBlue, hairline);
+            if (horizontal) drawing.DrawLine(position, 0, position, 18, Tokens.Accent, hairline);
+            else drawing.DrawLine(0, position, 18, position, Tokens.Accent, hairline);
         }
-        var edgeColor = Microsoft.UI.ColorHelper.FromArgb(255, 20, 20, 20);
+        var edgeColor = Tokens.SurfaceWindow;
         if (horizontal) drawing.FillRectangle(0, 18 - hairline, (float)length, hairline, edgeColor);
         else drawing.FillRectangle(18 - hairline, 0, hairline, (float)length, edgeColor);
     }

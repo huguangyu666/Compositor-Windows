@@ -82,6 +82,7 @@ public sealed partial class EditorDocument
                 ?? manifest.Layers.LastOrDefault(layer => !edit.Removed.Contains(layer.Id))?.Id;
         manifest.Layers.RemoveAll(layer => edit.Removed.Contains(layer.Id));
         manifest.Timeline?.Tracks.RemoveAll(track => edit.Removed.Contains(track.LayerId));
+        manifest.Timeline?.PrunePinAttachments(manifest.Layers);
         var remainingImages = Snapshot.Images.Where(p => !edit.Removed.Contains(p.Key)).ToDictionary();
         var remainingMasks = Snapshot.Masks.Where(p => !edit.Removed.Contains(p.Key)).ToDictionary();
         foreach (var layer in manifest.Layers)

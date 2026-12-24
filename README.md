@@ -2,10 +2,24 @@
 
 [English](README.md) | [简体中文](README.zh-CN.md)
 
+## Development has ended
+
+I started this project to test an idea. Could a smaller model with good tools for layers, timelines and effects produce better work than a stronger model writing code directly?
+
+As models got better at writing code, interpreting images and checking their own work, I saw less reason to build an entire editor for them. To place a hollow sculpture over a street at sunset, for example, a model could write a script to remove a lamppost, extract the sculpture and put palm leaves in front of it. With Compositor, it still had to write much of that code, then translate the result into layers and parameters the editor understood.
+
+In our last blind comparison, the same DeepSeek model worked from the same assets twice, once with its own choice of tools and once with Compositor. Without knowing which workflow produced each image, I picked the independent code for the composite and exhibition posters, and Compositor for the photo edit. This was a small, subjective comparison. Together with earlier video experiments, it convinced me to stop here.
+
+Editable projects still matter. A person can take over, change a date or adjust a mask while leaving the rest intact. For my original goal of helping AI produce better work, that benefit no longer justifies maintaining a full editor.
+
+The source, documentation and past releases will remain available under the existing license. The Beta linked below predates the final source snapshot. Thank you to everyone who tried the project, shared feedback or contributed.
+
+## Project overview and historical downloads
+
 A free, open-source Windows image editor built with C# and WinUI 3. Compose layers, edit photos,
 and let an external AI agent operate the editor through MCP.
 
-**Public Beta · Windows x64.** [Download the Beta](https://github.com/huguangyu666/Compositor-Windows/releases/tag/v1.0.0-beta.20261111).
+**Historical Beta · Windows x64.** [Download the Beta](https://github.com/huguangyu666/Compositor-Windows/releases/tag/v1.0.0-beta.20261111).
 Run `Compositor.App.exe` directly; .NET and WinUI runtimes are bundled. The complete ZIP also
 includes the optional MCP server, agent skill, instructions and licenses.
 

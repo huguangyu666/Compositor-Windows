@@ -10,7 +10,7 @@ public sealed class SvgImportTests
     public void NormalizesTheViewportWithoutChangingTheArtworkCoordinates()
     {
         var xml = SvgImport.Prepare("<svg viewBox='-10 0 100 50' width='100' height='50'><path d='M0 0h20v20z' fill='#ff8800'/></svg>", 400, 200, 80000);
-        var root = XDocument.Parse(xml).Root!;
+        var root = XDocument.Parse(xml.Xml).Root!;
         Assert.Equal("http://www.w3.org/2000/svg", root.Name.NamespaceName);
         Assert.Equal("-10 0 100 50", root.Attribute("viewBox")!.Value);
         Assert.Equal("400", root.Attribute("width")!.Value);
@@ -28,7 +28,23 @@ public sealed class SvgImportTests
               <g clip-path="url(#clip)"><use xlink:href="#tile" style="fill: url('#paint'); opacity: .5"/></g>
             </svg>
             """;
-        Assert.Contains("linearGradient", SvgImport.Prepare(svg, 100, 100, 10000));
+        Assert.Contains("linearGradient", SvgImport.Prepare(svg, 100, 100, 10000).Xml);
+    }
+
+    [Fact]
+    public void AcceptsARepeatedLocalPrintTile()
+    {
+        const string svg = """
+            <svg viewBox="0 0 100 100">
+              <defs><pattern id="print" width="7" height="7" patternUnits="userSpaceOnUse">
+                <circle cx="1" cy="1" r=".7" fill="#0a0c19" fill-opacity=".32"/>
+              </pattern></defs>
+              <path d="M0 0H100V100H0Z" fill="url(#print)"/>
+            </svg>
+            """;
+        var prepared = SvgImport.Prepare(svg, 100, 100, 10_000);
+        Assert.True(prepared.HasPatterns);
+        Assert.Contains("patternUnits", prepared.Xml);
     }
 
     [Theory]
@@ -37,6 +53,9 @@ public sealed class SvgImportTests
     [InlineData("<text>Use editor_text</text>")]
     [InlineData("<image href='file:///C:/private.png'/>")]
     [InlineData("<filter/>")]
+    [InlineData("<pattern id='p' width='1' height='1' href='file:///C:/private.svg#tile'/>")]
+    [InlineData("<pattern id='p' width='1' height='1'><image href='https://example.test/tile.png'/></pattern>")]
+    [InlineData("<pattern id='p' width='1' height='1'><rect width='1' height='1' fill='url(#p)'/></pattern>")]
     [InlineData("<style>path {fill:red}</style>")]
     [InlineData("<path d='M0 0' onclick='alert(1)'/>")]
     [InlineData("<path d='M0 0' fill='url(https://example.test/paint)'/>")]

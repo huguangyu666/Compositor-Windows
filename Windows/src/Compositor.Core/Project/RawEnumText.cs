@@ -31,6 +31,7 @@ public static class RawEnumText
         (nameof(AdjustmentKind), nameof(AdjustmentKind.Invert)) => "Invert",
         (nameof(AdjustmentKind), nameof(AdjustmentKind.BlackWhite)) => "Black & White",
         (nameof(AdjustmentKind), nameof(AdjustmentKind.ColorBalance)) => "Color Balance",
+        (nameof(AdjustmentKind), nameof(AdjustmentKind.ChromaticAberration)) => "ChromaticAberration",
         (nameof(LevelsChannel), nameof(LevelsChannel.Rgb)) => "RGB",
         _ => memberName,
     };

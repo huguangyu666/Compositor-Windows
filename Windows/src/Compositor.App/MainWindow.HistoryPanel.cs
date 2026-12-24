@@ -1,4 +1,4 @@
-using Compositor.Core;
+﻿using Compositor.Core;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
@@ -13,6 +13,7 @@ public sealed partial class MainWindow
     private ListView historyList = null!;
     private TextBlock historyHint = null!;
     private ToggleButton historyTab = null!, layersTab = null!;
+    private MenuFlyoutItem historyMenuItem = null!;
     private bool historyVisible, syncingHistoryTabs, historyRefreshQueued;
     private EditorDocument? historyListOwner;
     private Guid historyListCurrent;
@@ -60,15 +61,18 @@ public sealed partial class MainWindow
         historyHint = new TextBlock { Text = Loc.T("H_Hint"), TextWrapping = TextWrapping.Wrap, FontSize = 11, Opacity = .7, Margin = new(12, 4, 12, 0) };
         Grid.SetRow(historyHint, 1); historyHost.Children.Add(historyHint);
         Grid.SetRow(historyHost, 1); Grid.SetRowSpan(historyHost, 4); LayersPane.Children.Add(historyHost);
-        var command = new MenuFlyoutItem { Text = Loc.T("H_Title"), Name = "HistoryMenuItem" };
+        var command = historyMenuItem = new MenuFlyoutItem { Text = Loc.T("H_Title"), Name = "HistoryMenuItem" };
         command.Click += (_, _) => ShowHistoryPanel(!historyVisible);
         var viewMenu = MenuBarRoot.Items.OfType<MenuBarItem>().First(item => item.Items.Contains(SnapToggle));
-        viewMenu.Items.Add(new MenuFlyoutSeparator()); viewMenu.Items.Add(command);
+        // EXPERIMENT: dynamic insertion disabled to isolate the menu automation crash.
+        // viewMenu.Items.Add(new MenuFlyoutSeparator()); viewMenu.Items.Add(command);
     }
 
     private void ShowHistoryPanel(bool show)
     {
         if (syncingHistoryTabs) return;
+        if (editingWorkspace) { ShowClipInspector(); return; }
+        HideClipInspector();
         historyVisible = show; syncingHistoryTabs = true;
         try { historyTab.IsChecked = show; layersTab.IsChecked = !show; }
         finally { syncingHistoryTabs = false; }
@@ -79,6 +83,7 @@ public sealed partial class MainWindow
         LayerCountLabel.Visibility = show ? Visibility.Collapsed : Visibility.Visible;
         if (show) RefreshHistoryPanel(force: true);
         else { ResetHistoryPanel(); RefreshLayerPanel(); ResizeLayerProperties(); }
+        ApplyLayersOptions();
     }
 
     private void ResetHistoryPanel()
@@ -154,6 +159,7 @@ public sealed partial class MainWindow
             "SetVisible" or "editor_layer_visibility" => "Visibility", "RenameLayer" or "editor_layer_rename" => "Rename",
             "AddAdjustment" or "MutateAdjustment" or "MutateLevels" or "MutateCurves" or "editor_adjustment" => "Adjustment",
             "SetLayerEffects" or "CopyEffect" => "Effects",
+            "PuppetAnimation" or "PuppetEdit" or "PuppetPins" or "PuppetPinAttachment" => operation,
             "AddRasterMask" or "RemoveMask" or "ReplaceLayerMask" or "SetMaskEnabled" or "SetMaskLinked" or "ToggleClippingMask" => "Mask",
             "SetCanvasBounds" or "SetCanvasSize" or "TrimCanvas" => "Canvas", "ResizeImage" => "Resize",
             "FlipCanvas" or "FlipLayers" => "Flip", "AddGuide" or "MoveGuide" or "RemoveGuide" or "ClearGuides" => "Guides",

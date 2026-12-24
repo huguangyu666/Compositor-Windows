@@ -6,7 +6,7 @@ public sealed partial class EditorDocument
     public bool TrimLayerTransparency(Guid id)
     {
         var layer = Find(id);
-        if (layer is null || layer.IsGroupOrFalse || layer.Text is not null || layer.Shape is not null
+        if (layer is null || layer.IsGroupOrFalse || layer.Text is not null || layer.Shape is not null || layer.WebScene is not null
             || layer.Adjustment is not null || layer.Effects is not null || !Snapshot.Images.TryGetValue(id, out var image)) return false;
         MaskSurface? mask = layer.MaskFile is not null ? Snapshot.Masks.GetValueOrDefault(id) : null;
         bool uniform = mask is { Width: 1, Height: 1 };

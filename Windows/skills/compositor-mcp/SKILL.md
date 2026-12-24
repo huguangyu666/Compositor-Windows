@@ -1,6 +1,6 @@
 ---
 name: compositor-mcp
-description: Use Compositor for Windows through MCP to edit the live canvas, grade photos, arrange text and layers, refine masks, and bring images generated with an agent's own tools into the editor. Use for image-editing tasks in Compositor, not for developing its source code.
+description: Use Compositor and FrameStage for Windows through MCP to edit the live canvas, grade photos, arrange layers, refine masks, edit local video/audio clips, and bring the agent's generated images into the editor. Use for creative editing, not app source development.
 ---
 
 # Compositor MCP
@@ -39,7 +39,7 @@ no new-document tool; open an existing `.comp` or have the user create a blank d
   edits; do not discard the user's preview just to unblock a command.
 - Layer arrays are bottom to top among siblings. Transforms use document pixels, unrotated x/y
   bounds and clockwise degrees about the center. Linked masks move with the layer.
-- For one coherent local change, `editor_batch` supports 1–32 commands as one atomic Undo.
+- For one coherent local change, `editor_batch` supports 1–32 layer, text, adjustment, layout, selection and content-editing timeline commands as one atomic Undo. Group bulk timeline clips and keyframes into one batch; only seek/preview state changes remain standalone.
   Each entry has `tool`, `arguments`, and optional `as`. The outer call carries PID/token/revision;
   inner arguments contain only operation parameters. Later layer-ID fields can use `$alias`.
   Resolve returned `batchAliases` to real IDs for later standalone calls. Imports, cloud jobs,
@@ -61,7 +61,13 @@ no new-document tool; open an existing `.comp` or have the user create a blank d
 | Refine coverage | `editor_mask` preserves image pixels. Paint uses document coordinates and values 0–255; filters use mask-grid pixels. The current selection constrains edits by default. Enable a disabled mask explicitly before painting. |
 | Isolate colors | `editor_mask_color` takes flat 0–255 RGB triplets, creates a mask and refuses an existing mask. It reveals matching colors; this is not semantic subject segmentation. |
 | Remove transparent padding | `editor_trim_layer` preserves placement and scale. It supports raster layers with compatible masks, and refuses text/shapes, effects and independent masks. |
-| Animate layers | `editor_timeline`: settings, clip, keyframe, seek and preview. Positions are layer centers; scale 1 means the base size. Frame indices are integers, outFrame is exclusive. Seek and review with `editor_preview`; save keeps editable keys. Disable preview before ordinary layer/pixel edits. |
+| Animate layers | `editor_timeline`: settings, clip, keyframe, seek and preview. Positions are layer centers; scale 1 means the base size. Frame indices are integers, outFrame is exclusive. Put timeline settings, clips and keyframes in `editor_batch` when changing several layers; seek and review with `editor_preview`. Save keeps editable keys. Disable preview before ordinary layer/pixel edits. |
+| Add element effects | `editor_motion_effects`: list/set/remove shake or trail on an image/text/shape/web/video layer. Settings patch only supplied fields; the two effects combine. Shake has separate amplitudes, Hz, rotation, scale, frameStep and seed. Trail follows past transform keyframes with durationFrames, samples, decay, opacity, taper and normal/add blending; it uses CURRENT source content, not historical video/puppet frames. Source pixels and keys remain editable. Apply independent seeds to independent elements. |
+| Attach a part to a puppet | `editor_timeline` `attachPin` takes a child `layerId`, `targetLayerId` and `pinId` from the target mesh's pin list. Optional `anchorX/Y` select a point in the child artwork from 0 to 1. Seek and review the overlap. The child keeps separate rotation/scale/opacity. `detachPin` resumes its position keys. |
+| Edit video/audio | `editor_media`: import sources, add or append clips, split, set gain/fades, play/pause and export MP4. Use `editor_timeline` for seek/clip/shiftTrack and `editor_preview` for decoded frames. See [media workflows](references/workflows.md#video-and-audio). |
+| Author free puppet animation | `editor_puppet` `bind` with named source-pixel `pins:[{name,x,y,kind}]`; position, advanced and fixed pins are independent of COCO. Read returned pin IDs, then use `keyframe` / `deleteKeyframe` with local frames and x/y; advanced pins also accept rotation/scale. `pinSettings` controls local FPS/duration/loop. Clip timing remains separate. Binding requires optional local libigl; saved keys play natively without Python. Inspect actual motion, fixed regions and silhouette edges. |
+| Constrain limbs with bones | `editor_puppet` `skeleton` detects and binds a local person rig; inspect/correct source joints in the editor. `bind` accepts `chains:[{name,root,joint,tip,bendSide}]`; references are UUIDs or unique pin names, bendSide is -1 or 1. `bones` replaces constraints on an existing pin mesh; [] removes them. Key root/tip pins, not derived middle joints. Native v20 IK keeps two source bone lengths; unreachable targets clamp. Check actual silhouettes: this is not rigid bone-region skinning. |
+| Use a character motion preset | `editor_puppet` `detect/create/update` retain local COCO-17 landmarks and gesture/greeting/jump recipes. Enter source view or disable timeline preview before creating. Update uses saved recipe defaults. Each publication is one Undo. |
 
 Read [references/workflows.md](references/workflows.md) for photo grading, editable layout and
 mask examples. Derive the settings and coordinates from the actual image and current tool schemas.

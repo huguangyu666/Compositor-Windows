@@ -29,7 +29,7 @@ public sealed partial class MainWindow
         if (path is not null)
         {
             button.Width = 32; button.Padding = new(0);
-            button.Content = XamlReader.Load($"<Viewbox xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation' Width='18' Height='18'><Canvas Width='24' Height='24'><Path Data='{path}' Stroke='#FFE5E5E5' StrokeThickness='1.5' StrokeLineJoin='Round'/></Canvas></Viewbox>");
+            button.Content = XamlReader.Load($"<Viewbox xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation' Width='18' Height='18'><Canvas Width='24' Height='24'><Path Data='{path}' Stroke='#FFE6E8EA' StrokeThickness='1.5' StrokeLineJoin='Round'/></Canvas></Viewbox>");
         }
         button.Click += (_, _) => action(); return button;
     }

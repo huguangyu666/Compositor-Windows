@@ -468,7 +468,7 @@ public sealed partial class MainWindow
             foreach (var (_, row, _) in rows) panel.Children.Add(row);
             notice = new TextBlock
             {
-                Foreground = new SolidColorBrush(Microsoft.UI.Colors.OrangeRed),
+                Foreground = Tokens.Brush(Tokens.Danger),
                 Visibility = Visibility.Collapsed, TextWrapping = Microsoft.UI.Xaml.TextWrapping.Wrap,
             };
             panel.Children.Add(notice);

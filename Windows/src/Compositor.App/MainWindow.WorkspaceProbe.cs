@@ -433,7 +433,13 @@ public sealed partial class MainWindow
             if (ToolRailScroll.ScrollableHeight <= 0) throw new InvalidOperationException("Short windows cannot scroll to the palette.");
             ToolCombo.SelectedIndex = (int)CanvasTool.Gradient; RootGrid.UpdateLayout();
             if (ToolOptionsScroll.ScrollableWidth <= 0) throw new InvalidOperationException("Narrow windows cannot scroll gradient parameters.");
-            EnsureInside(OpacityBox, LayersPane); EnsureInside(BlendCombo, LayersPane); EnsureInside(LayerCommands, LayersPane);
+            // On a short window the appearance block folds away so a layer row still fits; the
+            // inside-panel checks only apply while it is shown.
+            if (LayerAppearance.Visibility == Visibility.Visible)
+            {
+                EnsureInside(OpacityBox, LayersPane); EnsureInside(BlendCombo, LayersPane);
+            }
+            EnsureInside(LayerCommands, LayersPane);
             if (LayerList.ActualHeight < 40) throw new InvalidOperationException("A short window cannot display one complete layer row.");
             await Task.Delay(200); await SaveWorkspaceCaptureAsync("workspace-narrow.png");
             report["narrowWindowScrolling"] = "passed";

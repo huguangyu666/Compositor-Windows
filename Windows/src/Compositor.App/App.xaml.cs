@@ -1,4 +1,4 @@
-using Microsoft.UI.Xaml;
+﻿using Microsoft.UI.Xaml;
 
 namespace Compositor.App;
 
@@ -52,9 +52,42 @@ public partial class App : Application
             // `Compositor.App.exe <path-to-.comp>` opens straight into the project.
             string? projectPath = Environment.GetCommandLineArgs().Skip(1)
                 .FirstOrDefault(argument => !argument.StartsWith('-') && Directory.Exists(argument));
+#if DEBUG
+            projectPath ??= Environment.GetEnvironmentVariable("COMPOSITOR_UI_PROJECT") is { Length: > 0 } probeProject && Directory.Exists(probeProject)
+                ? probeProject : null;
+#endif
             MainAppWindow = projectPath is null ? new MainWindow() : new MainWindow(projectPath);
             MainAppWindow.Activate();
+            if (Environment.GetCommandLineArgs().Contains("--health-check") && MainAppWindow is MainWindow healthWindow)
+                healthWindow.DispatcherQueue.TryEnqueue(async () => await healthWindow.RunReleaseHealthCheckAsync());
 #if DEBUG
+            // Design review hook (MainWindow.UiSnapshot.cs): render the shell to PNGs without a
+            // desktop session. Ignored unless the environment variable names an output folder.
+            if (Environment.GetEnvironmentVariable("COMPOSITOR_UI_SNAPSHOT") is { Length: > 0 } snapshotDirectory
+                && MainAppWindow is MainWindow snapshotWindow)
+                snapshotWindow.DispatcherQueue.TryEnqueue(async () => await snapshotWindow.RunUiSnapshotAsync(snapshotDirectory));
+#endif
+#if DEBUG
+            if (Environment.GetCommandLineArgs().Contains("--motion-effects-probe") && MainAppWindow is MainWindow motionWindow)
+                motionWindow.DispatcherQueue.TryEnqueue(async () => await motionWindow.RunMotionEffectsProbeAsync());
+            if (Environment.GetCommandLineArgs().Contains("--creative-effects-probe") && MainAppWindow is MainWindow creativeWindow)
+                creativeWindow.DispatcherQueue.TryEnqueue(async () => await creativeWindow.RunCreativeEffectsProbeAsync());
+            if (Environment.GetCommandLineArgs().Contains("--workspace-modes-probe") && MainAppWindow is MainWindow workspaceModesWindow)
+                workspaceModesWindow.DispatcherQueue.TryEnqueue(async () => await workspaceModesWindow.RunWorkspaceModesProbeAsync());
+            if (Environment.GetCommandLineArgs().Contains("--composition-library-probe") && MainAppWindow is MainWindow compositionLibraryWindow)
+                compositionLibraryWindow.DispatcherQueue.TryEnqueue(async () => await compositionLibraryWindow.RunCompositionLibraryProbeAsync());
+            if (Environment.GetCommandLineArgs().Contains("--web-scene-probe") && MainAppWindow is MainWindow webSceneWindow)
+                webSceneWindow.DispatcherQueue.TryEnqueue(async () => await webSceneWindow.RunWebSceneProbeAsync());
+            if (Environment.GetCommandLineArgs().Contains("--media-probe") && MainAppWindow is MainWindow mediaWindow)
+                mediaWindow.DispatcherQueue.TryEnqueue(async () => await mediaWindow.RunMediaProbeAsync());
+            if (Environment.GetCommandLineArgs().Contains("--agent-media-probe") && MainAppWindow is MainWindow agentMediaWindow)
+                agentMediaWindow.DispatcherQueue.TryEnqueue(async () => await agentMediaWindow.RunAgentMediaProbeAsync());
+            if (Environment.GetCommandLineArgs().Contains("--cloth-animation-probe") && MainAppWindow is MainWindow clothWindow)
+                clothWindow.DispatcherQueue.TryEnqueue(async () => await clothWindow.RunClothAnimationProbeAsync());
+            if (Environment.GetCommandLineArgs().Contains("--puppet-animation-probe") && MainAppWindow is MainWindow puppetWindow)
+                puppetWindow.DispatcherQueue.TryEnqueue(async () => await puppetWindow.RunPuppetAnimationProbeAsync());
+            if (Environment.GetCommandLineArgs().Contains("--puppet-pins-probe") && MainAppWindow is MainWindow puppetPinsWindow)
+                puppetPinsWindow.DispatcherQueue.TryEnqueue(async () => await puppetPinsWindow.RunPuppetPinsProbeAsync());
             if (Environment.GetCommandLineArgs().Contains("--svg-import-probe") && MainAppWindow is MainWindow svgImportWindow)
                 svgImportWindow.DispatcherQueue.TryEnqueue(async () => await svgImportWindow.RunSvgImportProbeAsync());
             if (Environment.GetCommandLineArgs().Contains("--object-selection-probe") && MainAppWindow is MainWindow objectSelectionWindow)

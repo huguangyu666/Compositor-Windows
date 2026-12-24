@@ -25,6 +25,7 @@ public sealed partial class MainWindow
 
     private ProjectSnapshot CaptureRenderSnapshot(ProjectSnapshot source)
     {
+        source = SourceEditingSnapshot(source);
         // Reuse metadata during pixel-only strokes. Controls may edit manifest records
         // while a worker renders, so its fingerprint and render must read one frozen view.
         if (renderSnapshot is not null && ReferenceEquals(renderSnapshotSource, source)) return renderSnapshot;
@@ -33,6 +34,7 @@ public sealed partial class MainWindow
         {
             Manifest = ManifestJson.Deserialize(ManifestJson.Serialize(source.Manifest)),
             Images = source.Images, Masks = source.Masks,
+            MediaFiles = document is { } owner ? new Dictionary<Guid, string>(owner.MediaFiles) : source.MediaFiles,
         };
     }
 

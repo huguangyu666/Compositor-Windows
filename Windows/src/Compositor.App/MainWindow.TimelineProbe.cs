@@ -8,6 +8,35 @@ namespace Compositor.App;
 
 public sealed partial class MainWindow
 {
+    private async Task VerifyTimelineTrackDensityAsync(Dictionary<string, object> report)
+    {
+        var scene = EditorDocument.Create(64, 48);
+        for (int i = 0; i < 12; i++) scene.ImportImage(new Surface(4, 4), $"Track {i}");
+        scene.SetAnimationSettings(120, 24, false);
+        var previous = document!;
+        try
+        {
+            OpenDocument(scene); ShowTimeline(true); RootGrid.UpdateLayout();
+            await WaitForFramesAsync();
+            double rows = (timelineCanvas.ActualHeight - TimelineRulerHeight) / TimelineTrackHeight;
+            Require(TimelineTrackHeight <= 48 && rows >= 3,
+                $"A dense timeline showed {rows:F1} rows at {TimelineTrackHeight} px per row.");
+            var peer = new Microsoft.UI.Xaml.Automation.Peers.ToggleButtonAutomationPeer(timelineDensity);
+            var toggle = (Microsoft.UI.Xaml.Automation.Provider.IToggleProvider)peer.GetPattern(
+                Microsoft.UI.Xaml.Automation.Peers.PatternInterface.Toggle);
+            int compactHeight = (int)TimelineTrackHeight; var history = scene.CurrentHistoryId;
+            toggle.Toggle(); await Task.Yield();
+            Require(TimelineTrackHeight == TimelineDetailedTrackHeight, "Could not restore detailed track rows.");
+            toggle.Toggle(); await Task.Yield();
+            Require(TimelineTrackHeight == compactHeight && scene.CurrentHistoryId == history,
+                "Switching track density changed the project or failed to restore compact rows.");
+            Require(TimelineRulerStep(30, 1.6) == 60 && TimelineRulerStep(30, .9) == 150,
+                "Sequence overview labels should use whole seconds.");
+            report["denseTimelineShowsMoreTracks"] = new { rows, trackHeight = compactHeight, count = TimelineRows.Count };
+        }
+        finally { OpenDocument(previous); await WaitForFramesAsync(); }
+    }
+
     internal async Task RunTimelineProbeAsync()
     {
         var report = new Dictionary<string, object>();
@@ -28,9 +57,10 @@ public sealed partial class MainWindow
             moving.Transform.Origin = new(60, 200);
             OpenDocument(scene); await WaitForFramesAsync();
             ShowTimeline(true); TimelineChange(() => scene.SetAnimationSettings(120, 24, true));
-            Require(TimelinePreviewActive && !CanvasHost.IsHitTestVisible && !OpacitySlider.IsEnabled,
-                "Animation preview did not protect base editing.");
+            Require(TimelinePreviewActive && CanvasHost.IsHitTestVisible,
+                "An unanimated graphic should remain editable on the shared canvas.");
             AddTimelineKey();
+            Require(!CanvasHost.IsHitTestVisible && !OpacitySlider.IsEnabled, "An animated layer must protect its base properties until source-content editing is selected.");
             SeekTimeline(48);
             timelineFields[AnimationProperty.PositionX].Value = 500;
             timelineFields[AnimationProperty.ScaleX].Value = 150;
@@ -46,6 +76,7 @@ public sealed partial class MainWindow
             await VerifyIdleTimelineInputAsync(report);
             await VerifyImmediateTimelinePointerAsync(report);
             await VerifyTimelineDragInputAsync(report);
+            await VerifyTimelineTrackDensityAsync(report);
 
             string source = ManifestJson.Serialize(scene.Snapshot.Manifest); var history = scene.CurrentHistoryId;
             SeekTimeline(24); await WaitForFramesAsync();

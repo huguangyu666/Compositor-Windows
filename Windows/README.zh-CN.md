@@ -1,5 +1,7 @@
 # Compositor Windows 版
 
+> **已停止开发。** [停止开发的原因与最后一次盲测](../README.zh-CN.md#已停止开发)。以下内容保留作历史参考。
+
 下载、功能介绍、构建命令和致谢见 [中文项目首页](../README.zh-CN.md)。
 
 - [用户指南](docs/user-guide.md)

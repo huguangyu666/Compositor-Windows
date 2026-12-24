@@ -6,7 +6,7 @@ using System.Xml.Linq;
 
 namespace Compositor.App;
 
-/// <summary>Admits a bounded, self-contained subset of Direct2D SVG, before native rendering.</summary>
+/// <summary>Admits bounded, self-contained SVG before rendering.</summary>
 internal static class SvgImport
 {
     public const int MaxBytes = 128 * 1024;
@@ -15,14 +15,16 @@ internal static class SvgImport
     private static readonly XNamespace svgNamespace = "http://www.w3.org/2000/svg";
     private static readonly XNamespace xlinkNamespace = "http://www.w3.org/1999/xlink";
     private static readonly HashSet<string> elements = new(StringComparer.Ordinal)
-    { "svg", "g", "defs", "path", "rect", "circle", "ellipse", "line", "polyline", "polygon", "linearGradient", "radialGradient", "stop", "clipPath", "use", "title", "desc" };
+    { "svg", "g", "defs", "path", "rect", "circle", "ellipse", "line", "polyline", "polygon", "linearGradient", "radialGradient", "stop", "clipPath", "use", "title", "desc", "pattern" };
     private static readonly HashSet<string> presentation = new(StringComparer.Ordinal)
     { "clip-path", "clip-rule", "color", "display", "fill", "fill-opacity", "fill-rule", "opacity", "overflow", "stop-color", "stop-opacity", "stroke", "stroke-dasharray", "stroke-dashoffset", "stroke-linecap", "stroke-linejoin", "stroke-miterlimit", "stroke-opacity", "stroke-width", "visibility" };
     private static readonly HashSet<string> attributes = new(StringComparer.Ordinal)
-    { "id", "style", "transform", "x", "y", "width", "height", "viewBox", "preserveAspectRatio", "cx", "cy", "r", "rx", "ry", "x1", "y1", "x2", "y2", "d", "points", "fx", "fy", "gradientUnits", "gradientTransform", "spreadMethod", "offset", "clipPathUnits", "href", "version", "class", "role" };
+    { "id", "style", "transform", "x", "y", "width", "height", "viewBox", "preserveAspectRatio", "cx", "cy", "r", "rx", "ry", "x1", "y1", "x2", "y2", "d", "points", "fx", "fy", "gradientUnits", "gradientTransform", "spreadMethod", "offset", "patternUnits", "patternContentUnits", "patternTransform", "clipPathUnits", "href", "version", "class", "role" };
     private static readonly Regex localUrl = new("^url\\(\\s*['\"]?#([^\\s'\"()]+)['\"]?\\s*\\)$", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase | RegexOptions.NonBacktracking);
 
-    public static string Prepare(string? source, int width, int height, long remainingPixels)
+    internal readonly record struct PreparedSvg(string Xml, bool HasPatterns);
+
+    public static PreparedSvg Prepare(string? source, int width, int height, long remainingPixels)
     {
         if (width is < 1 or > MaxSide || height is < 1 or > MaxSide || (long)width * height > MaxPixels)
             throw new ArgumentException("SVG output must be 1–8192 pixels per side and at most 16 megapixels.");
@@ -66,7 +68,7 @@ internal static class SvgImport
                     throw new ArgumentException("SVG IDs must be nonempty, unique and contain no whitespace.");
                 if (name == "href")
                 {
-                    if (value.Length < 2 || value[0] != '#' || element.Name.LocalName is not ("use" or "linearGradient" or "radialGradient"))
+                    if (value.Length < 2 || value[0] != '#' || element.Name.LocalName is not ("use" or "linearGradient" or "radialGradient" or "pattern"))
                         throw new ArgumentException("SVG references must be local #ids; external files and URLs are not allowed.");
                     references.Add((element, value[1..]));
                     if (attribute.Name.Namespace == XNamespace.None) { attribute.Remove(); element.SetAttributeValue(xlinkNamespace + "href", value); }
@@ -95,7 +97,7 @@ internal static class SvgImport
         root.SetAttributeValue("width", width.ToString(CultureInfo.InvariantCulture));
         root.SetAttributeValue("height", height.ToString(CultureInfo.InvariantCulture));
         root.SetAttributeValue(XNamespace.Xmlns + "xlink", xlinkNamespace.NamespaceName);
-        return root.ToString(SaveOptions.DisableFormatting);
+        return new(root.ToString(SaveOptions.DisableFormatting), nodes.Any(node => node.Name == svgNamespace + "pattern"));
 
         void AddPaintReference(XElement element, string value)
         {

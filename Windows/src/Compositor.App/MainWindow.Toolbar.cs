@@ -33,8 +33,8 @@ public sealed partial class MainWindow
     private void ArrangeToolRail()
     {
         int columns = singleColumnTools ? 1 : 2;
-        ToolsColumn.Width = new(singleColumnTools ? 56 : 88);
-        ToolRailScroll.Width = ToolsColumn.Width.Value;
+        ToolsColumn.Width = new(editingWorkspace ? 0 : singleColumnTools ? 56 : 88);
+        ToolRailScroll.Width = singleColumnTools ? 56 : 88;
         foreach (var group in toolButtonGroups)
         {
             group.ColumnDefinitions.Clear(); group.RowDefinitions.Clear();
