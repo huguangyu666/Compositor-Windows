@@ -4,6 +4,8 @@
 
 ## Development has ended
 
+[Afterword in Chinese · 停在第 44 帧](Windows/docs/afterword.zh-CN.md)
+
 I started this project to test an idea. Could a smaller model with good tools for layers, timelines and effects produce better work than a stronger model writing code directly?
 
 As models got better at writing code, interpreting images and checking their own work, I saw less reason to build an entire editor for them. To place a hollow sculpture over a street at sunset, for example, a model could write a script to remove a lamppost, extract the sculpture and put palm leaves in front of it. With Compositor, it still had to write much of that code, then translate the result into layers and parameters the editor understood.
